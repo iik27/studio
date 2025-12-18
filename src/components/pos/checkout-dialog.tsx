@@ -13,8 +13,8 @@ import { Button } from "@/components/ui/button";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
-import { Coins, CreditCard, Scan, Smartphone } from "lucide-react";
-import { OrderItem } from "@/lib/types";
+import { Coins, CreditCard, Scan, Smartphone, Tag } from "lucide-react";
+import { OrderItem, Voucher } from "@/lib/types";
 import { formatCurrency } from "@/lib/utils";
 import { ScrollArea } from "../ui/scroll-area";
 import { Separator } from "../ui/separator";
@@ -26,8 +26,10 @@ interface CheckoutDialogProps {
   items: OrderItem[];
   subtotal: number;
   tax: number;
+  discount: number;
   total: number;
   onConfirmPayment: (paymentMethod: 'Cash' | 'Credit Card' | 'E-Wallet', paidAmount: number) => void;
+  appliedVoucher: Voucher | null;
 }
 
 type PaymentMethod = 'Cash' | 'Credit Card' | 'E-Wallet';
@@ -44,8 +46,10 @@ export default function CheckoutDialog({
   items,
   subtotal,
   tax,
+  discount,
   total,
   onConfirmPayment,
+  appliedVoucher
 }: CheckoutDialogProps) {
   const [step, setStep] = useState<"checkout" | "payment">("checkout");
   const [selectedPaymentMethod, setSelectedPaymentMethod] = useState<PaymentMethod>("Cash");
@@ -120,6 +124,15 @@ export default function CheckoutDialog({
                         <span className="text-muted-foreground">Subtotal</span>
                         <span>{formatCurrency(subtotal)}</span>
                     </div>
+                    {discount > 0 && appliedVoucher && (
+                        <div className="flex justify-between text-primary font-medium">
+                            <div className="flex items-center gap-1.5">
+                                <Tag className="h-4 w-4" />
+                                <span>Diskon ({appliedVoucher.code})</span>
+                            </div>
+                            <span>-{formatCurrency(discount)}</span>
+                        </div>
+                    )}
                     <div className="flex justify-between">
                         <span className="text-muted-foreground">Pajak (11%)</span>
                         <span>{formatCurrency(tax)}</span>

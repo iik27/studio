@@ -1,8 +1,8 @@
 "use client";
 
-import { useState, useEffect } from 'react';
-import { products as allProducts } from '@/lib/data';
-import type { OrderItem, Product, Sale } from '@/lib/types';
+import { useState, useEffect, useMemo } from 'react';
+import { products as allProducts, vouchers as allVouchers } from '@/lib/data';
+import type { OrderItem, Product, Sale, Voucher } from '@/lib/types';
 import ProductGrid from '@/components/pos/product-grid';
 import OrderSummary from '@/components/pos/order-summary';
 import { Input } from '@/components/ui/input';
@@ -20,11 +20,101 @@ export default function POSPage() {
   const [lastCompletedSale, setLastCompletedSale] = useState<Sale | null>(null);
   const [isSuccessOpen, setIsSuccessOpen] = useState(false);
 
+  const [voucherCode, setVoucherCode] = useState('');
+  const [appliedVoucher, setAppliedVoucher] = useState<Voucher | null>(null);
+  const [discount, setDiscount] = useState(0);
+
   useEffect(() => {
     if (lastCompletedSale) {
       setIsSuccessOpen(true);
     }
   }, [lastCompletedSale]);
+
+  const subtotal = useMemo(() => {
+    return orderItems.reduce((acc, item) => acc + item.product.price * item.quantity, 0);
+  }, [orderItems]);
+
+  const tax = useMemo(() => subtotal * 0.11, [subtotal]);
+  const total = useMemo(() => subtotal - discount + tax, [subtotal, discount, tax]);
+
+  const suggestedVouchers = useMemo(() => {
+    const now = new Date();
+    const currentDay = now.getDay();
+    const currentHour = now.getHours();
+
+    return allVouchers.filter(v => {
+      if (!v.isActive || new Date(v.expiryDate) < now) return false;
+      if (v.minPurchase && subtotal < v.minPurchase) return false;
+      if (v.validDays && !v.validDays.includes(currentDay)) return false;
+      if (v.validFromHour !== undefined && currentHour < v.validFromHour) return false;
+      if (v.validToHour !== undefined && currentHour > v.validToHour) return false;
+      if (v.type === 'bogo' && !orderItems.some(item => item.product.id === v.bogoProductId)) return false;
+      return true;
+    });
+  }, [subtotal, orderItems]);
+
+  const calculateDiscount = (voucher: Voucher): number => {
+    if (!voucher) return 0;
+    switch (voucher.type) {
+        case 'fixed':
+            return voucher.value;
+        case 'percentage':
+            return subtotal * (voucher.value / 100);
+        case 'bogo':
+            const bogoItem = orderItems.find(item => item.product.id === voucher.bogoProductId);
+            const bogoProduct = allProducts.find(p => p.id === voucher.bogoProductId);
+            if (bogoItem && bogoProduct && voucher.bogoBuy && voucher.bogoGet) {
+                const freeItemsCount = Math.floor(bogoItem.quantity / voucher.bogoBuy) * voucher.bogoGet;
+                return freeItemsCount * bogoProduct.price;
+            }
+            return 0;
+        default:
+            return 0;
+    }
+  };
+
+  const handleApplyVoucher = () => {
+    const voucher = allVouchers.find(v => v.code === voucherCode);
+    if (!voucher) {
+        toast({ variant: 'destructive', title: 'Voucher tidak ditemukan' });
+        return;
+    }
+
+    // Basic validation, same as suggestedVouchers
+    const now = new Date();
+    if (!voucher.isActive || new Date(voucher.expiryDate) < now) {
+        toast({ variant: 'destructive', title: 'Voucher tidak valid atau kedaluwarsa' });
+        return;
+    }
+    if (voucher.minPurchase && subtotal < voucher.minPurchase) {
+        toast({ variant: 'destructive', title: `Minimal pembelian ${formatCurrency(voucher.minPurchase)}` });
+        return;
+    }
+
+    const calculatedDiscount = calculateDiscount(voucher);
+    if (calculatedDiscount > 0) {
+        setAppliedVoucher(voucher);
+        setDiscount(calculatedDiscount);
+        toast({ title: 'Voucher berhasil diterapkan!' });
+    } else {
+        toast({ variant: 'destructive', title: 'Voucher tidak dapat diterapkan pada pesanan ini' });
+    }
+  };
+
+  const handleRemoveVoucher = () => {
+    setAppliedVoucher(null);
+    setDiscount(0);
+    setVoucherCode('');
+    toast({ title: 'Voucher dihapus', variant: 'default' });
+  };
+
+
+  useEffect(() => {
+    if (appliedVoucher) {
+        const newDiscount = calculateDiscount(appliedVoucher);
+        setDiscount(newDiscount);
+    }
+  }, [subtotal, appliedVoucher]);
 
 
   const handleProductSelect = (product: Product) => {
@@ -85,13 +175,10 @@ export default function POSPage() {
 
   const handleClearOrder = () => {
     setOrderItems([]);
+    handleRemoveVoucher();
   };
 
   const handleConfirmPayment = (paymentMethod: 'Cash' | 'Credit Card' | 'E-Wallet', paidAmount: number) => {
-    const subtotal = orderItems.reduce((acc, item) => acc + item.product.price * item.quantity, 0);
-    const tax = subtotal * 0.11;
-    const total = subtotal + tax;
-
     const newSale: Sale = {
       id: `sale-${Date.now()}`,
       timestamp: new Date(),
@@ -99,7 +186,7 @@ export default function POSPage() {
       subtotal,
       tax,
       total,
-      discount: 0,
+      discount: discount,
       paymentMethod,
       cashierId: 'user-1',
       cashierName: 'Admin',
@@ -119,10 +206,6 @@ export default function POSPage() {
   const filteredProducts = allProducts.filter((product) =>
     product.name.toLowerCase().includes(searchTerm.toLowerCase())
   );
-
-  const subtotal = orderItems.reduce((acc, item) => acc + item.product.price * item.quantity, 0);
-  const tax = subtotal * 0.11;
-  const total = subtotal + tax;
 
   return (
     <>
@@ -146,6 +229,16 @@ export default function POSPage() {
               onClear={handleClearOrder}
               onRemoveItem={handleRemoveItem}
               onCheckout={() => setIsCheckoutOpen(true)}
+              subtotal={subtotal}
+              tax={tax}
+              discount={discount}
+              total={total}
+              voucherCode={voucherCode}
+              setVoucherCode={setVoucherCode}
+              onApplyVoucher={handleApplyVoucher}
+              appliedVoucher={appliedVoucher}
+              onRemoveVoucher={handleRemoveVoucher}
+              suggestedVouchers={suggestedVouchers.filter(v => v.code !== appliedVoucher?.code)}
           />
         </div>
       </div>
@@ -155,8 +248,10 @@ export default function POSPage() {
         items={orderItems}
         subtotal={subtotal}
         tax={tax}
+        discount={discount}
         total={total}
         onConfirmPayment={handleConfirmPayment}
+        appliedVoucher={appliedVoucher}
       />
       {lastCompletedSale && (
         <PaymentSuccessDialog
@@ -171,4 +266,8 @@ export default function POSPage() {
       )}
     </>
   );
+}
+
+function formatCurrency(amount: number) {
+    return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(amount);
 }

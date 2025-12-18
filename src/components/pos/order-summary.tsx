@@ -4,9 +4,11 @@ import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/componen
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
-import type { OrderItem } from '@/lib/types';
-import { Minus, Plus, Trash2, XCircle } from 'lucide-react';
+import type { OrderItem, Voucher } from '@/lib/types';
+import { Minus, Plus, Trash2, XCircle, Tag, Sparkles } from 'lucide-react';
 import { formatCurrency } from '@/lib/utils';
+import { Input } from '../ui/input';
+import { Badge } from '../ui/badge';
 
 interface OrderSummaryProps {
   items: OrderItem[];
@@ -14,12 +16,35 @@ interface OrderSummaryProps {
   onClear: () => void;
   onRemoveItem: (productId: string) => void;
   onCheckout: () => void;
+  subtotal: number;
+  tax: number;
+  discount: number;
+  total: number;
+  voucherCode: string;
+  setVoucherCode: (code: string) => void;
+  onApplyVoucher: () => void;
+  appliedVoucher: Voucher | null;
+  onRemoveVoucher: () => void;
+  suggestedVouchers: Voucher[];
 }
 
-export default function OrderSummary({ items, updateQuantity, onClear, onRemoveItem, onCheckout }: OrderSummaryProps) {
-  const subtotal = items.reduce((acc, item) => acc + item.product.price * item.quantity, 0);
-  const tax = subtotal * 0.11; // 11% PPN
-  const total = subtotal + tax;
+export default function OrderSummary({ 
+    items, 
+    updateQuantity, 
+    onClear, 
+    onRemoveItem, 
+    onCheckout,
+    subtotal,
+    tax,
+    discount,
+    total,
+    voucherCode,
+    setVoucherCode,
+    onApplyVoucher,
+    appliedVoucher,
+    onRemoveVoucher,
+    suggestedVouchers
+}: OrderSummaryProps) {
 
   return (
     <>
@@ -32,7 +57,7 @@ export default function OrderSummary({ items, updateQuantity, onClear, onRemoveI
           </Button>
         </CardHeader>
         <CardContent className="flex-1 p-0">
-          <ScrollArea className="h-full max-h-64 lg:max-h-full lg:h-[calc(100vh-28rem)]">
+          <ScrollArea className="h-full max-h-64 lg:max-h-full lg:h-[calc(100vh-34rem)]">
             <div className="p-6 pt-0 space-y-4">
               {items.length === 0 ? (
                 <p className="text-center text-muted-foreground pt-10">Belum ada item.</p>
@@ -82,20 +107,78 @@ export default function OrderSummary({ items, updateQuantity, onClear, onRemoveI
         </CardContent>
         {items.length > 0 && (
           <CardFooter className="flex-col !p-6 bg-secondary/30">
-            <div className="w-full space-y-2 text-sm">
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">Subtotal</span>
-                <span>{formatCurrency(subtotal)}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">Pajak (11%)</span>
-                <span>{formatCurrency(tax)}</span>
-              </div>
-              <Separator className="my-2" />
-              <div className="flex justify-between font-bold text-lg">
-                <span>Total</span>
-                <span>{formatCurrency(total)}</span>
-              </div>
+            <div className="w-full space-y-4">
+                <div className="space-y-2">
+                    {appliedVoucher ? (
+                         <div className="flex justify-between items-center bg-primary/10 p-2 rounded-md">
+                            <div className="flex items-center gap-2">
+                                <Tag className="h-4 w-4 text-primary" />
+                                <span className="text-sm font-semibold text-primary">{appliedVoucher.code}</span>
+                            </div>
+                            <Button variant="ghost" size="icon" className="h-6 w-6" onClick={onRemoveVoucher}>
+                                <XCircle className="h-4 w-4 text-primary/70" />
+                            </Button>
+                        </div>
+                    ) : (
+                        <>
+                            <div className="flex gap-2">
+                                <Input 
+                                    placeholder="Masukkan Kode Voucher" 
+                                    className="h-9" 
+                                    value={voucherCode}
+                                    onChange={(e) => setVoucherCode(e.target.value.toUpperCase())}
+                                />
+                                <Button size="sm" variant="outline" className="h-9" onClick={onApplyVoucher}>
+                                    Terapkan
+                                </Button>
+                            </div>
+                             {suggestedVouchers.length > 0 && (
+                                <div className="space-y-2 pt-1">
+                                    <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                                        <Sparkles className="h-3 w-3" />
+                                        <span>Saran untuk Anda</span>
+                                    </div>
+                                    <div className="flex flex-wrap gap-1">
+                                        {suggestedVouchers.map(v => (
+                                            <Badge 
+                                                key={v.id} 
+                                                variant="secondary" 
+                                                className="cursor-pointer"
+                                                onClick={() => {
+                                                    setVoucherCode(v.code);
+                                                    onApplyVoucher();
+                                                }}
+                                            >
+                                                {v.code}
+                                            </Badge>
+                                        ))}
+                                    </div>
+                                </div>
+                            )}
+                        </>
+                    )}
+                </div>
+                <div className="w-full space-y-2 text-sm">
+                    <div className="flex justify-between">
+                        <span className="text-muted-foreground">Subtotal</span>
+                        <span>{formatCurrency(subtotal)}</span>
+                    </div>
+                    {discount > 0 && (
+                        <div className="flex justify-between text-primary">
+                            <span className="text-muted-foreground">Diskon</span>
+                            <span>-{formatCurrency(discount)}</span>
+                        </div>
+                    )}
+                    <div className="flex justify-between">
+                        <span className="text-muted-foreground">Pajak (11%)</span>
+                        <span>{formatCurrency(tax)}</span>
+                    </div>
+                    <Separator className="my-2" />
+                    <div className="flex justify-between font-bold text-lg">
+                        <span>Total</span>
+                        <span>{formatCurrency(total)}</span>
+                    </div>
+                </div>
             </div>
             <Button className="w-full mt-4" size="lg" onClick={onCheckout}>
               Lanjut ke Pembayaran
