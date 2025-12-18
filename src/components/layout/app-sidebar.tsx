@@ -1,5 +1,4 @@
-import { Sidebar, SidebarHeader, SidebarContent, SidebarFooter, SidebarTrigger } from "@/components/ui/sidebar"
-import { Button } from "@/components/ui/button";
+import { Sidebar, SidebarHeader, SidebarContent, SidebarFooter } from "@/components/ui/sidebar"
 import { Package } from "lucide-react"
 import NavMenu from "./nav-menu";
 
@@ -16,7 +15,6 @@ export default function AppSidebar({ userRole }: AppSidebarProps) {
                 <h1 className="text-2xl font-bold tracking-tight font-headline truncate group-data-[collapsible=icon]:hidden">
                     Kasirin
                 </h1>
-                <SidebarTrigger className="ml-auto group-data-[collapsible=icon]:hidden" />
             </div>
         </SidebarHeader>
         <SidebarContent>

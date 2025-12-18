@@ -16,7 +16,7 @@ export default function AppLayout({
         <AppSidebar userRole={userRole} />
         <SidebarInset>
           <AppHeader>
-             <SidebarTrigger className="sm:hidden" />
+             <SidebarTrigger />
           </AppHeader>
           <main className="flex-1 p-4 md:p-6 lg:p-8 bg-background/95">
             {children}
