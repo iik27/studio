@@ -11,15 +11,13 @@ export default function AppSidebar({ userRole }: AppSidebarProps) {
   return (
     <Sidebar>
         <SidebarHeader>
-            <SidebarTrigger asChild>
-              <Button variant="ghost" className="w-full justify-start gap-2 text-white hover:bg-sidebar-accent hover:text-white">
-                <div className="flex items-center gap-2">
-                  <Package className="w-8 h-8 text-sidebar-primary shrink-0" />
-                  <h1 className="text-2xl font-bold tracking-tight font-headline truncate">
-                      Kasirin
-                  </h1>
-                </div>
-              </Button>
+            <SidebarTrigger className="w-full justify-start gap-2 text-white hover:bg-sidebar-accent hover:text-white h-auto p-2">
+              <div className="flex items-center gap-2">
+                <Package className="w-8 h-8 text-sidebar-primary shrink-0" />
+                <h1 className="text-2xl font-bold tracking-tight font-headline truncate">
+                    Kasirin
+                </h1>
+              </div>
             </SidebarTrigger>
         </SidebarHeader>
         <SidebarContent>
