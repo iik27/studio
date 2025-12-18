@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useCallback } from 'react';
 import { products as allProducts, vouchers as allVouchers } from '@/lib/data';
 import type { OrderItem, Product, Sale, Voucher } from '@/lib/types';
 import ProductGrid from '@/components/pos/product-grid';
@@ -12,6 +12,7 @@ import { useToast } from '@/hooks/use-toast';
 import CheckoutDialog from '@/components/pos/checkout-dialog';
 import PaymentSuccessDialog from '@/components/pos/payment-success-dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { formatCurrency } from '@/lib/utils';
 
 export default function POSPage() {
   const [orderItems, setOrderItems] = useState<OrderItem[]>([]);
@@ -40,6 +41,27 @@ export default function POSPage() {
   }, [orderItems]);
 
   const tax = useMemo(() => subtotal * 0.11, [subtotal]);
+
+  const calculateDiscount = useCallback((voucher: Voucher | null, currentSubtotal: number, currentItems: OrderItem[]): number => {
+    if (!voucher) return 0;
+    switch (voucher.type) {
+        case 'fixed':
+            return voucher.value;
+        case 'percentage':
+            return currentSubtotal * (voucher.value / 100);
+        case 'bogo':
+            const bogoItem = currentItems.find(item => item.product.id === voucher.bogoProductId);
+            const bogoProduct = allProducts.find(p => p.id === voucher.bogoProductId);
+            if (bogoItem && bogoProduct && voucher.bogoBuy && voucher.bogoGet) {
+                const freeItemsCount = Math.floor(bogoItem.quantity / voucher.bogoBuy) * voucher.bogoGet;
+                return freeItemsCount * bogoProduct.price;
+            }
+            return 0;
+        default:
+            return 0;
+    }
+  }, []);
+
   const total = useMemo(() => subtotal - discount + tax, [subtotal, discount, tax]);
 
   const suggestedVouchers = useMemo(() => {
@@ -50,36 +72,22 @@ export default function POSPage() {
     return allVouchers.filter(v => {
       if (!v.isActive || new Date(v.expiryDate) < now) return false;
       if (v.minPurchase && subtotal < v.minPurchase) return false;
-      if (v.validDays && !v.validDays.includes(currentDay)) return false;
+      if (v.validDays && v.validDays.length > 0 && !v.validDays.includes(currentDay)) return false;
       if (v.validFromHour !== undefined && currentHour < v.validFromHour) return false;
       if (v.validToHour !== undefined && currentHour > v.validToHour) return false;
       if (v.type === 'bogo' && !orderItems.some(item => item.product.id === v.bogoProductId)) return false;
+      
+      // check if discount would be > 0
+      const potentialDiscount = calculateDiscount(v, subtotal, orderItems);
+      if (potentialDiscount <= 0) return false;
+
       return true;
     });
-  }, [subtotal, orderItems]);
+  }, [subtotal, orderItems, calculateDiscount]);
 
-  const calculateDiscount = (voucher: Voucher): number => {
-    if (!voucher) return 0;
-    switch (voucher.type) {
-        case 'fixed':
-            return voucher.value;
-        case 'percentage':
-            return subtotal * (voucher.value / 100);
-        case 'bogo':
-            const bogoItem = orderItems.find(item => item.product.id === voucher.bogoProductId);
-            const bogoProduct = allProducts.find(p => p.id === voucher.bogoProductId);
-            if (bogoItem && bogoProduct && voucher.bogoBuy && voucher.bogoGet) {
-                const freeItemsCount = Math.floor(bogoItem.quantity / voucher.bogoBuy) * voucher.bogoGet;
-                return freeItemsCount * bogoProduct.price;
-            }
-            return 0;
-        default:
-            return 0;
-    }
-  };
-
-  const handleApplyVoucher = () => {
-    const voucher = allVouchers.find(v => v.code === voucherCode);
+  const handleApplyVoucher = useCallback(() => {
+    if (!voucherCode) return;
+    const voucher = allVouchers.find(v => v.code.toLowerCase() === voucherCode.toLowerCase());
     if (!voucher) {
         toast({ variant: 'destructive', title: 'Voucher tidak ditemukan' });
         return;
@@ -95,7 +103,7 @@ export default function POSPage() {
         return;
     }
 
-    const calculatedDiscount = calculateDiscount(voucher);
+    const calculatedDiscount = calculateDiscount(voucher, subtotal, orderItems);
     if (calculatedDiscount > 0) {
         setAppliedVoucher(voucher);
         setDiscount(calculatedDiscount);
@@ -103,7 +111,7 @@ export default function POSPage() {
     } else {
         toast({ variant: 'destructive', title: 'Voucher tidak dapat diterapkan pada pesanan ini' });
     }
-  };
+  }, [voucherCode, subtotal, orderItems, calculateDiscount, toast]);
 
   const handleRemoveVoucher = () => {
     setAppliedVoucher(null);
@@ -115,10 +123,10 @@ export default function POSPage() {
 
   useEffect(() => {
     if (appliedVoucher) {
-        const newDiscount = calculateDiscount(appliedVoucher);
+        const newDiscount = calculateDiscount(appliedVoucher, subtotal, orderItems);
         setDiscount(newDiscount);
     }
-  }, [subtotal, appliedVoucher]);
+  }, [subtotal, appliedVoucher, orderItems, calculateDiscount]);
 
 
   const handleProductSelect = (product: Product) => {
@@ -212,8 +220,8 @@ export default function POSPage() {
 
   return (
     <>
-      <div className="grid lg:grid-cols-3 lg:gap-6 h-[calc(100vh-8rem)]">
-        <div className="lg:col-span-2 flex flex-col">
+      <div className="grid lg:grid-cols-[1fr_450px] lg:gap-6 h-[calc(100vh-8rem)]">
+        <div className="lg:col-span-1 flex flex-col min-h-0">
           <div className="relative mb-4">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
@@ -234,7 +242,7 @@ export default function POSPage() {
             <ProductGrid products={filteredProducts} onProductSelect={handleProductSelect} />
           </div>
         </div>
-        <div className="h-full mt-6 lg:mt-0 flex flex-col">
+        <div className="h-full mt-6 lg:mt-0 flex flex-col min-h-0">
           <OrderSummary 
               items={orderItems} 
               updateQuantity={updateQuantity} 
@@ -278,8 +286,4 @@ export default function POSPage() {
       )}
     </>
   );
-}
-
-function formatCurrency(amount: number) {
-    return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(amount);
 }
