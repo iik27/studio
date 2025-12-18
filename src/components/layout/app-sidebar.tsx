@@ -11,14 +11,13 @@ export default function AppSidebar({ userRole }: AppSidebarProps) {
   return (
     <Sidebar>
         <SidebarHeader>
-            <SidebarTrigger className="w-full justify-start gap-2 text-white hover:bg-sidebar-accent hover:text-white h-auto p-2">
-              <div className="flex items-center gap-2">
+            <div className="w-full justify-start gap-2 text-white h-auto p-2 flex items-center">
                 <Package className="w-8 h-8 text-sidebar-primary shrink-0" />
-                <h1 className="text-2xl font-bold tracking-tight font-headline truncate">
+                <h1 className="text-2xl font-bold tracking-tight font-headline truncate group-data-[collapsible=icon]:hidden">
                     Kasirin
                 </h1>
-              </div>
-            </SidebarTrigger>
+                <SidebarTrigger className="ml-auto group-data-[collapsible=icon]:hidden" />
+            </div>
         </SidebarHeader>
         <SidebarContent>
             <NavMenu userRole={userRole} />
