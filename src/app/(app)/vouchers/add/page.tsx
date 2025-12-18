@@ -4,7 +4,8 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import * as z from 'zod';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, CalendarIcon } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
+import { products } from '@/lib/data';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -28,18 +29,48 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Switch } from '@/components/ui/switch';
 import { DatePicker } from '@/components/ui/date-picker';
 import { useToast } from '@/hooks/use-toast';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { Checkbox } from '@/components/ui/checkbox';
+
+const daysOfWeek = [
+  { id: 0, label: 'Min' },
+  { id: 1, label: 'Sen' },
+  { id: 2, label: 'Sel' },
+  { id: 3, label: 'Rab' },
+  { id: 4, label: 'Kam' },
+  { id: 5, label: 'Jum' },
+  { id: 6, label: 'Sab' },
+];
 
 const formSchema = z.object({
   code: z.string().min(3, { message: 'Kode voucher minimal 3 karakter.' }).toUpperCase(),
-  type: z.enum(['fixed', 'percentage'], {
+  type: z.enum(['fixed', 'percentage', 'bogo'], {
     required_error: 'Anda harus memilih tipe voucher.',
   }),
-  value: z.coerce.number().min(1, { message: 'Nilai harus lebih dari 0.' }),
+  value: z.coerce.number().min(0, { message: 'Nilai harus 0 atau lebih.' }),
+  bogoBuy: z.coerce.number().optional(),
+  bogoGet: z.coerce.number().optional(),
+  bogoProductId: z.string().optional(),
+  minPurchase: z.coerce.number().min(0).optional(),
   expiryDate: z.date({
     required_error: 'Tanggal kedaluwarsa harus diisi.',
   }),
   isActive: z.boolean().default(true),
-});
+  validDays: z.array(z.number()).optional(),
+  validFromHour: z.coerce.number().optional(),
+  validToHour: z.coerce.number().optional(),
+}).refine(data => {
+    if (data.type === 'bogo') {
+        return data.bogoBuy && data.bogoGet && data.bogoProductId;
+    }
+    return true;
+}, { message: "Untuk BOGO, 'Beli', 'Gratis', dan 'Produk' harus diisi.", path: ['bogoBuy'] });
 
 export default function AddVoucherPage() {
   const router = useRouter();
@@ -51,9 +82,13 @@ export default function AddVoucherPage() {
       code: '',
       type: 'fixed',
       value: 0,
+      minPurchase: 0,
       isActive: true,
+      validDays: [],
     },
   });
+
+  const voucherType = form.watch('type');
 
   function onSubmit(values: z.infer<typeof formSchema>) {
     console.log('Voucher data:', values);
@@ -72,131 +107,286 @@ export default function AddVoucherPage() {
         </Button>
         <h1 className="text-3xl font-bold tracking-tight">Tambah Voucher Baru</h1>
       </div>
-      <Card>
-        <CardHeader>
-          <CardTitle>Detail Voucher</CardTitle>
-          <CardDescription>
-            Isi formulir untuk membuat voucher diskon baru.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                <FormField
-                  control={form.control}
-                  name="code"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Kode Voucher</FormLabel>
-                      <FormControl>
-                        <Input placeholder="cth. WEEKEND10" {...field} />
-                      </FormControl>
-                      <FormDescription>
-                        Kode unik yang digunakan pelanggan.
-                      </FormDescription>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name="type"
-                  render={({ field }) => (
-                    <FormItem className="space-y-3">
-                      <FormLabel>Tipe Diskon</FormLabel>
-                      <FormControl>
-                        <RadioGroup
-                          onValueChange={field.onChange}
-                          defaultValue={field.value}
-                          className="flex space-x-4"
-                        >
-                          <FormItem className="flex items-center space-x-3 space-y-0">
-                            <FormControl>
-                              <RadioGroupItem value="fixed" />
-                            </FormControl>
-                            <FormLabel className="font-normal">
-                              Potongan Tetap (Rp)
-                            </FormLabel>
-                          </FormItem>
-                          <FormItem className="flex items-center space-x-3 space-y-0">
-                            <FormControl>
-                              <RadioGroupItem value="percentage" />
-                            </FormControl>
-                            <FormLabel className="font-normal">
-                              Persentase (%)
-                            </FormLabel>
-                          </FormItem>
-                        </RadioGroup>
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name="value"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Nilai</FormLabel>
-                      <FormControl>
-                        <Input type="number" placeholder="cth. 10000 atau 10" {...field} />
-                      </FormControl>
-                       <FormDescription>
-                        Jumlah potongan (Rp) atau persentase (%).
-                      </FormDescription>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name="expiryDate"
-                  render={({ field }) => (
-                    <FormItem className="flex flex-col">
-                      <FormLabel>Tanggal Kedaluwarsa</FormLabel>
-                      <DatePicker
-                        date={field.value}
-                        setDate={field.onChange}
-                      />
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name="isActive"
-                  render={({ field }) => (
-                    <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4 md:col-span-2">
-                      <div className="space-y-0.5">
-                        <FormLabel className="text-base">
-                          Aktifkan Voucher
-                        </FormLabel>
+      <Form {...form}>
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div className="lg:col-span-2 space-y-8">
+              <Card>
+                <CardHeader>
+                  <CardTitle>Detail Utama Voucher</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                  <FormField
+                    control={form.control}
+                    name="code"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Kode Voucher</FormLabel>
+                        <FormControl>
+                          <Input placeholder="cth. WEEKEND10" {...field} />
+                        </FormControl>
                         <FormDescription>
-                          Jika aktif, voucher dapat langsung digunakan oleh pelanggan.
+                          Kode unik yang digunakan pelanggan.
                         </FormDescription>
-                      </div>
-                      <FormControl>
-                        <Switch
-                          checked={field.value}
-                          onCheckedChange={field.onChange}
-                        />
-                      </FormControl>
-                    </FormItem>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="type"
+                    render={({ field }) => (
+                      <FormItem className="space-y-3">
+                        <FormLabel>Tipe Voucher</FormLabel>
+                        <FormControl>
+                          <RadioGroup
+                            onValueChange={field.onChange}
+                            defaultValue={field.value}
+                            className="flex flex-col sm:flex-row sm:space-x-4 space-y-2 sm:space-y-0"
+                          >
+                            <FormItem className="flex items-center space-x-3 space-y-0">
+                              <FormControl>
+                                <RadioGroupItem value="fixed" />
+                              </FormControl>
+                              <FormLabel className="font-normal">Potongan Tetap (Rp)</FormLabel>
+                            </FormItem>
+                            <FormItem className="flex items-center space-x-3 space-y-0">
+                              <FormControl>
+                                <RadioGroupItem value="percentage" />
+                              </FormControl>
+                              <FormLabel className="font-normal">Persentase (%)</FormLabel>
+                            </FormItem>
+                             <FormItem className="flex items-center space-x-3 space-y-0">
+                              <FormControl>
+                                <RadioGroupItem value="bogo" />
+                              </FormControl>
+                              <FormLabel className="font-normal">Beli X Gratis Y</FormLabel>
+                            </FormItem>
+                          </RadioGroup>
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  
+                  {voucherType === 'bogo' ? (
+                     <Card className="bg-muted/30">
+                        <CardContent className="pt-6 grid sm:grid-cols-3 gap-4">
+                            <FormField control={form.control} name="bogoBuy" render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel>Beli (X)</FormLabel>
+                                    <FormControl><Input type="number" placeholder="cth. 2" {...field} /></FormControl>
+                                    <FormMessage />
+                                </FormItem>
+                            )} />
+                            <FormField control={form.control} name="bogoGet" render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel>Gratis (Y)</FormLabel>
+                                    <FormControl><Input type="number" placeholder="cth. 1" {...field} /></FormControl>
+                                </FormItem>
+                            )} />
+                             <FormField control={form.control} name="bogoProductId" render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel>Produk</FormLabel>
+                                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                        <FormControl>
+                                            <SelectTrigger><SelectValue placeholder="Pilih produk" /></SelectTrigger>
+                                        </FormControl>
+                                        <SelectContent>
+                                            {products.map(p => <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>)}
+                                        </SelectContent>
+                                    </Select>
+                                </FormItem>
+                            )} />
+                        </CardContent>
+                     </Card>
+                  ) : (
+                    <FormField
+                      control={form.control}
+                      name="value"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Nilai Diskon</FormLabel>
+                          <FormControl>
+                            <Input type="number" placeholder="cth. 10000 atau 10" {...field} />
+                          </FormControl>
+                          <FormDescription>
+                            Jumlah potongan (Rp) atau persentase (%).
+                          </FormDescription>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
                   )}
-                />
-              </div>
+                </CardContent>
+              </Card>
 
-              <div className="flex justify-end gap-2 pt-4">
+              <Card>
+                <CardHeader>
+                  <CardTitle>Aturan & Kondisi</CardTitle>
+                  <CardDescription>Atur kondisi kapan voucher bisa digunakan.</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                    <FormField
+                        control={form.control}
+                        name="minPurchase"
+                        render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Minimal Pembelian (Opsional)</FormLabel>
+                            <FormControl>
+                            <Input type="number" placeholder="cth. 100000" {...field} />
+                            </FormControl>
+                            <FormDescription>
+                                Voucher hanya berlaku jika total belanja mencapai nominal ini. Biarkan 0 jika tidak ada.
+                            </FormDescription>
+                            <FormMessage />
+                        </FormItem>
+                        )}
+                    />
+                    <FormField
+                        control={form.control}
+                        name="validDays"
+                        render={() => (
+                            <FormItem>
+                                <div className="mb-4">
+                                    <FormLabel>Hari Berlaku (Opsional)</FormLabel>
+                                    <FormDescription>
+                                        Pilih hari spesifik voucher ini dapat digunakan. Kosongkan untuk berlaku setiap hari.
+                                    </FormDescription>
+                                </div>
+                                <div className="flex flex-wrap gap-4">
+                                {daysOfWeek.map((day) => (
+                                    <FormField
+                                    key={day.id}
+                                    control={form.control}
+                                    name="validDays"
+                                    render={({ field }) => {
+                                        return (
+                                        <FormItem
+                                            key={day.id}
+                                            className="flex flex-row items-start space-x-3 space-y-0"
+                                        >
+                                            <FormControl>
+                                            <Checkbox
+                                                checked={field.value?.includes(day.id)}
+                                                onCheckedChange={(checked) => {
+                                                return checked
+                                                    ? field.onChange([...(field.value ?? []), day.id])
+                                                    : field.onChange(
+                                                        field.value?.filter(
+                                                        (value) => value !== day.id
+                                                        )
+                                                    )
+                                                }}
+                                            />
+                                            </FormControl>
+                                            <FormLabel className="font-normal">
+                                            {day.label}
+                                            </FormLabel>
+                                        </FormItem>
+                                        )
+                                    }}
+                                    />
+                                ))}
+                                </div>
+                                <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+                    <div className="grid sm:grid-cols-2 gap-4">
+                         <FormField
+                            control={form.control}
+                            name="validFromHour"
+                            render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel>Jam Berlaku Dari (Opsional)</FormLabel>
+                                    <Select onValueChange={field.onChange} defaultValue={field.value?.toString()}>
+                                        <FormControl>
+                                            <SelectTrigger><SelectValue placeholder="Pilih jam mulai" /></SelectTrigger>
+                                        </FormControl>
+                                        <SelectContent>
+                                            {Array.from({length: 24}, (_, i) => <SelectItem key={i} value={i.toString()}>{`${i.toString().padStart(2, '0')}:00`}</SelectItem>)}
+                                        </SelectContent>
+                                    </Select>
+                                </FormItem>
+                            )}
+                        />
+                         <FormField
+                            control={form.control}
+                            name="validToHour"
+                            render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel>Jam Berlaku Sampai (Opsional)</FormLabel>
+                                    <Select onValueChange={field.onChange} defaultValue={field.value?.toString()}>
+                                        <FormControl>
+                                            <SelectTrigger><SelectValue placeholder="Pilih jam selesai" /></SelectTrigger>
+                                        </FormControl>
+                                        <SelectContent>
+                                            {Array.from({length: 24}, (_, i) => <SelectItem key={i} value={i.toString()}>{`${i.toString().padStart(2, '0')}:59`}</SelectItem>)}
+                                        </SelectContent>
+                                    </Select>
+                                </FormItem>
+                            )}
+                        />
+                    </div>
+                </CardContent>
+              </Card>
+
+            </div>
+            <div className="lg:col-span-1 space-y-8">
+              <Card>
+                 <CardHeader>
+                    <CardTitle>Status & Jadwal</CardTitle>
+                 </CardHeader>
+                 <CardContent className="space-y-6">
+                    <FormField
+                      control={form.control}
+                      name="isActive"
+                      render={({ field }) => (
+                        <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
+                          <div className="space-y-0.5">
+                            <FormLabel className="text-base">
+                              Aktifkan Voucher
+                            </FormLabel>
+                            <FormDescription>
+                              Jika aktif, voucher dapat langsung digunakan.
+                            </FormDescription>
+                          </div>
+                          <FormControl>
+                            <Switch
+                              checked={field.value}
+                              onCheckedChange={field.onChange}
+                            />
+                          </FormControl>
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="expiryDate"
+                      render={({ field }) => (
+                        <FormItem className="flex flex-col">
+                          <FormLabel>Tanggal Kedaluwarsa</FormLabel>
+                          <DatePicker
+                            date={field.value}
+                            setDate={field.onChange}
+                          />
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                 </CardContent>
+              </Card>
+              <div className="flex justify-end gap-2">
                  <Button type="button" variant="outline" onClick={() => router.back()}>
                   Batal
                 </Button>
                 <Button type="submit">Simpan Voucher</Button>
               </div>
-            </form>
-          </Form>
-        </CardContent>
-      </Card>
+            </div>
+          </div>
+        </form>
+      </Form>
     </div>
   );
 }

@@ -20,8 +20,15 @@ export type Product = {
 export type Voucher = {
   id: string;
   code: string;
-  type: 'fixed' | 'percentage';
+  type: 'fixed' | 'percentage' | 'bogo';
   value: number;
+  bogoBuy?: number;
+  bogoGet?: number;
+  bogoProductId?: string;
+  minPurchase?: number;
+  validDays?: number[]; // 0 for Sunday, 1 for Monday, etc.
+  validFromHour?: number; // 0-23
+  validToHour?: number; // 0-23
   expiryDate: Date;
   isActive: boolean;
 };

@@ -51,7 +51,44 @@ export const sales: Sale[] = Array.from({ length: 50 }, (_, i) => {
 }).sort((a, b) => b.timestamp.getTime() - a.timestamp.getTime());
 
 export const vouchers: Voucher[] = [
-    { id: 'vouch-1', code: 'WEEKEND10', type: 'percentage', value: 10, expiryDate: new Date('2024-12-31'), isActive: true },
-    { id: 'vouch-2', code: 'SAVE5', type: 'fixed', value: 5000, expiryDate: new Date('2024-10-31'), isActive: true },
-    { id: 'vouch-3', code: 'EXPIRED', type: 'fixed', value: 2000, expiryDate: new Date('2023-01-01'), isActive: false },
+    { 
+      id: 'vouch-1', 
+      code: 'WEEKEND10', 
+      type: 'percentage', 
+      value: 10, 
+      expiryDate: new Date('2024-12-31'), 
+      isActive: true,
+      minPurchase: 50000,
+      validDays: [0, 6], // Weekend only
+    },
+    { 
+      id: 'vouch-2', 
+      code: 'MAKANSIANG', 
+      type: 'fixed', 
+      value: 15000, 
+      expiryDate: new Date('2024-10-31'), 
+      isActive: true,
+      minPurchase: 75000,
+      validFromHour: 11,
+      validToHour: 14,
+    },
+    { 
+      id: 'vouch-3', 
+      code: 'EXPIRED', 
+      type: 'fixed', 
+      value: 2000, 
+      expiryDate: new Date('2023-01-01'), 
+      isActive: false 
+    },
+    {
+      id: 'vouch-4',
+      code: 'BOGOFCROISSANT',
+      type: 'bogo',
+      value: 0,
+      bogoBuy: 1,
+      bogoGet: 1,
+      bogoProductId: 'prod-5', // Croissant
+      expiryDate: new Date('2024-12-31'),
+      isActive: true,
+    }
 ]
