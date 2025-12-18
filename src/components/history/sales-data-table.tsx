@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useMemo } from "react"
+import { useState, useMemo, useEffect } from "react"
 import {
   ColumnDef,
   ColumnFiltersState,
@@ -46,13 +46,17 @@ export function SalesDataTable<TData, TValue>({
 }: DataTableProps<TData, TValue>) {
     const [sorting, setSorting] = useState<SortingState>([])
     const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([])
-    const [date, setDate] = useState<DateRange | undefined>({
+    const [date, setDate] = useState<DateRange | undefined>(undefined)
+
+    useEffect(() => {
+      setDate({
         from: addDays(new Date(), -30),
         to: new Date(),
-    })
+      })
+    }, [])
 
     const filteredData = useMemo(() => {
-        if (!date?.from || !date?.to) return data;
+        if (!date?.from || !date?.to) return []; // Return empty array until date is set on client
         return data.filter((item: any) => {
             const itemDate = new Date(item.timestamp);
             return itemDate >= date.from! && itemDate <= date.to!;
