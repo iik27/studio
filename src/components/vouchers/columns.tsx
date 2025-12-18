@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { Voucher } from "@/lib/types"
 import { Badge } from "../ui/badge"
+import { formatCurrency } from "@/lib/utils"
 
 export const columns: ColumnDef<Voucher>[] = [
   {
@@ -25,7 +26,7 @@ export const columns: ColumnDef<Voucher>[] = [
             variant="ghost"
             onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
           >
-            Code
+            Kode
             <ArrowUpDown className="ml-2 h-4 w-4" />
           </Button>
         )
@@ -36,7 +37,7 @@ export const columns: ColumnDef<Voucher>[] = [
   },
   {
     accessorKey: "type",
-    header: "Type",
+    header: "Tipe",
     cell: ({ row }) => {
         const type = row.original.type;
         return <span className="capitalize">{type}</span>;
@@ -44,22 +45,19 @@ export const columns: ColumnDef<Voucher>[] = [
   },
   {
     accessorKey: "value",
-    header: () => <div className="text-right">Value</div>,
+    header: () => <div className="text-right">Nilai</div>,
     cell: ({ row }) => {
       const voucher = row.original
       const formatted = voucher.type === 'percentage'
         ? `${voucher.value}%`
-        : new Intl.NumberFormat("en-US", {
-            style: "currency",
-            currency: "USD",
-          }).format(voucher.value);
+        : formatCurrency(voucher.value);
  
       return <div className="text-right font-medium">{formatted}</div>
     },
   },
   {
     accessorKey: "expiryDate",
-    header: "Expiry Date",
+    header: "Tanggal Kedaluwarsa",
     cell: ({ row }) => {
         const date = new Date(row.getValue("expiryDate"))
         return <div>{format(date, 'PP')}</div>
@@ -72,7 +70,7 @@ export const columns: ColumnDef<Voucher>[] = [
         const isActive = row.getValue("isActive");
         return (
             <Badge variant={isActive ? "default" : "destructive"}>
-                {isActive ? "Active" : "Inactive"}
+                {isActive ? "Aktif" : "Tidak Aktif"}
             </Badge>
         )
     }
@@ -87,23 +85,23 @@ export const columns: ColumnDef<Voucher>[] = [
             <DropdownMenu>
             <DropdownMenuTrigger asChild>
                 <Button variant="ghost" className="h-8 w-8 p-0">
-                <span className="sr-only">Open menu</span>
+                <span className="sr-only">Buka menu</span>
                 <MoreHorizontal className="h-4 w-4" />
                 </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-                <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                <DropdownMenuLabel>Aksi</DropdownMenuLabel>
                 <DropdownMenuItem onClick={() => navigator.clipboard.writeText(voucher.id)}>
-                    Copy voucher ID
+                    Salin ID voucher
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem>
                     <Pencil className="mr-2 h-4 w-4" />
-                    Edit
+                    Ubah
                 </DropdownMenuItem>
                 <DropdownMenuItem className="text-destructive focus:bg-destructive/10 focus:text-destructive">
                     <Trash2 className="mr-2 h-4 w-4" />
-                    Delete
+                    Hapus
                 </DropdownMenuItem>
             </DropdownMenuContent>
             </DropdownMenu>

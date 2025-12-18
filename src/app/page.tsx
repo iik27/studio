@@ -15,7 +15,7 @@ export default function LoginPage() {
               </h1>
             </div>
             <CardDescription className="pt-2">
-              Welcome back! Please sign in to continue.
+              Selamat datang kembali! Silakan masuk untuk melanjutkan.
             </CardDescription>
           </CardHeader>
           <CardContent>

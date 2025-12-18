@@ -13,12 +13,12 @@ import {
 } from 'lucide-react';
 
 const navItems: NavItem[] = [
-  { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, role: ['admin'] },
   { href: '/pos', label: 'POS', icon: ShoppingCart, role: ['admin', 'cashier'] },
-  { href: '/products', label: 'Products', icon: Package, role: ['admin'] },
-  { href: '/vouchers', label: 'Vouchers', icon: Ticket, role: ['admin'] },
-  { href: '/history', label: 'Sales History', icon: History, role: ['admin'] },
-  { href: '/settings', label: 'Settings', icon: Settings, role: ['admin'] },
+  { href: '/dashboard', label: 'Dasbor', icon: LayoutDashboard, role: ['admin'] },
+  { href: '/products', label: 'Produk', icon: Package, role: ['admin'] },
+  { href: '/vouchers', label: 'Voucher', icon: Ticket, role: ['admin'] },
+  { href: '/history', label: 'Riwayat Penjualan', icon: History, role: ['admin'] },
+  { href: '/settings', label: 'Pengaturan', icon: Settings, role: ['admin'] },
 ];
 
 interface NavMenuProps {
@@ -36,7 +36,7 @@ export default function NavMenu({ userRole }: NavMenuProps) {
         <SidebarMenuItem key={item.href}>
           <SidebarMenuButton
             asChild
-            isActive={pathname === item.href || (item.href !== '/dashboard' && pathname.startsWith(item.href))}
+            isActive={pathname === item.href || (item.href !== '/' && pathname.startsWith(item.href) && item.href !== '/pos')}
             tooltip={item.label}
           >
             <a href={item.href}>

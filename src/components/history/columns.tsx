@@ -14,11 +14,45 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { Sale } from "@/lib/types"
 import { Badge } from "../ui/badge";
+import { formatCurrency } from "@/lib/utils";
+import { useToast } from "@/hooks/use-toast";
+
+const CellActions = ({ row }: { row: any }) => {
+  const { toast } = useToast();
+
+  const handleReprint = () => {
+    console.log("Reprinting receipt for sale:", row.original.id);
+    toast({
+      title: "Mencetak ulang struk...",
+      description: `Struk untuk penjualan ${row.original.id} sedang dicetak.`,
+    });
+  };
+
+  return (
+    <div className="text-right">
+        <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+            <Button variant="ghost" className="h-8 w-8 p-0">
+            <span className="sr-only">Buka menu</span>
+            <MoreHorizontal className="h-4 w-4" />
+            </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+            <DropdownMenuLabel>Aksi</DropdownMenuLabel>
+            <DropdownMenuItem onClick={handleReprint}>
+                <Printer className="mr-2 h-4 w-4" />
+                Cetak Ulang Struk
+            </DropdownMenuItem>
+        </DropdownMenuContent>
+        </DropdownMenu>
+    </div>
+  )
+}
 
 export const columns: ColumnDef<Sale>[] = [
   {
     accessorKey: "id",
-    header: "Sale ID",
+    header: "ID Penjualan",
   },
   {
     accessorKey: "timestamp",
@@ -28,7 +62,7 @@ export const columns: ColumnDef<Sale>[] = [
             variant="ghost"
             onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
           >
-            Date
+            Tanggal
             <ArrowUpDown className="ml-2 h-4 w-4" />
           </Button>
         )
@@ -40,50 +74,25 @@ export const columns: ColumnDef<Sale>[] = [
   },
   {
     accessorKey: "cashierName",
-    header: "Cashier",
+    header: "Kasir",
   },
   {
     accessorKey: "total",
     header: () => <div className="text-right">Total</div>,
     cell: ({ row }) => {
       const amount = parseFloat(row.getValue("total"))
-      const formatted = new Intl.NumberFormat("en-US", {
-        style: "currency",
-        currency: "USD",
-      }).format(amount)
- 
-      return <div className="text-right font-medium">{formatted}</div>
+      return <div className="text-right font-medium">{formatCurrency(amount)}</div>
     },
   },
   {
     accessorKey: "paymentMethod",
-    header: "Payment Method",
+    header: "Metode Pembayaran",
     cell: ({ row }) => {
         return <Badge variant="outline">{row.getValue("paymentMethod")}</Badge>
     }
   },
   {
     id: "actions",
-    cell: ({ row }) => {
-      return (
-        <div className="text-right">
-            <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-                <Button variant="ghost" className="h-8 w-8 p-0">
-                <span className="sr-only">Open menu</span>
-                <MoreHorizontal className="h-4 w-4" />
-                </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-                <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                <DropdownMenuItem>
-                    <Printer className="mr-2 h-4 w-4" />
-                    Reprint Receipt
-                </DropdownMenuItem>
-            </DropdownMenuContent>
-            </DropdownMenu>
-        </div>
-      )
-    },
+    cell: CellActions,
   },
 ]

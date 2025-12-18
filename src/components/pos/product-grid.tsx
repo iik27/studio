@@ -3,6 +3,7 @@ import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/componen
 import type { Product } from '@/lib/types';
 import { ScrollArea } from '../ui/scroll-area';
 import { Badge } from '../ui/badge';
+import { formatCurrency } from '@/lib/utils';
 
 interface ProductGridProps {
   products: Product[];
@@ -29,17 +30,17 @@ export default function ProductGrid({ products, onProductSelect }: ProductGridPr
                 className="object-cover aspect-[4/3] w-full group-hover:scale-105 transition-transform duration-300"
               />
               {product.stock <= 0 && (
-                <Badge variant="destructive" className="absolute top-2 right-2">Out of Stock</Badge>
+                <Badge variant="destructive" className="absolute top-2 right-2">Habis</Badge>
               )}
                {product.stock > 0 && product.stock <= 10 && (
-                <Badge variant="secondary" className="absolute top-2 right-2">Low Stock</Badge>
+                <Badge variant="secondary" className="absolute top-2 right-2">Stok Tipis</Badge>
               )}
             </CardContent>
             <CardHeader className="p-3">
               <CardTitle className="text-sm font-medium truncate">{product.name}</CardTitle>
             </CardHeader>
             <CardFooter className="p-3 pt-0">
-              <p className="text-lg font-semibold text-primary">${product.price.toFixed(2)}</p>
+              <p className="text-lg font-semibold text-primary">{formatCurrency(product.price)}</p>
             </CardFooter>
           </Card>
         ))}

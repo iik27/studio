@@ -55,7 +55,7 @@ export function DataTable<TData, TValue>({
     <div className="rounded-lg border bg-card text-card-foreground shadow-sm">
         <div className="flex items-center p-4">
             <Input
-            placeholder="Filter products..."
+            placeholder="Filter produk..."
             value={(table.getColumn("name")?.getFilterValue() as string) ?? ""}
             onChange={(event) =>
                 table.getColumn("name")?.setFilterValue(event.target.value)
@@ -99,7 +99,7 @@ export function DataTable<TData, TValue>({
           ) : (
             <TableRow>
               <TableCell colSpan={columns.length} className="h-24 text-center">
-                No results.
+                Tidak ada hasil.
               </TableCell>
             </TableRow>
           )}
@@ -112,7 +112,7 @@ export function DataTable<TData, TValue>({
           onClick={() => table.previousPage()}
           disabled={!table.getCanPreviousPage()}
         >
-          Previous
+          Sebelumnya
         </Button>
         <Button
           variant="outline"
@@ -120,7 +120,7 @@ export function DataTable<TData, TValue>({
           onClick={() => table.nextPage()}
           disabled={!table.getCanNextPage()}
         >
-          Next
+          Selanjutnya
         </Button>
       </div>
     </div>

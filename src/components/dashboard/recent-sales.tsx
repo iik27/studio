@@ -5,6 +5,7 @@ import {
   } from "@/components/ui/avatar"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { sales } from "@/lib/data"
+import { formatCurrency } from "@/lib/utils";
   
 export default function RecentSales() {
     const recentSales = sales.slice(0, 5)
@@ -12,9 +13,9 @@ export default function RecentSales() {
     return (
         <Card className="lg:col-span-3">
             <CardHeader>
-                <CardTitle>Recent Sales</CardTitle>
+                <CardTitle>Penjualan Terkini</CardTitle>
                 <CardDescription>
-                    You made {sales.length} sales this month.
+                    Anda melakukan {sales.length} penjualan bulan ini.
                 </CardDescription>
             </CardHeader>
             <CardContent>
@@ -31,7 +32,7 @@ export default function RecentSales() {
                                 Sale ID: {sale.id}
                             </p>
                         </div>
-                        <div className="ml-auto font-medium">+${sale.total.toFixed(2)}</div>
+                        <div className="ml-auto font-medium">+{formatCurrency(sale.total)}</div>
                     </div>
                 ))}
             </div>

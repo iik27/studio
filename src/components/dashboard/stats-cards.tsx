@@ -3,27 +3,27 @@ import { DollarSign, CreditCard, Users, Package } from "lucide-react"
 
 const stats = [
     {
-      title: "Total Revenue",
-      value: "$45,231.89",
-      change: "+20.1% from last month",
+      title: "Total Pendapatan",
+      value: "Rp45.231.890",
+      change: "+20.1% dari bulan lalu",
       icon: DollarSign,
     },
     {
-      title: "Total Sales",
+      title: "Total Penjualan",
       value: "+12,234",
-      change: "+19% from last month",
+      change: "+19% dari bulan lalu",
       icon: CreditCard,
     },
     {
-      title: "Products Sold",
+      title: "Produk Terjual",
       value: "+2350",
-      change: "+180.1% from last month",
+      change: "+180.1% dari bulan lalu",
       icon: Package,
     },
     {
-      title: "New Customers",
+      title: "Pelanggan Baru",
       value: "+573",
-      change: "+201 since last hour",
+      change: "+201 sejak jam terakhir",
       icon: Users,
     },
   ]

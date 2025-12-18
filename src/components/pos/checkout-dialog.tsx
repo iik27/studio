@@ -1,0 +1,197 @@
+"use client";
+
+import { useState } from "react";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
+import { Coins, CreditCard, Wallet, Scan, Smartphone } from "lucide-react";
+import { OrderItem } from "@/lib/types";
+import { formatCurrency } from "@/lib/utils";
+import { ScrollArea } from "../ui/scroll-area";
+import { Separator } from "../ui/separator";
+
+interface CheckoutDialogProps {
+  isOpen: boolean;
+  onOpenChange: (isOpen: boolean) => void;
+  items: OrderItem[];
+  subtotal: number;
+  tax: number;
+  total: number;
+  onConfirmPayment: (paymentMethod: 'Cash' | 'Credit Card' | 'E-Wallet', paidAmount: number) => void;
+}
+
+type PaymentMethod = 'Cash' | 'Credit Card' | 'E-Wallet';
+
+const paymentMethods: { id: PaymentMethod; label: string; icon: React.ElementType }[] = [
+    { id: 'Cash', label: 'Tunai', icon: Coins },
+    { id: 'Credit Card', label: 'Kartu', icon: CreditCard },
+    { id: 'E-Wallet', label: 'E-Wallet', icon: Smartphone },
+];
+
+export default function CheckoutDialog({
+  isOpen,
+  onOpenChange,
+  items,
+  subtotal,
+  tax,
+  total,
+  onConfirmPayment,
+}: CheckoutDialogProps) {
+  const [step, setStep] = useState<"checkout" | "payment">("checkout");
+  const [selectedPaymentMethod, setSelectedPaymentMethod] = useState<PaymentMethod>("Cash");
+  const [cashAmount, setCashAmount] = useState<string>("");
+
+  const suggestedAmounts = [
+    total,
+    Math.ceil(total / 5000) * 5000,
+    Math.ceil(total / 10000) * 10000,
+    Math.ceil(total / 50000) * 50000,
+    100000,
+  ].filter((v, i, a) => a.indexOf(v) === i && v >= total); // unique values >= total
+
+  const handleNext = () => {
+    setStep("payment");
+  };
+
+  const handleConfirm = () => {
+    const paidAmount = selectedPaymentMethod === 'Cash' ? parseFloat(cashAmount.replace(/[^0-9]/g, '')) || 0 : total;
+    if (selectedPaymentMethod === 'Cash' && paidAmount < total) {
+      // Maybe show a toastr here
+      alert("Jumlah uang tunai tidak mencukupi");
+      return;
+    }
+    onConfirmPayment(selectedPaymentMethod, paidAmount);
+    resetState();
+  };
+  
+  const resetState = () => {
+    setStep("checkout");
+    setCashAmount("");
+    setSelectedPaymentMethod("Cash");
+  };
+
+  const handleClose = (open: boolean) => {
+    if (!open) {
+      resetState();
+    }
+    onOpenChange(open);
+  }
+
+  return (
+    <Dialog open={isOpen} onOpenChange={handleClose}>
+      <DialogContent className="sm:max-w-md">
+        {step === "checkout" && (
+          <>
+            <DialogHeader>
+              <DialogTitle>Konfirmasi Pesanan</DialogTitle>
+              <DialogDescription>Periksa kembali pesanan Anda sebelum melanjutkan ke pembayaran.</DialogDescription>
+            </DialogHeader>
+            <div className="py-4 space-y-4">
+                <ScrollArea className="h-48">
+                    <div className="space-y-3 pr-4">
+                        {items.map(item => (
+                            <div key={item.product.id} className="flex justify-between items-center text-sm">
+                                <div>
+                                    <p>{item.product.name}</p>
+                                    <p className="text-muted-foreground">{item.quantity} x {formatCurrency(item.product.price)}</p>
+                                </div>
+                                <p className="font-medium">{formatCurrency(item.quantity * item.product.price)}</p>
+                            </div>
+                        ))}
+                    </div>
+                </ScrollArea>
+                <Separator />
+                <div className="space-y-2 text-sm">
+                    <div className="flex justify-between">
+                        <span className="text-muted-foreground">Subtotal</span>
+                        <span>{formatCurrency(subtotal)}</span>
+                    </div>
+                    <div className="flex justify-between">
+                        <span className="text-muted-foreground">Pajak (11%)</span>
+                        <span>{formatCurrency(tax)}</span>
+                    </div>
+                    <Separator className="my-2" />
+                    <div className="flex justify-between font-bold text-base">
+                        <span>Total</span>
+                        <span>{formatCurrency(total)}</span>
+                    </div>
+                </div>
+            </div>
+            <DialogFooter>
+              <Button variant="outline" onClick={() => handleClose(false)}>Batal</Button>
+              <Button onClick={handleNext}>Lanjut</Button>
+            </DialogFooter>
+          </>
+        )}
+        {step === "payment" && (
+          <>
+            <DialogHeader>
+              <DialogTitle>Selesaikan Pembayaran</DialogTitle>
+              <DialogDescription>Pilih metode pembayaran untuk menyelesaikan transaksi.</DialogDescription>
+            </DialogHeader>
+            <div className="py-4">
+                <div className="flex items-baseline justify-center mb-6">
+                    <span className="text-2xl text-muted-foreground mr-1">Total:</span>
+                    <span className="text-5xl font-bold tracking-tight text-primary">{formatCurrency(total)}</span>
+                </div>
+                
+                <RadioGroup value={selectedPaymentMethod} onValueChange={(v) => setSelectedPaymentMethod(v as PaymentMethod)} className="grid grid-cols-3 gap-4 mb-6">
+                    {paymentMethods.map(method => (
+                        <div key={method.id}>
+                            <RadioGroupItem value={method.id} id={method.id} className="peer sr-only" />
+                            <Label
+                                htmlFor={method.id}
+                                className="flex flex-col items-center justify-between rounded-md border-2 border-muted bg-popover p-4 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary"
+                            >
+                                <method.icon className="mb-3 h-6 w-6" />
+                                {method.label}
+                            </Label>
+                        </div>
+                    ))}
+                </RadioGroup>
+
+                {selectedPaymentMethod === 'Cash' && (
+                    <div className="space-y-3">
+                        <Label htmlFor="cash-amount">Jumlah Uang</Label>
+                        <Input
+                            id="cash-amount"
+                            placeholder="Masukkan jumlah uang tunai"
+                            value={cashAmount}
+                            onChange={(e) => setCashAmount(e.target.value)}
+                            type="text"
+                        />
+                        <div className="flex flex-wrap gap-2">
+                            {suggestedAmounts.map(amount => (
+                                <Button key={amount} variant="outline" size="sm" onClick={() => setCashAmount(amount.toString())}>
+                                    {formatCurrency(amount)}
+                                </Button>
+                            ))}
+                        </div>
+                    </div>
+                )}
+                 {selectedPaymentMethod === 'E-Wallet' && (
+                    <div className="flex flex-col items-center justify-center space-y-4 p-4 border-2 border-dashed rounded-lg">
+                        <p className="text-muted-foreground">Pindai untuk membayar</p>
+                        <Scan className="w-32 h-32 text-primary"/>
+                    </div>
+                )}
+            </div>
+            <DialogFooter>
+                <Button variant="outline" onClick={() => setStep("checkout")}>Kembali</Button>
+                <Button onClick={handleConfirm}>Konfirmasi Pembayaran</Button>
+            </DialogFooter>
+          </>
+        )}
+      </DialogContent>
+    </Dialog>
+  );
+}

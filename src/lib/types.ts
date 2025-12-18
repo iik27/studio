@@ -42,6 +42,8 @@ export type Sale = {
   paymentMethod: 'Cash' | 'Credit Card' | 'E-Wallet';
   cashierId: string;
   cashierName: string;
+  paidAmount?: number;
+  change?: number;
 };
 
 export type NavItem = {

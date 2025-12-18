@@ -43,13 +43,13 @@ export default function AppHeader() {
                 <DropdownMenuSeparator />
                 <DropdownMenuItem>
                     <UserIcon className="mr-2 h-4 w-4" />
-                    <span>Profile</span>
+                    <span>Profil</span>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <Link href="/">
                     <DropdownMenuItem>
                         <LogOut className="mr-2 h-4 w-4" />
-                        <span>Log out</span>
+                        <span>Keluar</span>
                     </DropdownMenuItem>
                 </Link>
             </DropdownMenuContent>

@@ -15,6 +15,7 @@ import {
 import { Product } from "@/lib/types"
 import { Badge } from "../ui/badge"
 import Image from "next/image"
+import { formatCurrency } from "@/lib/utils"
 
 export const columns: ColumnDef<Product>[] = [
   {
@@ -25,7 +26,7 @@ export const columns: ColumnDef<Product>[] = [
             variant="ghost"
             onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
           >
-            Product
+            Produk
             <ArrowUpDown className="ml-2 h-4 w-4" />
           </Button>
         )
@@ -48,7 +49,7 @@ export const columns: ColumnDef<Product>[] = [
   },
   {
     accessorKey: "category",
-    header: "Category",
+    header: "Kategori",
   },
   {
     accessorKey: "price",
@@ -59,7 +60,7 @@ export const columns: ColumnDef<Product>[] = [
                 variant="ghost"
                 onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
             >
-                Price
+                Harga
                 <ArrowUpDown className="ml-2 h-4 w-4" />
             </Button>
           </div>
@@ -67,12 +68,7 @@ export const columns: ColumnDef<Product>[] = [
       },
     cell: ({ row }) => {
       const amount = parseFloat(row.getValue("price"))
-      const formatted = new Intl.NumberFormat("en-US", {
-        style: "currency",
-        currency: "USD",
-      }).format(amount)
- 
-      return <div className="text-right font-medium">{formatted}</div>
+      return <div className="text-right font-medium">{formatCurrency(amount)}</div>
     },
   },
   {
@@ -84,7 +80,7 @@ export const columns: ColumnDef<Product>[] = [
                 variant="ghost"
                 onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
             >
-                Stock
+                Stok
                 <ArrowUpDown className="ml-2 h-4 w-4" />
             </Button>
           </div>
@@ -111,23 +107,23 @@ export const columns: ColumnDef<Product>[] = [
             <DropdownMenu>
             <DropdownMenuTrigger asChild>
                 <Button variant="ghost" className="h-8 w-8 p-0">
-                <span className="sr-only">Open menu</span>
+                <span className="sr-only">Buka menu</span>
                 <MoreHorizontal className="h-4 w-4" />
                 </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-                <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                <DropdownMenuLabel>Aksi</DropdownMenuLabel>
                 <DropdownMenuItem onClick={() => navigator.clipboard.writeText(product.id)}>
-                    Copy product ID
+                    Salin ID produk
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem>
                     <Pencil className="mr-2 h-4 w-4" />
-                    Edit
+                    Ubah
                 </DropdownMenuItem>
                 <DropdownMenuItem className="text-destructive focus:bg-destructive/10 focus:text-destructive">
                     <Trash2 className="mr-2 h-4 w-4" />
-                    Delete
+                    Hapus
                 </DropdownMenuItem>
             </DropdownMenuContent>
             </DropdownMenu>

@@ -11,32 +11,32 @@ import { Coins, CreditCard, Printer, Wallet } from "lucide-react";
 export default function SettingsPage() {
   return (
     <div className="space-y-6">
-      <h1 className="text-3xl font-bold tracking-tight">Settings</h1>
+      <h1 className="text-3xl font-bold tracking-tight">Pengaturan</h1>
       <Tabs defaultValue="payments" className="w-full">
         <TabsList className="grid w-full max-w-md grid-cols-2">
-          <TabsTrigger value="payments">Payments</TabsTrigger>
-          <TabsTrigger value="devices">Devices</TabsTrigger>
+          <TabsTrigger value="payments">Pembayaran</TabsTrigger>
+          <TabsTrigger value="devices">Perangkat</TabsTrigger>
         </TabsList>
         <TabsContent value="payments">
           <Card>
             <CardHeader>
-              <CardTitle>Payment Methods</CardTitle>
+              <CardTitle>Metode Pembayaran</CardTitle>
               <CardDescription>
-                Enable or disable payment methods available at checkout.
+                Aktifkan atau nonaktifkan metode pembayaran yang tersedia saat checkout.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
               <div className="flex items-center justify-between rounded-lg border p-4">
                 <div className="flex items-center space-x-3">
                   <Coins className="h-5 w-5 text-muted-foreground"/>
-                  <Label htmlFor="cash-payment" className="font-medium">Cash</Label>
+                  <Label htmlFor="cash-payment" className="font-medium">Tunai</Label>
                 </div>
                 <Switch id="cash-payment" defaultChecked />
               </div>
               <div className="flex items-center justify-between rounded-lg border p-4">
                 <div className="flex items-center space-x-3">
                   <CreditCard className="h-5 w-5 text-muted-foreground"/>
-                  <Label htmlFor="card-payment" className="font-medium">Credit Card</Label>
+                  <Label htmlFor="card-payment" className="font-medium">Kartu Kredit</Label>
                 </div>
                 <Switch id="card-payment" defaultChecked />
               </div>
@@ -48,7 +48,7 @@ export default function SettingsPage() {
                 <Switch id="ewallet-payment" defaultChecked />
               </div>
               <div className="flex justify-end pt-4">
-                <Button>Save Changes</Button>
+                <Button>Simpan Perubahan</Button>
               </div>
             </CardContent>
           </Card>
@@ -56,42 +56,42 @@ export default function SettingsPage() {
         <TabsContent value="devices">
           <Card>
             <CardHeader>
-              <CardTitle>Peripheral Devices</CardTitle>
+              <CardTitle>Perangkat Keras</CardTitle>
               <CardDescription>
-                Configure printers and other connected hardware.
+                Konfigurasi printer dan perangkat keras terhubung lainnya.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
                 <div className="rounded-lg border p-4 space-y-4">
                     <div className="flex items-center gap-3">
                         <Printer className="h-5 w-5 text-muted-foreground" />
-                        <h3 className="font-medium">Receipt Printer</h3>
+                        <h3 className="font-medium">Printer Struk</h3>
                     </div>
                     
                     <div className="flex items-center justify-between">
-                        <Label htmlFor="auto-print">Automatically print receipt</Label>
+                        <Label htmlFor="auto-print">Cetak struk secara otomatis</Label>
                         <Switch id="auto-print" defaultChecked />
                     </div>
 
                     <RadioGroup defaultValue="thermal" className="pt-2">
-                        <Label className="text-muted-foreground text-sm">Printer Type</Label>
+                        <Label className="text-muted-foreground text-sm">Tipe Printer</Label>
                         <div className="flex items-center space-x-2">
                             <RadioGroupItem value="thermal" id="thermal-printer" />
-                            <Label htmlFor="thermal-printer">Thermal Printer</Label>
+                            <Label htmlFor="thermal-printer">Printer Thermal</Label>
                         </div>
                         <div className="flex items-center space-x-2">
                             <RadioGroupItem value="standard" id="standard-printer" />
-                            <Label htmlFor="standard-printer">Standard Printer</Label>
+                            <Label htmlFor="standard-printer">Printer Standar</Label>
                         </div>
                     </RadioGroup>
                 </div>
 
                 <div className="rounded-lg border p-4 space-y-4">
-                    <h3 className="font-medium">Bluetooth Settings</h3>
-                     <Button variant="outline">Scan for Bluetooth Devices</Button>
+                    <h3 className="font-medium">Pengaturan Bluetooth</h3>
+                     <Button variant="outline">Pindai Perangkat Bluetooth</Button>
                 </div>
                 <div className="flex justify-end pt-4">
-                    <Button>Save Changes</Button>
+                    <Button>Simpan Perubahan</Button>
                 </div>
             </CardContent>
           </Card>

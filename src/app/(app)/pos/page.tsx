@@ -1,25 +1,38 @@
 "use client";
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { products as allProducts } from '@/lib/data';
-import type { OrderItem, Product } from '@/lib/types';
+import type { OrderItem, Product, Sale } from '@/lib/types';
 import ProductGrid from '@/components/pos/product-grid';
 import OrderSummary from '@/components/pos/order-summary';
 import { Input } from '@/components/ui/input';
 import { Search } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import CheckoutDialog from '@/components/pos/checkout-dialog';
+import PaymentSuccessDialog from '@/components/pos/payment-success-dialog';
 
 export default function POSPage() {
   const [orderItems, setOrderItems] = useState<OrderItem[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
   const { toast } = useToast();
 
+  const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
+  const [lastCompletedSale, setLastCompletedSale] = useState<Sale | null>(null);
+  const [isSuccessOpen, setIsSuccessOpen] = useState(false);
+
+  useEffect(() => {
+    if (lastCompletedSale) {
+      setIsSuccessOpen(true);
+    }
+  }, [lastCompletedSale]);
+
+
   const handleProductSelect = (product: Product) => {
     if (product.stock <= 0) {
       toast({
         variant: "destructive",
-        title: "Out of Stock",
-        description: `${product.name} is currently out of stock.`,
+        title: "Stok Habis",
+        description: `${product.name} saat ini stoknya habis.`,
       });
       return;
     }
@@ -30,8 +43,8 @@ export default function POSPage() {
         if (existingItem.quantity >= product.stock) {
           toast({
             variant: "destructive",
-            title: "Stock Limit Reached",
-            description: `You cannot add more of ${product.name}.`,
+            title: "Batas Stok",
+            description: `Anda tidak dapat menambahkan lebih banyak ${product.name}.`,
           });
           return prevItems;
         }
@@ -60,8 +73,8 @@ export default function POSPage() {
     } else {
         toast({
             variant: "destructive",
-            title: "Stock Limit Reached",
-            description: `Only ${product.stock} of ${product.name} available.`,
+            title: "Batas Stok",
+            description: `Hanya tersedia ${product.stock} ${product.name}.`,
         });
     }
   };
@@ -74,32 +87,88 @@ export default function POSPage() {
     setOrderItems([]);
   };
 
+  const handleConfirmPayment = (paymentMethod: 'Cash' | 'Credit Card' | 'E-Wallet', paidAmount: number) => {
+    const subtotal = orderItems.reduce((acc, item) => acc + item.product.price * item.quantity, 0);
+    const tax = subtotal * 0.11;
+    const total = subtotal + tax;
+
+    const newSale: Sale = {
+      id: `sale-${Date.now()}`,
+      timestamp: new Date(),
+      items: orderItems,
+      subtotal,
+      tax,
+      total,
+      discount: 0,
+      paymentMethod,
+      cashierId: 'user-1',
+      cashierName: 'Admin',
+      paidAmount: paidAmount,
+      change: paidAmount > total ? paidAmount - total : 0,
+    };
+
+    // In a real app, you would save this to a database
+    console.log('Sale completed:', newSale);
+    
+    setLastCompletedSale(newSale);
+    handleClearOrder();
+    setIsCheckoutOpen(false);
+  };
+
+
   const filteredProducts = allProducts.filter((product) =>
     product.name.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
+  const subtotal = orderItems.reduce((acc, item) => acc + item.product.price * item.quantity, 0);
+  const tax = subtotal * 0.11;
+  const total = subtotal + tax;
+
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 h-[calc(100vh-10rem)]">
-      <div className="lg:col-span-2 h-full flex flex-col">
-        <div className="relative mb-4">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-            <Input
-                placeholder="Search products..."
-                className="pl-10"
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-            />
+    <>
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 h-[calc(100vh-10rem)]">
+        <div className="lg:col-span-2 h-full flex flex-col">
+          <div className="relative mb-4">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input
+                  placeholder="Cari produk..."
+                  className="pl-10"
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+              />
+          </div>
+          <ProductGrid products={filteredProducts} onProductSelect={handleProductSelect} />
         </div>
-        <ProductGrid products={filteredProducts} onProductSelect={handleProductSelect} />
+        <div className="h-full">
+          <OrderSummary 
+              items={orderItems} 
+              updateQuantity={updateQuantity} 
+              onClear={handleClearOrder}
+              onRemoveItem={handleRemoveItem}
+              onCheckout={() => setIsCheckoutOpen(true)}
+          />
+        </div>
       </div>
-      <div className="h-full">
-        <OrderSummary 
-            items={orderItems} 
-            updateQuantity={updateQuantity} 
-            onClear={handleClearOrder}
-            onRemoveItem={handleRemoveItem}
+      <CheckoutDialog
+        isOpen={isCheckoutOpen}
+        onOpenChange={setIsCheckoutOpen}
+        items={orderItems}
+        subtotal={subtotal}
+        tax={tax}
+        total={total}
+        onConfirmPayment={handleConfirmPayment}
+      />
+      {lastCompletedSale && (
+        <PaymentSuccessDialog
+          isOpen={isSuccessOpen}
+          onOpenChange={setIsSuccessOpen}
+          sale={lastCompletedSale}
+          onReprint={() => {
+            console.log("Reprinting receipt for sale:", lastCompletedSale.id)
+            toast({ title: "Mencetak ulang struk..." });
+          }}
         />
-      </div>
-    </div>
+      )}
+    </>
   );
 }

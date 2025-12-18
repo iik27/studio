@@ -47,10 +47,10 @@ export default function LoginForm() {
     // We'll simulate a successful login with a delay.
     setTimeout(() => {
       toast({
-        title: "Login Successful",
-        description: "Welcome back!",
+        title: "Login Berhasil",
+        description: "Selamat datang kembali!",
       });
-      router.push("/dashboard");
+      router.push("/pos");
       setIsLoading(false);
     }, 1000);
   }
@@ -86,7 +86,7 @@ export default function LoginForm() {
         />
         <Button type="submit" className="w-full" disabled={isLoading}>
           {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-          Sign In
+          Masuk
         </Button>
       </form>
     </Form>

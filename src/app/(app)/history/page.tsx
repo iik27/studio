@@ -8,10 +8,10 @@ export default function SalesHistoryPage() {
   return (
     <div className="space-y-6">
         <div className="flex items-center justify-between">
-            <h1 className="text-3xl font-bold tracking-tight">Sales History</h1>
+            <h1 className="text-3xl font-bold tracking-tight">Riwayat Penjualan</h1>
             <Button variant="outline">
                 <FileDown className="mr-2 h-4 w-4" />
-                Export XLSX
+                Ekspor XLSX
             </Button>
         </div>
         <SalesDataTable columns={columns} data={sales} />
