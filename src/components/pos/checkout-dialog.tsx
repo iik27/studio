@@ -13,11 +13,12 @@ import { Button } from "@/components/ui/button";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
-import { Coins, CreditCard, Wallet, Scan, Smartphone } from "lucide-react";
+import { Coins, CreditCard, Scan, Smartphone } from "lucide-react";
 import { OrderItem } from "@/lib/types";
 import { formatCurrency } from "@/lib/utils";
 import { ScrollArea } from "../ui/scroll-area";
 import { Separator } from "../ui/separator";
+import { useToast } from "@/hooks/use-toast";
 
 interface CheckoutDialogProps {
   isOpen: boolean;
@@ -49,6 +50,7 @@ export default function CheckoutDialog({
   const [step, setStep] = useState<"checkout" | "payment">("checkout");
   const [selectedPaymentMethod, setSelectedPaymentMethod] = useState<PaymentMethod>("Cash");
   const [cashAmount, setCashAmount] = useState<string>("");
+  const { toast } = useToast();
 
   const suggestedAmounts = [
     total,
@@ -65,8 +67,11 @@ export default function CheckoutDialog({
   const handleConfirm = () => {
     const paidAmount = selectedPaymentMethod === 'Cash' ? parseFloat(cashAmount.replace(/[^0-9]/g, '')) || 0 : total;
     if (selectedPaymentMethod === 'Cash' && paidAmount < total) {
-      // Maybe show a toastr here
-      alert("Jumlah uang tunai tidak mencukupi");
+      toast({
+        variant: "destructive",
+        title: "Uang Tunai Kurang",
+        description: "Jumlah uang tunai tidak mencukupi untuk pembayaran.",
+      });
       return;
     }
     onConfirmPayment(selectedPaymentMethod, paidAmount);
@@ -126,7 +131,7 @@ export default function CheckoutDialog({
                     </div>
                 </div>
             </div>
-            <DialogFooter>
+            <DialogFooter className="flex-col-reverse sm:flex-row sm:justify-end gap-2">
               <Button variant="outline" onClick={() => handleClose(false)}>Batal</Button>
               <Button onClick={handleNext}>Lanjut</Button>
             </DialogFooter>
@@ -140,20 +145,20 @@ export default function CheckoutDialog({
             </DialogHeader>
             <div className="py-4">
                 <div className="flex items-baseline justify-center mb-6">
-                    <span className="text-2xl text-muted-foreground mr-1">Total:</span>
-                    <span className="text-5xl font-bold tracking-tight text-primary">{formatCurrency(total)}</span>
+                    <span className="text-lg sm:text-2xl text-muted-foreground mr-1">Total:</span>
+                    <span className="text-3xl sm:text-5xl font-bold tracking-tight text-primary">{formatCurrency(total)}</span>
                 </div>
                 
-                <RadioGroup value={selectedPaymentMethod} onValueChange={(v) => setSelectedPaymentMethod(v as PaymentMethod)} className="grid grid-cols-3 gap-4 mb-6">
+                <RadioGroup value={selectedPaymentMethod} onValueChange={(v) => setSelectedPaymentMethod(v as PaymentMethod)} className="grid grid-cols-3 gap-2 sm:gap-4 mb-6">
                     {paymentMethods.map(method => (
                         <div key={method.id}>
                             <RadioGroupItem value={method.id} id={method.id} className="peer sr-only" />
                             <Label
                                 htmlFor={method.id}
-                                className="flex flex-col items-center justify-between rounded-md border-2 border-muted bg-popover p-4 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary"
+                                className="flex flex-col items-center justify-between rounded-md border-2 border-muted bg-popover p-2 sm:p-4 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary"
                             >
-                                <method.icon className="mb-3 h-6 w-6" />
-                                {method.label}
+                                <method.icon className="mb-2 h-6 w-6" />
+                                <span className="text-xs sm:text-sm">{method.label}</span>
                             </Label>
                         </div>
                     ))}
@@ -185,7 +190,7 @@ export default function CheckoutDialog({
                     </div>
                 )}
             </div>
-            <DialogFooter>
+            <DialogFooter className="flex-col-reverse sm:flex-row sm:justify-end gap-2">
                 <Button variant="outline" onClick={() => setStep("checkout")}>Kembali</Button>
                 <Button onClick={handleConfirm}>Konfirmasi Pembayaran</Button>
             </DialogFooter>

@@ -76,14 +76,14 @@ export function SalesDataTable<TData, TValue>({
 
     return (
         <div className="rounded-lg border bg-card text-card-foreground shadow-sm">
-            <div className="flex items-center p-4 gap-4">
+            <div className="flex flex-col sm:flex-row items-center p-4 gap-4">
                 <Input
                     placeholder="Filter berdasarkan kasir..."
                     value={(table.getColumn("cashierName")?.getFilterValue() as string) ?? ""}
                     onChange={(event) =>
                         table.getColumn("cashierName")?.setFilterValue(event.target.value)
                     }
-                    className="max-w-sm"
+                    className="w-full sm:max-w-sm"
                 />
                 <Popover>
                     <PopoverTrigger asChild>
@@ -91,7 +91,7 @@ export function SalesDataTable<TData, TValue>({
                         id="date"
                         variant={"outline"}
                         className={cn(
-                            "w-[300px] justify-start text-left font-normal",
+                            "w-full sm:w-[300px] justify-start text-left font-normal",
                             !date && "text-muted-foreground"
                         )}
                         >
@@ -122,48 +122,50 @@ export function SalesDataTable<TData, TValue>({
                     </PopoverContent>
                 </Popover>
             </div>
-            <Table>
-                <TableHeader>
-                {table.getHeaderGroups().map((headerGroup) => (
-                    <TableRow key={headerGroup.id}>
-                    {headerGroup.headers.map((header) => {
-                        return (
-                        <TableHead key={header.id}>
-                            {header.isPlaceholder
-                            ? null
-                            : flexRender(
-                                header.column.columnDef.header,
-                                header.getContext()
-                                )}
-                        </TableHead>
-                        )
-                    })}
-                    </TableRow>
-                ))}
-                </TableHeader>
-                <TableBody>
-                {table.getRowModel().rows?.length ? (
-                    table.getRowModel().rows.map((row) => (
-                    <TableRow
-                        key={row.id}
-                        data-state={row.getIsSelected() && "selected"}
-                    >
-                        {row.getVisibleCells().map((cell) => (
-                        <TableCell key={cell.id}>
-                            {flexRender(cell.column.columnDef.cell, cell.getContext())}
+            <div className="overflow-x-auto">
+                <Table>
+                    <TableHeader>
+                    {table.getHeaderGroups().map((headerGroup) => (
+                        <TableRow key={headerGroup.id}>
+                        {headerGroup.headers.map((header) => {
+                            return (
+                            <TableHead key={header.id}>
+                                {header.isPlaceholder
+                                ? null
+                                : flexRender(
+                                    header.column.columnDef.header,
+                                    header.getContext()
+                                    )}
+                            </TableHead>
+                            )
+                        })}
+                        </TableRow>
+                    ))}
+                    </TableHeader>
+                    <TableBody>
+                    {table.getRowModel().rows?.length ? (
+                        table.getRowModel().rows.map((row) => (
+                        <TableRow
+                            key={row.id}
+                            data-state={row.getIsSelected() && "selected"}
+                        >
+                            {row.getVisibleCells().map((cell) => (
+                            <TableCell key={cell.id}>
+                                {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                            </TableCell>
+                            ))}
+                        </TableRow>
+                        ))
+                    ) : (
+                        <TableRow>
+                        <TableCell colSpan={columns.length} className="h-24 text-center">
+                            Tidak ada hasil.
                         </TableCell>
-                        ))}
-                    </TableRow>
-                    ))
-                ) : (
-                    <TableRow>
-                    <TableCell colSpan={columns.length} className="h-24 text-center">
-                        Tidak ada hasil.
-                    </TableCell>
-                    </TableRow>
-                )}
-                </TableBody>
-            </Table>
+                        </TableRow>
+                    )}
+                    </TableBody>
+                </Table>
+            </div>
             <div className="flex items-center justify-end space-x-2 p-4">
                 <Button
                 variant="outline"

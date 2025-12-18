@@ -126,8 +126,8 @@ export default function POSPage() {
 
   return (
     <>
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 h-[calc(100vh-10rem)]">
-        <div className="lg:col-span-2 h-full flex flex-col">
+      <div className="lg:grid lg:grid-cols-3 lg:gap-6 h-full flex flex-col">
+        <div className="lg:col-span-2 h-full flex flex-col flex-1">
           <div className="relative mb-4">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
@@ -139,7 +139,7 @@ export default function POSPage() {
           </div>
           <ProductGrid products={filteredProducts} onProductSelect={handleProductSelect} />
         </div>
-        <div className="h-full">
+        <div className="h-full mt-6 lg:mt-0">
           <OrderSummary 
               items={orderItems} 
               updateQuantity={updateQuantity} 

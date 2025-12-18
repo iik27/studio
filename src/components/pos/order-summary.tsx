@@ -32,7 +32,7 @@ export default function OrderSummary({ items, updateQuantity, onClear, onRemoveI
           </Button>
         </CardHeader>
         <CardContent className="flex-1 p-0">
-          <ScrollArea className="h-[calc(100vh-28rem)]">
+          <ScrollArea className="h-full max-h-64 lg:max-h-full lg:h-[calc(100vh-28rem)]">
             <div className="p-6 pt-0 space-y-4">
               {items.length === 0 ? (
                 <p className="text-center text-muted-foreground pt-10">Belum ada item.</p>

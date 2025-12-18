@@ -12,8 +12,8 @@ interface ProductGridProps {
 
 export default function ProductGrid({ products, onProductSelect }: ProductGridProps) {
   return (
-    <ScrollArea className="h-full">
-      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-3 xl:grid-cols-4 gap-4 pr-4">
+    <ScrollArea className="h-full flex-1">
+      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-3 xl:grid-cols-4 gap-4 pr-4 pb-4">
         {products.map((product) => (
           <Card
             key={product.id}
@@ -40,7 +40,7 @@ export default function ProductGrid({ products, onProductSelect }: ProductGridPr
               <CardTitle className="text-sm font-medium truncate">{product.name}</CardTitle>
             </CardHeader>
             <CardFooter className="p-3 pt-0">
-              <p className="text-lg font-semibold text-primary">{formatCurrency(product.price)}</p>
+              <p className="text-base sm:text-lg font-semibold text-primary">{formatCurrency(product.price)}</p>
             </CardFooter>
           </Card>
         ))}
