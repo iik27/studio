@@ -224,7 +224,7 @@ export default function POSPage() {
               />
           </div>
           <Tabs value={activeCategory} onValueChange={setActiveCategory} className="w-full">
-            <TabsList className="grid w-full grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-7">
+            <TabsList className="h-auto flex-wrap justify-start">
               {categories.map(category => (
                 <TabsTrigger key={category} value={category}>{category}</TabsTrigger>
               ))}
@@ -283,5 +283,3 @@ export default function POSPage() {
 function formatCurrency(amount: number) {
     return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(amount);
 }
-
-    
