@@ -56,8 +56,8 @@ export default function OrderSummary({
             <span className="sr-only">Kosongkan Pesanan</span>
           </Button>
         </CardHeader>
-        <CardContent className="flex-1 p-0">
-          <ScrollArea className="h-full max-h-64 lg:max-h-full lg:h-[calc(100vh-34rem)]">
+        <CardContent className="flex-1 p-0 flex flex-col">
+          <ScrollArea className="flex-1">
             <div className="p-6 pt-0 space-y-4">
               {items.length === 0 ? (
                 <p className="text-center text-muted-foreground pt-10">Belum ada item.</p>
@@ -106,7 +106,7 @@ export default function OrderSummary({
           </ScrollArea>
         </CardContent>
         {items.length > 0 && (
-          <CardFooter className="flex-col !p-6 bg-secondary/30">
+          <CardFooter className="flex-col !p-6 bg-secondary/30 mt-auto">
             <div className="w-full space-y-4">
                 <div className="space-y-2">
                     {appliedVoucher ? (
@@ -189,3 +189,5 @@ export default function OrderSummary({
     </>
   );
 }
+
+    

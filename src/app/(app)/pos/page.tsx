@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect, useMemo } from 'react';
@@ -10,6 +11,7 @@ import { Search } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import CheckoutDialog from '@/components/pos/checkout-dialog';
 import PaymentSuccessDialog from '@/components/pos/payment-success-dialog';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 export default function POSPage() {
   const [orderItems, setOrderItems] = useState<OrderItem[]>([]);
@@ -23,6 +25,9 @@ export default function POSPage() {
   const [voucherCode, setVoucherCode] = useState('');
   const [appliedVoucher, setAppliedVoucher] = useState<Voucher | null>(null);
   const [discount, setDiscount] = useState(0);
+
+  const categories = useMemo(() => ['Semua', ...new Set(allProducts.map(p => p.category))], []);
+  const [activeCategory, setActiveCategory] = useState(categories[0]);
 
   useEffect(() => {
     if (lastCompletedSale) {
@@ -80,7 +85,6 @@ export default function POSPage() {
         return;
     }
 
-    // Basic validation, same as suggestedVouchers
     const now = new Date();
     if (!voucher.isActive || new Date(voucher.expiryDate) < now) {
         toast({ variant: 'destructive', title: 'Voucher tidak valid atau kedaluwarsa' });
@@ -193,8 +197,6 @@ export default function POSPage() {
       paidAmount: paidAmount,
       change: paidAmount > total ? paidAmount - total : 0,
     };
-
-    // In a real app, you would save this to a database
     console.log('Sale completed:', newSale);
     
     setLastCompletedSale(newSale);
@@ -204,13 +206,14 @@ export default function POSPage() {
 
 
   const filteredProducts = allProducts.filter((product) =>
-    product.name.toLowerCase().includes(searchTerm.toLowerCase())
+    product.name.toLowerCase().includes(searchTerm.toLowerCase()) &&
+    (activeCategory === 'Semua' || product.category === activeCategory)
   );
 
   return (
     <>
-      <div className="lg:grid lg:grid-cols-3 lg:gap-6 h-full flex flex-col">
-        <div className="lg:col-span-2 h-full flex flex-col flex-1">
+      <div className="grid lg:grid-cols-3 lg:gap-6 h-[calc(100vh-8rem)]">
+        <div className="lg:col-span-2 flex flex-col">
           <div className="relative mb-4">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
@@ -220,9 +223,18 @@ export default function POSPage() {
                   onChange={(e) => setSearchTerm(e.target.value)}
               />
           </div>
-          <ProductGrid products={filteredProducts} onProductSelect={handleProductSelect} />
+          <Tabs value={activeCategory} onValueChange={setActiveCategory} className="w-full">
+            <TabsList className="grid w-full grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-7">
+              {categories.map(category => (
+                <TabsTrigger key={category} value={category}>{category}</TabsTrigger>
+              ))}
+            </TabsList>
+          </Tabs>
+          <div className="flex-1 mt-4 min-h-0">
+            <ProductGrid products={filteredProducts} onProductSelect={handleProductSelect} />
+          </div>
         </div>
-        <div className="h-full mt-6 lg:mt-0">
+        <div className="h-full mt-6 lg:mt-0 flex flex-col">
           <OrderSummary 
               items={orderItems} 
               updateQuantity={updateQuantity} 
@@ -271,3 +283,5 @@ export default function POSPage() {
 function formatCurrency(amount: number) {
     return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(amount);
 }
+
+    
