@@ -38,34 +38,42 @@ export default function OrderSummary({ items, updateQuantity, onClear, onRemoveI
                 <p className="text-center text-muted-foreground pt-10">Belum ada item.</p>
               ) : (
                 items.map((item) => (
-                  <div key={item.product.id} className="flex items-center gap-4">
-                    <div className="flex-1">
-                      <p className="font-medium">{item.product.name}</p>
-                      <p className="text-sm text-muted-foreground">{formatCurrency(item.product.price)}</p>
+                  <div key={item.product.id} className="flex items-center gap-2">
+                    <div className="flex-1 min-w-0">
+                      <p className="font-medium truncate">{item.product.name}</p>
+                      <div className="flex items-center gap-2 mt-1">
+                        <Button
+                          variant="outline"
+                          size="icon"
+                          className="h-6 w-6 shrink-0"
+                          onClick={() => updateQuantity(item.product.id, item.quantity - 1)}
+                        >
+                          <Minus className="h-3 w-3" />
+                        </Button>
+                        <span className="w-5 text-center text-sm">{item.quantity}</span>
+                        <Button
+                          variant="outline"
+                          size="icon"
+                          className="h-6 w-6 shrink-0"
+                          onClick={() => updateQuantity(item.product.id, item.quantity + 1)}
+                        >
+                          <Plus className="h-3 w-3" />
+                        </Button>
+                      </div>
                     </div>
                     <div className="flex items-center gap-2">
-                      <Button
-                        variant="outline"
-                        size="icon"
-                        className="h-7 w-7"
-                        onClick={() => updateQuantity(item.product.id, item.quantity - 1)}
+                      <p className="w-20 text-right font-medium text-sm">
+                        {formatCurrency(item.product.price * item.quantity)}
+                      </p>
+                      <Button 
+                        variant="ghost" 
+                        size="icon" 
+                        className="h-7 w-7 text-muted-foreground hover:text-destructive shrink-0" 
+                        onClick={() => onRemoveItem(item.product.id)}
                       >
-                        <Minus className="h-4 w-4" />
-                      </Button>
-                      <span className="w-6 text-center">{item.quantity}</span>
-                      <Button
-                        variant="outline"
-                        size="icon"
-                        className="h-7 w-7"
-                        onClick={() => updateQuantity(item.product.id, item.quantity + 1)}
-                      >
-                        <Plus className="h-4 w-4" />
+                          <Trash2 className="h-4 w-4" />
                       </Button>
                     </div>
-                    <p className="w-24 text-right font-medium">{formatCurrency(item.product.price * item.quantity)}</p>
-                     <Button variant="ghost" size="icon" className="h-7 w-7 text-muted-foreground hover:text-destructive" onClick={() => onRemoveItem(item.product.id)}>
-                        <Trash2 className="h-4 w-4" />
-                     </Button>
                   </div>
                 ))
               )}
