@@ -1,0 +1,49 @@
+import Image from 'next/image';
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import type { Product } from '@/lib/types';
+import { ScrollArea } from '../ui/scroll-area';
+import { Badge } from '../ui/badge';
+
+interface ProductGridProps {
+  products: Product[];
+  onProductSelect: (product: Product) => void;
+}
+
+export default function ProductGrid({ products, onProductSelect }: ProductGridProps) {
+  return (
+    <ScrollArea className="h-full">
+      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-3 xl:grid-cols-4 gap-4 pr-4">
+        {products.map((product) => (
+          <Card
+            key={product.id}
+            onClick={() => onProductSelect(product)}
+            className="cursor-pointer hover:shadow-lg transition-shadow overflow-hidden group"
+          >
+            <CardContent className="p-0 relative">
+              <Image
+                src={product.image}
+                alt={product.name}
+                width={400}
+                height={300}
+                data-ai-hint="product image"
+                className="object-cover aspect-[4/3] w-full group-hover:scale-105 transition-transform duration-300"
+              />
+              {product.stock <= 0 && (
+                <Badge variant="destructive" className="absolute top-2 right-2">Out of Stock</Badge>
+              )}
+               {product.stock > 0 && product.stock <= 10 && (
+                <Badge variant="secondary" className="absolute top-2 right-2">Low Stock</Badge>
+              )}
+            </CardContent>
+            <CardHeader className="p-3">
+              <CardTitle className="text-sm font-medium truncate">{product.name}</CardTitle>
+            </CardHeader>
+            <CardFooter className="p-3 pt-0">
+              <p className="text-lg font-semibold text-primary">${product.price.toFixed(2)}</p>
+            </CardFooter>
+          </Card>
+        ))}
+      </div>
+    </ScrollArea>
+  );
+}
