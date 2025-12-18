@@ -27,11 +27,15 @@ import { Input } from "@/components/ui/input"
 interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[]
   data: TData[]
+  filterColumnId?: string;
+  filterPlaceholder?: string;
 }
 
 export function DataTable<TData, TValue>({
   columns,
   data,
+  filterColumnId = "name",
+  filterPlaceholder = "Filter item...",
 }: DataTableProps<TData, TValue>) {
     const [sorting, setSorting] = useState<SortingState>([])
     const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([])
@@ -55,10 +59,10 @@ export function DataTable<TData, TValue>({
     <div className="rounded-lg border bg-card text-card-foreground shadow-sm">
         <div className="flex items-center p-4">
             <Input
-            placeholder="Filter produk..."
-            value={(table.getColumn("name")?.getFilterValue() as string) ?? ""}
+            placeholder={filterPlaceholder}
+            value={(table.getColumn(filterColumnId)?.getFilterValue() as string) ?? ""}
             onChange={(event) =>
-                table.getColumn("name")?.setFilterValue(event.target.value)
+                table.getColumn(filterColumnId)?.setFilterValue(event.target.value)
             }
             className="max-w-sm"
             />

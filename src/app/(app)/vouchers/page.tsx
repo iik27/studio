@@ -14,7 +14,12 @@ export default function VouchersPage() {
                 Tambah Voucher
             </Button>
         </div>
-      <DataTable columns={columns} data={vouchers} />
+      <DataTable 
+        columns={columns} 
+        data={vouchers} 
+        filterColumnId="code"
+        filterPlaceholder="Filter berdasarkan kode..."
+      />
     </div>
   )
 }

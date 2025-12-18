@@ -14,7 +14,12 @@ export default function ProductsPage() {
                 Tambah Produk
             </Button>
         </div>
-      <DataTable columns={columns} data={products} />
+      <DataTable 
+        columns={columns} 
+        data={products} 
+        filterColumnId="name"
+        filterPlaceholder="Filter produk..."
+      />
     </div>
   )
 }
