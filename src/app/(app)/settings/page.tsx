@@ -1,3 +1,4 @@
+
 "use client";
 
 import { Button } from "@/components/ui/button";
@@ -6,7 +7,7 @@ import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Coins, CreditCard, Printer, Wallet } from "lucide-react";
+import { Coins, CreditCard, Percent, Printer, Wallet } from "lucide-react";
 
 export default function SettingsPage() {
   return (
@@ -14,44 +15,61 @@ export default function SettingsPage() {
       <h1 className="text-3xl font-bold tracking-tight">Pengaturan</h1>
       <Tabs defaultValue="payments" className="w-full">
         <TabsList className="grid w-full max-w-md grid-cols-2">
-          <TabsTrigger value="payments">Pembayaran</TabsTrigger>
+          <TabsTrigger value="payments">Pembayaran & Pajak</TabsTrigger>
           <TabsTrigger value="devices">Perangkat</TabsTrigger>
         </TabsList>
         <TabsContent value="payments">
-          <Card>
-            <CardHeader>
-              <CardTitle>Metode Pembayaran</CardTitle>
-              <CardDescription>
-                Aktifkan atau nonaktifkan metode pembayaran yang tersedia saat checkout.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-6">
-              <div className="flex items-center justify-between rounded-lg border p-4">
-                <div className="flex items-center space-x-3">
-                  <Coins className="h-5 w-5 text-muted-foreground"/>
-                  <Label htmlFor="cash-payment" className="font-medium">Tunai</Label>
+            <div className="grid gap-6">
+                <Card>
+                    <CardHeader>
+                    <CardTitle>Metode Pembayaran</CardTitle>
+                    <CardDescription>
+                        Aktifkan atau nonaktifkan metode pembayaran yang tersedia saat checkout.
+                    </CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-6">
+                    <div className="flex items-center justify-between rounded-lg border p-4">
+                        <div className="flex items-center space-x-3">
+                        <Coins className="h-5 w-5 text-muted-foreground"/>
+                        <Label htmlFor="cash-payment" className="font-medium">Tunai</Label>
+                        </div>
+                        <Switch id="cash-payment" defaultChecked />
+                    </div>
+                    <div className="flex items-center justify-between rounded-lg border p-4">
+                        <div className="flex items-center space-x-3">
+                        <CreditCard className="h-5 w-5 text-muted-foreground"/>
+                        <Label htmlFor="card-payment" className="font-medium">Kartu Kredit</Label>
+                        </div>
+                        <Switch id="card-payment" defaultChecked />
+                    </div>
+                    <div className="flex items-center justify-between rounded-lg border p-4">
+                        <div className="flex items-center space-x-3">
+                        <Wallet className="h-5 w-5 text-muted-foreground"/>
+                        <Label htmlFor="ewallet-payment" className="font-medium">E-Wallet</Label>
+                        </div>
+                        <Switch id="ewallet-payment" defaultChecked />
+                    </div>
+                    </CardContent>
+                </Card>
+                <Card>
+                    <CardHeader>
+                        <CardTitle>Pajak</CardTitle>
+                        <CardDescription>Kelola pengaturan pajak untuk penjualan.</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <div className="flex items-center justify-between rounded-lg border p-4">
+                            <div className="flex items-center space-x-3">
+                                <Percent className="h-5 w-5 text-muted-foreground"/>
+                                <Label htmlFor="tax-payment" className="font-medium">Aktifkan PPN (11%)</Label>
+                            </div>
+                            <Switch id="tax-payment" defaultChecked />
+                        </div>
+                    </CardContent>
+                </Card>
+                 <div className="flex justify-end">
+                    <Button>Simpan Semua Perubahan</Button>
                 </div>
-                <Switch id="cash-payment" defaultChecked />
-              </div>
-              <div className="flex items-center justify-between rounded-lg border p-4">
-                <div className="flex items-center space-x-3">
-                  <CreditCard className="h-5 w-5 text-muted-foreground"/>
-                  <Label htmlFor="card-payment" className="font-medium">Kartu Kredit</Label>
-                </div>
-                <Switch id="card-payment" defaultChecked />
-              </div>
-              <div className="flex items-center justify-between rounded-lg border p-4">
-                <div className="flex items-center space-x-3">
-                  <Wallet className="h-5 w-5 text-muted-foreground"/>
-                  <Label htmlFor="ewallet-payment" className="font-medium">E-Wallet</Label>
-                </div>
-                <Switch id="ewallet-payment" defaultChecked />
-              </div>
-              <div className="flex justify-end pt-4">
-                <Button>Simpan Perubahan</Button>
-              </div>
-            </CardContent>
-          </Card>
+            </div>
         </TabsContent>
         <TabsContent value="devices">
           <Card>

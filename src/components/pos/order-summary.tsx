@@ -1,3 +1,4 @@
+
 "use client";
 
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
@@ -20,6 +21,7 @@ interface OrderSummaryProps {
   tax: number;
   discount: number;
   total: number;
+  isTaxEnabled: boolean;
   voucherCode: string;
   setVoucherCode: (code: string) => void;
   onApplyVoucher: () => void;
@@ -38,6 +40,7 @@ export default function OrderSummary({
     tax,
     discount,
     total,
+    isTaxEnabled,
     voucherCode,
     setVoucherCode,
     onApplyVoucher,
@@ -147,7 +150,6 @@ export default function OrderSummary({
                                               className="cursor-pointer"
                                               onClick={() => {
                                                   setVoucherCode(v.code);
-                                                  // A small hack to trigger apply after state is set
                                                   setTimeout(() => onApplyVoucher(), 0);
                                               }}
                                           >
@@ -171,10 +173,12 @@ export default function OrderSummary({
                           <span>-{formatCurrency(discount)}</span>
                       </div>
                   )}
-                  <div className="flex justify-between">
-                      <span className="text-muted-foreground">Pajak (11%)</span>
-                      <span>{formatCurrency(tax)}</span>
-                  </div>
+                  {isTaxEnabled && tax > 0 && (
+                    <div className="flex justify-between">
+                        <span className="text-muted-foreground">Pajak (11%)</span>
+                        <span>{formatCurrency(tax)}</span>
+                    </div>
+                  )}
                   <Separator className="my-2" />
                   <div className="flex justify-between font-bold text-lg">
                       <span>Total</span>

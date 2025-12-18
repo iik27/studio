@@ -27,6 +27,8 @@ export default function POSPage() {
   const [appliedVoucher, setAppliedVoucher] = useState<Voucher | null>(null);
   const [discount, setDiscount] = useState(0);
 
+  const [isTaxEnabled, setIsTaxEnabled] = useState(true); // State for tax
+
   const categories = useMemo(() => ['Semua', ...new Set(allProducts.map(p => p.category))], []);
   const [activeCategory, setActiveCategory] = useState(categories[0]);
 
@@ -40,7 +42,10 @@ export default function POSPage() {
     return orderItems.reduce((acc, item) => acc + item.product.price * item.quantity, 0);
   }, [orderItems]);
 
-  const tax = useMemo(() => subtotal * 0.11, [subtotal]);
+  const tax = useMemo(() => {
+    if (!isTaxEnabled) return 0;
+    return subtotal * 0.11;
+  }, [subtotal, isTaxEnabled]);
 
   const calculateDiscount = useCallback((voucher: Voucher | null, currentSubtotal: number, currentItems: OrderItem[]): number => {
     if (!voucher) return 0;
@@ -77,7 +82,6 @@ export default function POSPage() {
       if (v.validToHour !== undefined && currentHour > v.validToHour) return false;
       if (v.type === 'bogo' && !orderItems.some(item => item.product.id === v.bogoProductId)) return false;
       
-      // check if discount would be > 0
       const potentialDiscount = calculateDiscount(v, subtotal, orderItems);
       if (potentialDiscount <= 0) return false;
 
@@ -253,6 +257,7 @@ export default function POSPage() {
               tax={tax}
               discount={discount}
               total={total}
+              isTaxEnabled={isTaxEnabled}
               voucherCode={voucherCode}
               setVoucherCode={setVoucherCode}
               onApplyVoucher={handleApplyVoucher}
@@ -270,6 +275,7 @@ export default function POSPage() {
         tax={tax}
         discount={discount}
         total={total}
+        isTaxEnabled={isTaxEnabled}
         onConfirmPayment={handleConfirmPayment}
         appliedVoucher={appliedVoucher}
       />

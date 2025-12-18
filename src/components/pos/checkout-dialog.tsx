@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -28,6 +29,7 @@ interface CheckoutDialogProps {
   tax: number;
   discount: number;
   total: number;
+  isTaxEnabled: boolean;
   onConfirmPayment: (paymentMethod: 'Cash' | 'Credit Card' | 'E-Wallet', paidAmount: number) => void;
   appliedVoucher: Voucher | null;
 }
@@ -48,6 +50,7 @@ export default function CheckoutDialog({
   tax,
   discount,
   total,
+  isTaxEnabled,
   onConfirmPayment,
   appliedVoucher
 }: CheckoutDialogProps) {
@@ -133,10 +136,12 @@ export default function CheckoutDialog({
                             <span>-{formatCurrency(discount)}</span>
                         </div>
                     )}
-                    <div className="flex justify-between">
-                        <span className="text-muted-foreground">Pajak (11%)</span>
-                        <span>{formatCurrency(tax)}</span>
-                    </div>
+                    {isTaxEnabled && (
+                      <div className="flex justify-between">
+                          <span className="text-muted-foreground">Pajak (11%)</span>
+                          <span>{formatCurrency(tax)}</span>
+                      </div>
+                    )}
                     <Separator className="my-2" />
                     <div className="flex justify-between font-bold text-base">
                         <span>Total</span>
