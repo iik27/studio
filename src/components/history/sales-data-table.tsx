@@ -40,7 +40,7 @@ interface DataTableProps<TData, TValue> {
   data: TData[]
 }
 
-export function SalesDataTable<TData, TValue>({
+function SalesDataTable<TData, TValue>({
   columns,
   data,
 }: DataTableProps<TData, TValue>) {
@@ -49,11 +49,11 @@ export function SalesDataTable<TData, TValue>({
     const [date, setDate] = useState<DateRange | undefined>(undefined)
 
     useEffect(() => {
-      setDate({
-        from: addDays(new Date(), -30),
-        to: new Date(),
-      })
-    }, [])
+        setDate({
+            from: addDays(new Date(), -30),
+            to: new Date(),
+        })
+    }, []);
 
     const filteredData = useMemo(() => {
         if (!date?.from || !date?.to) return []; // Return empty array until date is set on client
@@ -189,5 +189,23 @@ export function SalesDataTable<TData, TValue>({
                 </Button>
             </div>
         </div>
+    )
+}
+
+
+export function ClientOnlySalesDataTable<TData, TValue>({
+  columns,
+  data,
+}: DataTableProps<TData, TValue>) {
+    const [isClient, setIsClient] = useState(false)
+
+    useEffect(() => {
+        setIsClient(true)
+    }, [])
+
+    return (
+        <>
+            {isClient ? <SalesDataTable columns={columns} data={data} /> : <div className="rounded-lg border bg-card text-card-foreground shadow-sm h-[600px] animate-pulse"></div>}
+        </>
     )
 }

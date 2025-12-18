@@ -1,6 +1,6 @@
 import { sales } from "@/lib/data"
 import { columns } from "@/components/history/columns"
-import { SalesDataTable } from "@/components/history/sales-data-table"
+import { ClientOnlySalesDataTable } from "@/components/history/sales-data-table"
 import { Button } from "@/components/ui/button"
 import { FileDown } from "lucide-react"
 
@@ -14,7 +14,7 @@ export default function SalesHistoryPage() {
                 Ekspor XLSX
             </Button>
         </div>
-        <SalesDataTable columns={columns} data={sales} />
+        <ClientOnlySalesDataTable columns={columns} data={sales} />
     </div>
   )
 }
