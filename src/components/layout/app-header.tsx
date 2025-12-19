@@ -10,7 +10,6 @@ import { Button } from "@/components/ui/button"
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar"
 import { LogOut, User as UserIcon } from "lucide-react"
 import Link from "next/link"
-import { SidebarTrigger } from "../ui/sidebar"
 
 export default function AppHeader({ children }: { children?: React.ReactNode }) {
   // Mock user data. In a real app, this would come from an auth context.
@@ -18,12 +17,11 @@ export default function AppHeader({ children }: { children?: React.ReactNode }) 
 
   return (
     <>
-        <SidebarTrigger className="flex-shrink-0" />
         <div className="flex w-full items-center justify-end gap-4">
             {children}
             <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" className="relative h-8 w-8 rounded-full">
+                     <Button variant="ghost" className="relative h-8 w-8 rounded-full">
                         <Avatar className="h-9 w-9">
                             <AvatarImage src={`https://avatar.vercel.sh/${user.email}.png`} alt={user.name} />
                             <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
