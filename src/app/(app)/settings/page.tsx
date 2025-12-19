@@ -47,7 +47,7 @@ export default function SettingsPage() {
             Integrasi
           </TabsTrigger>
         </TabsList>
-        <TabsContent value="payments">
+        <TabsContent value="payments" className="mt-6">
             <div className="grid gap-6">
                 <Card>
                     <CardHeader>
@@ -104,13 +104,13 @@ export default function SettingsPage() {
                 </div>
             </div>
         </TabsContent>
-        <TabsContent value="gateways">
+        <TabsContent value="gateways" className="mt-6">
             <PaymentGatewaySettings />
         </TabsContent>
-        <TabsContent value="receipt">
+        <TabsContent value="receipt" className="mt-6">
             <ReceiptSettings />
         </TabsContent>
-        <TabsContent value="devices">
+        <TabsContent value="devices" className="mt-6">
           <Card>
             <CardHeader>
               <CardTitle>Perangkat Keras</CardTitle>
@@ -153,7 +153,7 @@ export default function SettingsPage() {
             </CardContent>
           </Card>
         </TabsContent>
-        <TabsContent value="integrations">
+        <TabsContent value="integrations" className="mt-6">
           <IntegrationSettings />
         </TabsContent>
       </Tabs>
