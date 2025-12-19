@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import {
   Dialog,
   DialogContent,
@@ -11,7 +11,7 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { ProductBundle, Product, BundleChoiceCategory } from '@/lib/types';
-import { products as allProducts } from '@/lib/data';
+import { useData } from '@/context/data-context';
 import { Checkbox } from '../ui/checkbox';
 import { Label } from '../ui/label';
 import { ScrollArea } from '../ui/scroll-area';
@@ -20,6 +20,7 @@ import { AlertCircle } from 'lucide-react';
 import { formatCurrency } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
 import { Badge } from '../ui/badge';
+import { cn } from '@/lib/utils';
 
 interface ConfigureBundleDialogProps {
   isOpen: boolean;
@@ -36,13 +37,21 @@ export default function ConfigureBundleDialog({
 }: ConfigureBundleDialogProps) {
   const [selections, setSelections] = useState<{ [choiceCategoryId: string]: Product[] }>({});
   const { toast } = useToast();
+  const { products: allProducts } = useData();
+
+  useEffect(() => {
+    // Reset state when a new bundle is opened
+    if (isOpen) {
+      setSelections({});
+    }
+  }, [isOpen, bundle]);
 
   const choiceCategoriesWithOptions = useMemo(() => {
     return bundle.choiceCategories.map(cat => ({
       ...cat,
       products: allProducts.filter(p => cat.productIds.includes(p.id)),
     }));
-  }, [bundle]);
+  }, [bundle, allProducts]);
 
   const handleSelectionChange = (category: BundleChoiceCategory, product: Product, checked: boolean) => {
     setSelections(prev => {
@@ -114,28 +123,39 @@ export default function ConfigureBundleDialog({
                     </Badge>
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    {category.products.map(product => (
-                        <div key={product.id} className="flex items-center space-x-3 rounded-md border p-3">
+                    {category.products.map(product => {
+                      const isOutOfStock = product.stock <= 0;
+                      return (
+                        <div key={product.id} className={cn("flex items-center space-x-3 rounded-md border p-3", isOutOfStock && "bg-muted/50 opacity-60")}>
                             <Checkbox
                                 id={`check-${category.id}-${product.id}`}
                                 checked={selections[category.id]?.some(p => p.id === product.id) || false}
                                 onCheckedChange={(checked) => handleSelectionChange(category, product, !!checked)}
+                                disabled={isOutOfStock}
                             />
-                            <Label htmlFor={`check-${category.id}-${product.id}`} className="flex-grow cursor-pointer">
-                                <span>{product.name}</span>
+                            <Label htmlFor={`check-${category.id}-${product.id}`} className={cn("flex-grow", isOutOfStock ? "cursor-not-allowed" : "cursor-pointer")}>
+                                <div className="flex justify-between items-center">
+                                  <span>{product.name}</span>
+                                  {isOutOfStock && <Badge variant="destructive" className="text-xs">Habis</Badge>}
+                                </div>
                                 <p className="text-sm text-muted-foreground">{formatCurrency(product.price)}</p>
                             </Label>
                         </div>
-                    ))}
+                      )
+                    })}
                     </div>
                 </div>
                 );
             })}
             </div>
         </ScrollArea>
-        <DialogFooter>
-            {!isConfigurationValid && (
-                 <Alert variant="destructive" className="text-left">
+        <DialogFooter className="flex-col sm:flex-row items-center gap-4">
+            {isConfigurationValid ? (
+              <div className="text-lg font-bold">
+                  Total Paket: {formatCurrency(bundle.price)}
+              </div>
+            ) : (
+                 <Alert variant="destructive" className="text-left w-full">
                     <AlertCircle className="h-4 w-4" />
                     <AlertTitle>Perhatian</AlertTitle>
                     <AlertDescription>
@@ -143,10 +163,12 @@ export default function ConfigureBundleDialog({
                     </AlertDescription>
                 </Alert>
             )}
-          <Button variant="outline" onClick={() => handleClose(false)}>Batal</Button>
-          <Button onClick={handleConfirmClick} disabled={!isConfigurationValid}>
-            Tambahkan ke Pesanan - {formatCurrency(bundle.price)}
-          </Button>
+          <div className="flex w-full sm:w-auto justify-end gap-2">
+            <Button variant="outline" onClick={() => handleClose(false)}>Batal</Button>
+            <Button onClick={handleConfirmClick} disabled={!isConfigurationValid}>
+              Tambahkan ke Pesanan
+            </Button>
+          </div>
         </DialogFooter>
       </DialogContent>
     </Dialog>
