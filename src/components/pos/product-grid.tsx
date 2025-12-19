@@ -13,7 +13,7 @@ interface ProductGridProps {
 export default function ProductGrid({ products, onProductSelect }: ProductGridProps) {
   return (
     <ScrollArea className="h-full">
-      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-3 xl:grid-cols-4 gap-4 pr-4 pb-4">
+      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-4 pr-4 pb-4">
         {products.length === 0 && (
           <div className="col-span-full text-center text-muted-foreground py-10">
             Tidak ada produk yang cocok.
