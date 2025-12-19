@@ -24,7 +24,7 @@ export default function ProductGrid({ items, onProductSelect }: ProductGridProps
           <Card
             key={item.id}
             onClick={() => onProductSelect(item)}
-            className="cursor-pointer hover:shadow-lg transition-shadow overflow-hidden group"
+            className="cursor-pointer hover:shadow-lg transition-shadow overflow-hidden group flex flex-col"
           >
             <CardContent className="p-0 relative">
               <Image
@@ -48,12 +48,14 @@ export default function ProductGrid({ items, onProductSelect }: ProductGridProps
                 <Badge variant="secondary" className="absolute top-2 right-2">Stok Tipis</Badge>
               )}
             </CardContent>
-            <CardHeader className="p-3">
-              <CardTitle className="text-sm font-medium truncate">{item.name}</CardTitle>
-            </CardHeader>
-            <CardFooter className="p-3 pt-0">
-              <p className="text-base sm:text-lg font-semibold text-primary">{formatCurrency(item.price)}</p>
-            </CardFooter>
+            <div className="flex-grow flex flex-col p-3">
+              <CardHeader className="p-0 flex-grow">
+                <CardTitle className="text-sm font-medium leading-tight h-10 flex items-center">{item.name}</CardTitle>
+              </CardHeader>
+              <CardFooter className="p-0 pt-2">
+                <p className="text-base sm:text-lg font-semibold text-primary">{formatCurrency(item.price)}</p>
+              </CardFooter>
+            </div>
           </Card>
         ))}
       </div>
