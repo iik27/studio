@@ -100,6 +100,9 @@ export type NavItem = {
 };
 
 export interface ReceiptSettings {
+  storeName: string;
+  storeAddress: string;
+  logoUrl: string;
   headerText: string;
   footerText: string;
   showLogo: boolean;

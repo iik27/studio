@@ -4,6 +4,7 @@
 import { useData } from "@/context/data-context";
 import { formatCurrency } from "@/lib/utils";
 import { Package } from "lucide-react";
+import Image from "next/image";
 
 export default function ReceiptPreview() {
   const { appSettings } = useData();
@@ -27,9 +28,15 @@ export default function ReceiptPreview() {
   return (
     <div className="bg-white text-black font-mono text-xs w-full max-w-[300px] p-4 shadow-lg rounded-md border">
       <div className="text-center space-y-2 mb-4">
-        {receipt.showLogo && <Package className="mx-auto h-8 w-8" />}
-        <h1 className="font-bold text-sm">Nama Toko Anda</h1>
-        {receipt.showStoreAddress && <p>Jalan Contoh No. 123, Kota Contoh, 12345</p>}
+        {receipt.showLogo && (
+            receipt.logoUrl ? (
+                <Image src={receipt.logoUrl} alt="Logo Toko" width={48} height={48} className="mx-auto" />
+            ) : (
+                <Package className="mx-auto h-8 w-8" />
+            )
+        )}
+        <h1 className="font-bold text-sm">{receipt.storeName}</h1>
+        {receipt.showStoreAddress && <p>{receipt.storeAddress}</p>}
         {receipt.headerText && <p className="pt-2">{receipt.headerText}</p>}
       </div>
 
@@ -96,4 +103,3 @@ export default function ReceiptPreview() {
     </div>
   );
 }
-

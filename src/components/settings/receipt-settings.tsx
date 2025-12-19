@@ -41,23 +41,54 @@ export default function ReceiptSettings() {
                     <CardDescription>Atur informasi yang akan ditampilkan pada struk pelanggan.</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-8">
-                    <div className="space-y-2">
-                        <Label htmlFor="headerText">Teks Header</Label>
-                        <Textarea 
-                            id="headerText"
-                            placeholder="cth. Terima kasih atas kunjungan Anda!"
-                            value={receipt.headerText}
-                            onChange={(e) => handleReceiptChange('headerText', e.target.value)}
-                        />
+                    <div className="space-y-6 rounded-lg border p-4">
+                         <div className="space-y-2">
+                            <Label htmlFor="storeName">Nama Toko</Label>
+                            <Input 
+                                id="storeName"
+                                placeholder="Nama Toko Anda"
+                                value={receipt.storeName}
+                                onChange={(e) => handleReceiptChange('storeName', e.target.value)}
+                            />
+                        </div>
+                        <div className="space-y-2">
+                            <Label htmlFor="storeAddress">Alamat Toko</Label>
+                            <Input 
+                                id="storeAddress"
+                                placeholder="Alamat lengkap toko Anda"
+                                value={receipt.storeAddress}
+                                onChange={(e) => handleReceiptChange('storeAddress', e.target.value)}
+                            />
+                        </div>
+                        <div className="space-y-2">
+                            <Label htmlFor="logoUrl">URL Logo</Label>
+                            <Input 
+                                id="logoUrl"
+                                placeholder="https://example.com/logo.png"
+                                value={receipt.logoUrl}
+                                onChange={(e) => handleReceiptChange('logoUrl', e.target.value)}
+                            />
+                        </div>
                     </div>
-                     <div className="space-y-2">
-                        <Label htmlFor="footerText">Teks Footer</Label>
-                        <Textarea 
-                            id="footerText"
-                            placeholder="cth. Silakan datang kembali!"
-                            value={receipt.footerText}
-                            onChange={(e) => handleReceiptChange('footerText', e.target.value)}
-                        />
+                     <div className="space-y-6 rounded-lg border p-4">
+                        <div className="space-y-2">
+                            <Label htmlFor="headerText">Teks Header</Label>
+                            <Textarea 
+                                id="headerText"
+                                placeholder="cth. Terima kasih atas kunjungan Anda!"
+                                value={receipt.headerText}
+                                onChange={(e) => handleReceiptChange('headerText', e.target.value)}
+                            />
+                        </div>
+                         <div className="space-y-2">
+                            <Label htmlFor="footerText">Teks Footer</Label>
+                            <Textarea 
+                                id="footerText"
+                                placeholder="cth. Silakan datang kembali!"
+                                value={receipt.footerText}
+                                onChange={(e) => handleReceiptChange('footerText', e.target.value)}
+                            />
+                        </div>
                     </div>
 
                     <div className="space-y-4 rounded-lg border p-4">
@@ -72,7 +103,7 @@ export default function ReceiptSettings() {
                                 />
                             </div>
                              <div className="flex items-center justify-between">
-                                <Label htmlFor="showStoreAddress" className="font-normal">Tampilkan Nama & Alamat Toko</Label>
+                                <Label htmlFor="showStoreAddress" className="font-normal">Tampilkan Alamat Toko</Label>
                                 <Switch 
                                     id="showStoreAddress"
                                     checked={receipt.showStoreAddress}

@@ -46,6 +46,9 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
         isTaxEnabled: true,
         autoPrintReceipt: true,
         receipt: {
+            storeName: 'Nama Toko Anda',
+            storeAddress: 'Jalan Contoh No. 123, Kota Contoh',
+            logoUrl: '',
             headerText: 'Terima kasih atas kunjungan Anda!',
             footerText: 'Silakan datang kembali.',
             showLogo: true,
