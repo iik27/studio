@@ -1,5 +1,4 @@
 
-
 "use client";
 
 import { useState, useEffect, useMemo, useCallback } from 'react';
@@ -97,11 +96,17 @@ export default function POSPage() {
 
   const suggestedVouchers = useMemo(() => {
     const now = new Date();
-    const currentDay = now.getDay();
-    const currentHour = now.getHours();
+    now.setHours(0, 0, 0, 0); // Set time to beginning of the day for date comparison
+    const currentDay = new Date().getDay();
+    const currentHour = new Date().getHours();
 
     return vouchers.filter(v => {
-      if (!v.isActive || new Date(v.expiryDate) < now) return false;
+      if (!v.isActive) return false;
+      
+      const expiryDate = new Date(v.expiryDate);
+      expiryDate.setHours(23, 59, 59, 999); // Set expiry to end of day
+      if (expiryDate < now) return false;
+
       if (v.minPurchase && subtotal < v.minPurchase) return false;
       if (v.validDays && v.validDays.length > 0 && !v.validDays.includes(currentDay)) return false;
       if (v.validFromHour !== undefined && currentHour < v.validFromHour) return false;
@@ -124,7 +129,11 @@ export default function POSPage() {
     }
 
     const now = new Date();
-    if (!voucher.isActive || new Date(voucher.expiryDate) < now) {
+    now.setHours(0, 0, 0, 0); // Set time to beginning of the day for date comparison
+    const expiryDate = new Date(voucher.expiryDate);
+    expiryDate.setHours(23, 59, 59, 999); // Set expiry to end of day
+
+    if (!voucher.isActive || expiryDate < now) {
         toast({ variant: 'destructive', title: 'Voucher tidak valid atau kedaluwarsa' });
         return;
     }
@@ -364,3 +373,5 @@ export default function POSPage() {
     </>
   );
 }
+
+    
