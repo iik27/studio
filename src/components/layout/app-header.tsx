@@ -1,3 +1,6 @@
+
+'use client';
+
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -10,12 +13,18 @@ import { Button } from "@/components/ui/button"
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar"
 import { LogOut, User as UserIcon, Calendar, Power } from "lucide-react"
 import Link from "next/link"
-import { Badge } from "../ui/badge"
+import { useEffect, useState } from "react";
 
 export default function AppHeader({ children }: { children?: React.ReactNode }) {
   // Mock user data. In a real app, this would come from an auth context.
   const user = { name: "Admin", email: "admin@kasirin.com" };
-  const today = new Date();
+  const [date, setDate] = useState('');
+
+  useEffect(() => {
+    const today = new Date();
+    setDate(today.toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }));
+  }, []);
+
 
   return (
     <>
@@ -25,7 +34,7 @@ export default function AppHeader({ children }: { children?: React.ReactNode }) 
             <div className="hidden md:flex items-center gap-4">
                 <div className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
                     <Calendar className="h-4 w-4" />
-                    <span>{today.toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</span>
+                    <span>{date}</span>
                 </div>
                 <Button variant="outline" size="sm">
                     <Power className="mr-2 h-4 w-4" />
