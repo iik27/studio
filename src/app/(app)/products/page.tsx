@@ -1,3 +1,5 @@
+'use client';
+
 import { DataTable } from "@/components/products/data-table"
 import { Button } from "@/components/ui/button"
 import { PlusCircle, PackagePlus, Box } from "lucide-react"
