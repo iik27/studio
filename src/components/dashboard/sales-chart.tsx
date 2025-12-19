@@ -1,5 +1,6 @@
 "use client"
 
+import { useMemo } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import {
   ChartContainer,
@@ -8,21 +9,7 @@ import {
 } from "@/components/ui/chart"
 import { formatCurrency } from "@/lib/utils";
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts"
-
-const chartData = [
-    { month: "January", revenue: 1860000 },
-    { month: "February", revenue: 3050000 },
-    { month: "March", revenue: 2370000 },
-    { month: "April", revenue: 730000 },
-    { month: "May", revenue: 2090000 },
-    { month: "June", revenue: 2140000 },
-    { month: "July", revenue: 2500000 },
-    { month: "August", revenue: 3800000 },
-    { month: "September", revenue: 2500000 },
-    { month: "October", revenue: 3100000 },
-    { month: "November", revenue: 2800000 },
-    { month: "December", revenue: 4200000 },
-]
+import { Sale } from "@/lib/types";
 
 const chartConfig = {
     revenue: {
@@ -31,7 +18,32 @@ const chartConfig = {
     },
 }
 
-export default function SalesChart() {
+interface SalesChartProps {
+    sales: Sale[];
+}
+
+export default function SalesChart({ sales }: SalesChartProps) {
+    const chartData = useMemo(() => {
+        const monthlyRevenue: { [key: string]: number } = {};
+        const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
+        sales.forEach(sale => {
+            const date = new Date(sale.timestamp);
+            const month = monthNames[date.getMonth()];
+            if (!monthlyRevenue[month]) {
+                monthlyRevenue[month] = 0;
+            }
+            monthlyRevenue[month] += sale.total;
+        });
+        
+        // Ensure all 12 months are present, even if revenue is 0
+        return monthNames.map(month => ({
+            month: month,
+            revenue: monthlyRevenue[month] || 0,
+        }));
+
+    }, [sales]);
+
     return (
         <Card className="lg:col-span-4">
           <CardHeader>

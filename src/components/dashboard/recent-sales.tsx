@@ -1,13 +1,19 @@
+'use client';
+
 import {
     Avatar,
     AvatarFallback,
     AvatarImage,
   } from "@/components/ui/avatar"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { sales } from "@/lib/data"
+import type { Sale } from "@/lib/types";
 import { formatCurrency } from "@/lib/utils";
   
-export default function RecentSales() {
+interface RecentSalesProps {
+    sales: Sale[];
+}
+
+export default function RecentSales({ sales }: RecentSalesProps) {
     const recentSales = sales.slice(0, 5)
 
     return (
@@ -15,7 +21,7 @@ export default function RecentSales() {
             <CardHeader>
                 <CardTitle>Penjualan Terkini</CardTitle>
                 <CardDescription>
-                    Anda melakukan {sales.length} penjualan bulan ini.
+                    Menampilkan 5 transaksi terakhir yang berhasil.
                 </CardDescription>
             </CardHeader>
             <CardContent>
