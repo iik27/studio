@@ -8,17 +8,30 @@ import {
   } from "@/components/ui/dropdown-menu"
 import { Button } from "@/components/ui/button"
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar"
-import { LogOut, User as UserIcon } from "lucide-react"
+import { LogOut, User as UserIcon, Calendar, Power } from "lucide-react"
 import Link from "next/link"
+import { Badge } from "../ui/badge"
 
 export default function AppHeader({ children }: { children?: React.ReactNode }) {
   // Mock user data. In a real app, this would come from an auth context.
   const user = { name: "Admin", email: "admin@kasirin.com" };
+  const today = new Date();
 
   return (
     <>
         <div className="flex w-full items-center justify-end gap-4">
+            <div className="flex-1" />
             {children}
+            <div className="hidden md:flex items-center gap-4">
+                <div className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
+                    <Calendar className="h-4 w-4" />
+                    <span>{today.toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</span>
+                </div>
+                <Button variant="outline" size="sm">
+                    <Power className="mr-2 h-4 w-4" />
+                    Tutup Shift
+                </Button>
+            </div>
             <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                      <Button variant="ghost" className="relative h-8 w-8 rounded-full">
