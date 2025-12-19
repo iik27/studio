@@ -203,18 +203,3 @@ export const onlineOrders: OnlineOrder[] = [
         timestamp: new Date(Date.now() - 35 * 60 * 1000),
     },
 ];
-
-export const placeholderImages: { id: string; imageUrl: string; }[] = [
-    { id: 'prod-1', imageUrl: 'https://images.unsplash.com/photo-1612509590595-785e974ed690?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxlc3ByZXNzbyUyMGNvZmZlZXxlbnwwfHx8fDE3NjU5MzA0MzJ8MA&ixlib=rb-4.1.0&q=80&w=1080' },
-    { id: 'prod-2', imageUrl: 'https://images.unsplash.com/photo-1531441802565-2948024f1b22?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxsYXR0ZSUyMGFydHxlbnwwfHx8fDE3NjYwMjQ3MTR8MA&ixlib=rb-4.1.0&q=80&w=1080' },
-    { id: 'prod-3', imageUrl: 'https://images.unsplash.com/photo-1685798830580-284b25fe3beb?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxjYXBwdWNjaW5vJTIwY3VwfGVufDB8fHx8MTc2NjA0ODU2Nnww&ixlib=rb-4.1.0&q=80&w=1080' },
-    { id: 'prod-4', imageUrl: 'https://images.unsplash.com/photo-1461023058943-07fcbe16d735?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxpY2VkJTIwY29mZmVlfGVufDB8fHx8MTc2NjA0ODU2Nnww&ixlib=rb-4.1.0&q=80&w=1080' },
-    { id: 'prod-5', imageUrl: 'https://images.unsplash.com/photo-1597528673850-e27492b0335f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxjcm9pc3NhbnQlMjBwYXN0cnl8ZW58MHx8fHwxNzY1OTU5ODYwfDA&ixlib=rb-4.1.0&q=80&w=1080' },
-    { id: 'prod-6', imageUrl: 'https://images.unsplash.com/photo-1611945007935-925b09ddcf1b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8Y2hvY29sYXRlJTIwY29va2llfGVufDB8fHx8MTc2NjAzMTM5MXww&ixlib=rb-4.1.0&q=80&w=1080' },
-    { id: 'prod-7', imageUrl: 'https://images.unsplash.com/photo-1637087788517-c63086ec5b7e?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxibHVlYmVycnklMjBtdWZmaW58ZW58MHx8fHwxNzY1OTk5MzIwfDA&ixlib=rb-4.1.0&q=80&w=1080' },
-    { id: 'prod-8', imageUrl: 'https://images.unsplash.com/photo-1639665047213-d2b6eb288dc8?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxjaGVlc2VjYWtlJTIwc2xpY2V8ZW58MHx8fHwxNzY1OTg0NTQ3fDA&ixlib=rb-4.1.0&q=80&w=1080' },
-    { id: 'prod-9', imageUrl: 'https://images.unsplash.com/photo-1676300184084-de35d56a9a70?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxjbHViJTIwc2FuZHdpY2h8ZW58MHx8fHwxNzY2MDI0NzE0fDA&ixlib=rb-4.1.0&q=80&w=1080' },
-    { id: 'prod-10', imageUrl: 'https://images.unsplash.com/photo-1605608800690-9e496dfdac1c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHx3YXRlciUyMGJvdHRsZXxlbnwwfHx8fDE3NjYwNDk2MDd8MA&ixlib=rb-4.1.0&q=80&w=1080' },
-    { id: 'prod-11', imageUrl: 'https://images.unsplash.com/photo-1619241638225-14d56e47ae64?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxvcmFuZ2UlMjBqdWljZXxlbnwwfHx8fDE3NjYwMzk2NjJ8MA&ixlib=rb-4.1.0&q=80&w=1080' },
-    { id: 'prod-12', imageUrl: 'https://images.unsplash.com/photo-1587049016823-69ef9d68bd44?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxjb2ZmZWUlMjBiZWFuc3xlbnwwfHx8fDE3NjU5OTM4NDZ8MA&ixlib=rb-4.1.0&q=80&w=1080' }
-];
