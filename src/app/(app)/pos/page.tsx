@@ -3,7 +3,6 @@
 "use client";
 
 import { useState, useEffect, useMemo, useCallback } from 'react';
-import { products as initialProducts, bundles as initialBundles, vouchers as initialVouchers } from '@/lib/data';
 import type { OrderItem, Product, Sale, Voucher, ProductBundle } from '@/lib/types';
 import ProductGrid from '@/components/pos/product-grid';
 import OrderSummary from '@/components/pos/order-summary';
@@ -23,7 +22,8 @@ export default function POSPage() {
     bundles, 
     vouchers,
     addSale,
-    appSettings
+    appSettings,
+    toggleFavorite
   } = useData();
 
   const [orderItems, setOrderItems] = useState<OrderItem[]>([]);
@@ -38,7 +38,15 @@ export default function POSPage() {
   const [appliedVoucher, setAppliedVoucher] = useState<Voucher | null>(null);
   const [discount, setDiscount] = useState(0);
 
-  const allDisplayItems = useMemo(() => [...products, ...bundles], [products, bundles]);
+  const allDisplayItems = useMemo(() => {
+    const sortedItems = [...products, ...bundles].sort((a, b) => {
+        const favA = a.isFavorite ? 1 : 0;
+        const favB = b.isFavorite ? 1 : 0;
+        return favB - favA;
+    });
+    return sortedItems;
+  }, [products, bundles]);
+
   const categories = useMemo(() => {
     const productCategories = new Set(products.map(p => p.category));
     return ['Semua', ...Array.from(productCategories), 'Paket'];
@@ -272,7 +280,7 @@ export default function POSPage() {
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
                   placeholder="Cari produk atau paket..."
-                  className="pl-10"
+                  className="pl-10 text-base md:text-sm"
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
               />
@@ -285,7 +293,11 @@ export default function POSPage() {
             </TabsList>
           </Tabs>
           <div className="flex-1 mt-4 min-h-0">
-            <ProductGrid items={filteredProducts} onProductSelect={handleProductSelect} />
+            <ProductGrid 
+              items={filteredProducts} 
+              onProductSelect={handleProductSelect}
+              onToggleFavorite={toggleFavorite}
+            />
           </div>
         </div>
         <div className="h-full mt-6 lg:mt-0 flex flex-col min-h-0">

@@ -17,6 +17,7 @@ interface DataContextType {
     addProduct: (product: Product) => void;
     updateProduct: (id: string, updatedProduct: Product) => void;
     deleteProduct: (id: string) => void;
+    toggleFavorite: (id: string, type: 'product' | 'bundle') => void;
     addSale: (sale: Sale) => void;
     setAppSettings: (settings: AppSettings) => void;
 }
@@ -41,6 +42,14 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
     const deleteProduct = (id: string) => {
         setProducts(prev => prev.filter(p => p.id !== id));
     };
+
+    const toggleFavorite = (id: string, type: 'product' | 'bundle') => {
+        if (type === 'product') {
+            setProducts(prev => prev.map(p => p.id === id ? { ...p, isFavorite: !p.isFavorite } : p));
+        } else {
+            setBundles(prev => prev.map(b => b.id === id ? { ...b, isFavorite: !b.isFavorite } : b));
+        }
+    };
     
     const addSale = (sale: Sale) => {
         setSales(prev => [sale, ...prev]);
@@ -55,6 +64,7 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
         addProduct,
         updateProduct,
         deleteProduct,
+        toggleFavorite,
         addSale,
         setAppSettings,
     };

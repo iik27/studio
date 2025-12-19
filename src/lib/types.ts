@@ -15,6 +15,7 @@ export type Product = {
   price: number;
   stock: number;
   image: string;
+  isFavorite?: boolean;
 };
 
 export type BundleChoiceCategory = {
@@ -33,6 +34,7 @@ export type ProductBundle = {
   description: string;
   choiceCategories: BundleChoiceCategory[];
   type: 'bundle'; // To distinguish from regular products
+  isFavorite?: boolean;
 };
 
 export type OrderItem = {

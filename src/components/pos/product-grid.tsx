@@ -4,14 +4,22 @@ import type { Product, ProductBundle } from '@/lib/types';
 import { ScrollArea } from '../ui/scroll-area';
 import { Badge } from '../ui/badge';
 import { formatCurrency } from '@/lib/utils';
-import { Package } from 'lucide-react';
+import { Package, Star } from 'lucide-react';
+import { cn } from '@/lib/utils';
 
 interface ProductGridProps {
   items: (Product | ProductBundle)[];
   onProductSelect: (item: Product | ProductBundle) => void;
+  onToggleFavorite: (id: string, type: 'product' | 'bundle') => void;
 }
 
-export default function ProductGrid({ items, onProductSelect }: ProductGridProps) {
+export default function ProductGrid({ items, onProductSelect, onToggleFavorite }: ProductGridProps) {
+  
+  const handleFavoriteClick = (e: React.MouseEvent, id: string, type: 'product' | 'bundle') => {
+    e.stopPropagation(); // Prevent card click event from firing
+    onToggleFavorite(id, type);
+  };
+
   return (
     <ScrollArea className="h-full">
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-4 pr-4 pb-4">
@@ -35,6 +43,13 @@ export default function ProductGrid({ items, onProductSelect }: ProductGridProps
                 data-ai-hint="product image"
                 className="object-cover aspect-[4/3] w-full group-hover:scale-105 transition-transform duration-300"
               />
+              <button
+                  onClick={(e) => handleFavoriteClick(e, item.id, item.type === 'bundle' ? 'bundle' : 'product')}
+                  className="absolute top-2 right-2 h-8 w-8 rounded-full bg-background/60 p-1.5 text-yellow-400 backdrop-blur-sm transition-colors hover:bg-background/80"
+                  aria-label="Toggle Favorite"
+              >
+                  <Star className={cn('h-full w-full', item.isFavorite && 'fill-yellow-400')} />
+              </button>
               {item.type === 'bundle' && (
                 <Badge variant="default" className="absolute top-2 left-2 flex items-center gap-1">
                   <Package className="h-3 w-3" />
@@ -42,10 +57,10 @@ export default function ProductGrid({ items, onProductSelect }: ProductGridProps
                 </Badge>
               )}
               {'stock' in item && item.stock <= 0 && (
-                <Badge variant="destructive" className="absolute top-2 right-2">Habis</Badge>
+                <Badge variant="destructive" className="absolute top-2 left-2">Habis</Badge>
               )}
-               {'stock' in item && item.stock > 0 && item.stock <= 10 && (
-                <Badge variant="secondary" className="absolute top-2 right-2">Stok Tipis</Badge>
+               {'stock' in item && item.stock > 0 && item.stock <= 10 && item.type !== 'bundle' && (
+                <Badge variant="secondary" className="absolute bottom-2 left-2">Stok Tipis</Badge>
               )}
             </CardContent>
             <div className="flex-grow flex flex-col p-3">

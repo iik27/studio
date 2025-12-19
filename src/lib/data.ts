@@ -7,11 +7,11 @@ export const users: User[] = [
 ];
 
 export const products: Product[] = [
-  { id: 'prod-1', name: 'Espresso', category: 'Kopi', price: 25000, stock: 100, image: PlaceHolderImages.find(p => p.id === 'prod-1')?.imageUrl || '' },
-  { id: 'prod-2', name: 'Latte', category: 'Kopi', price: 35000, stock: 80, image: PlaceHolderImages.find(p => p.id === 'prod-2')?.imageUrl || '' },
+  { id: 'prod-1', name: 'Espresso', category: 'Kopi', price: 25000, stock: 100, image: PlaceHolderImages.find(p => p.id === 'prod-1')?.imageUrl || '', isFavorite: true },
+  { id: 'prod-2', name: 'Latte', category: 'Kopi', price: 35000, stock: 80, image: PlaceHolderImages.find(p => p.id === 'prod-2')?.imageUrl || '', isFavorite: true },
   { id: 'prod-3', name: 'Cappuccino', category: 'Kopi', price: 35000, stock: 75, image: PlaceHolderImages.find(p => p.id === 'prod-3')?.imageUrl || '' },
   { id: 'prod-4', name: 'Iced Americano', category: 'Kopi', price: 30000, stock: 90, image: PlaceHolderImages.find(p => p.id === 'prod-4')?.imageUrl || '' },
-  { id: 'prod-5', name: 'Croissant', category: 'Pastry', price: 27500, stock: 50, image: PlaceHolderImages.find(p => p.id === 'prod-5')?.imageUrl || '' },
+  { id: 'prod-5', name: 'Croissant', category: 'Pastry', price: 27500, stock: 50, image: PlaceHolderImages.find(p => p.id === 'prod-5')?.imageUrl || '', isFavorite: true },
   { id: 'prod-6', name: 'Chocolate Cookie', category: 'Pastry', price: 15000, stock: 120, image: PlaceHolderImages.find(p => p.id === 'prod-6')?.imageUrl || '' },
   { id: 'prod-7', name: 'Blueberry Muffin', category: 'Pastry', price: 22500, stock: 60, image: PlaceHolderImages.find(p => p.id === 'prod-7')?.imageUrl || '' },
   { id: 'prod-8', name: 'Cheesecake Slice', category: 'Kue', price: 45000, stock: 30, image: PlaceHolderImages.find(p => p.id === 'prod-8')?.imageUrl || '' },
@@ -29,6 +29,7 @@ export const bundles: ProductBundle[] = [
     image: 'https://picsum.photos/seed/b1/400/300',
     description: 'Awali harimu dengan paket sarapan hemat.',
     type: 'bundle',
+    isFavorite: true,
     choiceCategories: [
       {
         id: 'cat-1-1',
