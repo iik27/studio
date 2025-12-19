@@ -1,6 +1,6 @@
 import AppHeader from '@/components/layout/app-header';
 import AppSidebar from '@/components/layout/app-sidebar';
-import { SidebarProvider, SidebarInset, SidebarTrigger } from '@/components/ui/sidebar';
+import { SidebarProvider, SidebarInset } from '@/components/ui/sidebar';
 
 export default function AppLayout({
   children,
@@ -15,9 +15,7 @@ export default function AppLayout({
       <div className="flex min-h-screen">
         <AppSidebar userRole={userRole} />
         <SidebarInset>
-          <AppHeader>
-             <SidebarTrigger />
-          </AppHeader>
+          <AppHeader />
           <main className="flex-1 p-4 md:p-6 lg:p-8 bg-background/95">
             {children}
           </main>
