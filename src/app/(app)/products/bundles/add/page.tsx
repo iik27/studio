@@ -25,7 +25,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
 import { ArrowLeft, GripVertical, PlusCircle, Trash2, X } from 'lucide-react';
-import { products } from '@/lib/data';
+import { useData } from '@/context/data-context';
 import {
   Select,
   SelectContent,
@@ -57,6 +57,7 @@ const formSchema = z.object({
 export default function AddBundlePage() {
   const router = useRouter();
   const { toast } = useToast();
+  const { products } = useData();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),

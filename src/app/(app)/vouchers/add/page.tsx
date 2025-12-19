@@ -5,7 +5,7 @@ import { useForm } from 'react-hook-form';
 import * as z from 'zod';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
-import { products } from '@/lib/data';
+import { useData } from '@/context/data-context';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -75,6 +75,7 @@ const formSchema = z.object({
 export default function AddVoucherPage() {
   const router = useRouter();
   const { toast } = useToast();
+  const { products } = useData();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -300,7 +301,7 @@ export default function AddVoucherPage() {
                             render={({ field }) => (
                                 <FormItem>
                                     <FormLabel>Jam Berlaku Dari (Opsional)</FormLabel>
-                                    <Select onValueChange={field.onChange} defaultValue={field.value?.toString()}>
+                                    <Select onValueChange={(value) => field.onChange(Number(value))} defaultValue={field.value?.toString()}>
                                         <FormControl>
                                             <SelectTrigger><SelectValue placeholder="Pilih jam mulai" /></SelectTrigger>
                                         </FormControl>
@@ -317,7 +318,7 @@ export default function AddVoucherPage() {
                             render={({ field }) => (
                                 <FormItem>
                                     <FormLabel>Jam Berlaku Sampai (Opsional)</FormLabel>
-                                    <Select onValueChange={field.onChange} defaultValue={field.value?.toString()}>
+                                     <Select onValueChange={(value) => field.onChange(Number(value))} defaultValue={field.value?.toString()}>
                                         <FormControl>
                                             <SelectTrigger><SelectValue placeholder="Pilih jam selesai" /></SelectTrigger>
                                         </FormControl>
