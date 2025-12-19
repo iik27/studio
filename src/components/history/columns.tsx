@@ -32,6 +32,7 @@ import { Badge } from "../ui/badge";
 import { formatCurrency } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 import { useData } from "@/context/data-context";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "../ui/tooltip";
 
 const CellActions = ({ row }: { row: any }) => {
   const sale = row.original as Sale;
