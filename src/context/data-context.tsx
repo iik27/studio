@@ -28,7 +28,7 @@ interface DataContextType {
     deleteBundle: (id: string) => void;
     toggleFavorite: (id: string, type: 'product' | 'bundle') => void;
     addSale: (sale: Sale) => void;
-    refundSale: (saleId: string, reason: string) => void;
+    refundSale: (saleId: string, reason: string) => { restoredItems: { name: string; quantity: number }[] } | null;
     setAppSettings: React.Dispatch<React.SetStateAction<AppSettings>>;
     updateOnlineOrderStatus: (orderId: string, newStatus: OnlineOrderStatus) => void;
 }
@@ -111,42 +111,79 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
         }
     };
     
-    const addSale = (sale: Sale) => {
+    const addSale = useCallback((sale: Sale) => {
         setSales(prev => [sale, ...prev]);
          // Decrease stock
         sale.items.forEach(orderItem => {
-            if (orderItem.item.type !== 'bundle') {
+            if (orderItem.item.type === 'product') {
                 const product = products.find(p => p.id === orderItem.item.id);
                 if (product) {
                     updateProduct(orderItem.item.id, {
                         stock: product.stock - orderItem.quantity
                     });
                 }
-            }
-        });
-    };
-
-    const refundSale = (saleId: string, reason: string) => {
-        setSales(prevSales => {
-            return prevSales.map(sale => {
-                if (sale.id === saleId) {
-                    // Return stock
-                    sale.items.forEach(orderItem => {
-                        if (orderItem.item.type !== 'bundle') {
-                             const product = products.find(p => p.id === orderItem.item.id);
-                            if (product) {
-                                updateProduct(orderItem.item.id, {
-                                    stock: product.stock + orderItem.quantity
-                                });
-                            }
+            } else if (orderItem.item.type === 'bundle' && orderItem.selectedBundleProducts) {
+                // Decrease stock for products within a bundle
+                Object.values(orderItem.selectedBundleProducts).forEach(category => {
+                    Object.values(category).forEach(({ product: bundledProduct, quantity }) => {
+                        const originalProduct = products.find(p => p.id === bundledProduct.id);
+                        if (originalProduct) {
+                            updateProduct(originalProduct.id, {
+                                stock: originalProduct.stock - (quantity * orderItem.quantity)
+                            });
                         }
                     });
-                    return { ...sale, status: 'Refunded', refundReason: reason };
-                }
-                return sale;
-            });
+                });
+            }
         });
-    };
+    }, [products, updateProduct]);
+
+    const refundSale = useCallback((saleId: string, reason: string) => {
+        let restoredItems: { name: string; quantity: number }[] = [];
+        let saleToRefund: Sale | undefined;
+
+        const updatedSales = sales.map(sale => {
+            if (sale.id === saleId) {
+                saleToRefund = sale;
+                return { ...sale, status: 'Refunded' as const, refundReason: reason };
+            }
+            return sale;
+        });
+
+        if (saleToRefund) {
+            setSales(updatedSales);
+            
+            // Restore stock and collect item info for notification
+            saleToRefund.items.forEach(orderItem => {
+                if (orderItem.item.type === 'product') {
+                    const product = products.find(p => p.id === orderItem.item.id);
+                    if (product) {
+                        updateProduct(orderItem.item.id, {
+                            stock: product.stock + orderItem.quantity
+                        });
+                        restoredItems.push({ name: product.name, quantity: orderItem.quantity });
+                    }
+                } else if (orderItem.item.type === 'bundle' && orderItem.selectedBundleProducts) {
+                     // Restore stock for products within a bundle
+                    Object.values(orderItem.selectedBundleProducts).forEach(category => {
+                        Object.values(category).forEach(({ product: bundledProduct, quantity }) => {
+                             const originalProduct = products.find(p => p.id === bundledProduct.id);
+                             if (originalProduct) {
+                                const restoredQuantity = quantity * orderItem.quantity;
+                                updateProduct(originalProduct.id, {
+                                    stock: originalProduct.stock + restoredQuantity
+                                });
+                                restoredItems.push({ name: originalProduct.name, quantity: restoredQuantity });
+                             }
+                        });
+                    });
+                }
+            });
+            return { restoredItems };
+        }
+        return null;
+    }, [sales, products, updateProduct]);
+
 
     const updateOnlineOrderStatus = (orderId: string, newStatus: OnlineOrderStatus) => {
         setOnlineOrders(prev => prev.map(o => o.id === orderId ? { ...o, status: newStatus } : o));

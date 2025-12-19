@@ -1,4 +1,5 @@
 
+
 "use client"
 
 import { useState } from "react";
@@ -33,7 +34,7 @@ import { Badge } from "../ui/badge";
 import { formatCurrency } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 import { useData } from "@/context/data-context";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "../ui/tooltip";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
 const CellActions = ({ row }: { row: any }) => {
   const sale = row.original as Sale;
@@ -70,11 +71,26 @@ const CellActions = ({ row }: { row: any }) => {
         return;
     }
 
-    refundSale(sale.id, refundReason);
-    toast({
-        title: "Transaksi Dibatalkan",
-        description: `Penjualan ${sale.id} telah berhasil dibatalkan.`,
-    });
+    const result = refundSale(sale.id, refundReason);
+
+    if (result) {
+        const restoredItemsDescription = result.restoredItems
+            .map(item => `${item.quantity}x ${item.name}`)
+            .join(', ');
+
+        toast({
+            title: "Transaksi Dibatalkan",
+            description: (
+                <div>
+                    <p className="mb-2">Penjualan {sale.id} berhasil dibatalkan.</p>
+                    {restoredItemsDescription && (
+                      <p><strong>Stok dikembalikan:</strong> {restoredItemsDescription}.</p>
+                    )}
+                </div>
+            )
+        });
+    }
+
     setIsRefundOpen(false);
     setVerificationCode("");
     setRefundReason("");
