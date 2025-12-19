@@ -13,6 +13,7 @@ import { Printer, Download } from "lucide-react";
 import { Sale } from "@/lib/types";
 import { formatCurrency } from "@/lib/utils";
 import { Separator } from "../ui/separator";
+import { useData } from "@/context/data-context";
 
 interface PaymentSuccessDialogProps {
   isOpen: boolean;
@@ -28,16 +29,20 @@ export default function PaymentSuccessDialog({
   onReprint,
 }: PaymentSuccessDialogProps) {
     const [showCheck, setShowCheck] = useState(false);
+    const { appSettings } = useData();
 
     useEffect(() => {
         if(isOpen) {
             setShowCheck(false);
             const timer = setTimeout(() => {
                 setShowCheck(true);
+                if (appSettings.autoPrintReceipt) {
+                    onReprint();
+                }
             }, 100);
             return () => clearTimeout(timer);
         }
-    }, [isOpen]);
+    }, [isOpen, appSettings.autoPrintReceipt, onReprint]);
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>

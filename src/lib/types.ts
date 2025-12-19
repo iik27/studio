@@ -123,6 +123,7 @@ export interface PaymentGatewaySettings {
 
 export interface AppSettings {
     isTaxEnabled: boolean;
+    autoPrintReceipt: boolean;
     receipt: ReceiptSettings;
     integrations: {
         [key in IntegrationPlatform]: PlatformIntegrationSettings;

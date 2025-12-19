@@ -43,6 +43,7 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
     const [onlineOrders, setOnlineOrders] = useState<OnlineOrder[]>(initialOnlineOrders);
     const [appSettings, setAppSettings] = useState<AppSettings>({ 
         isTaxEnabled: true,
+        autoPrintReceipt: true,
         receipt: {
             headerText: 'Terima kasih atas kunjungan Anda!',
             footerText: 'Silakan datang kembali.',

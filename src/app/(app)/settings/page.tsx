@@ -127,7 +127,11 @@ export default function SettingsPage() {
                     
                     <div className="flex items-center justify-between">
                         <Label htmlFor="auto-print">Cetak struk secara otomatis</Label>
-                        <Switch id="auto-print" defaultChecked />
+                        <Switch 
+                            id="auto-print" 
+                            checked={appSettings.autoPrintReceipt}
+                            onCheckedChange={(checked) => setAppSettings(prev => ({ ...prev, autoPrintReceipt: checked }))}
+                        />
                     </div>
 
                     <RadioGroup defaultValue="thermal" className="pt-2">
