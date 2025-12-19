@@ -18,8 +18,8 @@ export default function AppHeader({ children }: { children?: React.ReactNode }) 
 
   return (
     <>
-        <SidebarTrigger />
-        <div className="flex items-center gap-4">
+        <SidebarTrigger className="flex-shrink-0" />
+        <div className="flex w-full items-center justify-end gap-4">
             {children}
             <DropdownMenu>
                 <DropdownMenuTrigger asChild>
