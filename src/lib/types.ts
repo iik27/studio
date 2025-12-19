@@ -87,3 +87,18 @@ export type NavItem = {
     icon: LucideIcon;
     role: ('admin' | 'cashier')[];
 };
+
+export interface ReceiptSettings {
+  headerText: string;
+  footerText: string;
+  showLogo: boolean;
+  showStoreAddress: boolean;
+  showCashierName: boolean;
+  showTimestamp: boolean;
+  showPaymentMethod: boolean;
+}
+
+export interface AppSettings {
+    isTaxEnabled: boolean;
+    receipt: ReceiptSettings;
+}
