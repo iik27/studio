@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useContext, useState } from 'react';
+import React, { createContext, useContext, useState, useCallback } from 'react';
 import { Product, ProductBundle, Voucher, Sale, AppSettings } from '@/lib/types';
 import { products as initialProducts, bundles as initialBundles, vouchers as initialVouchers, sales as initialSales } from '@/lib/data';
 
@@ -11,7 +11,7 @@ interface DataContextType {
     sales: Sale[];
     appSettings: AppSettings;
     addProduct: (product: Product) => void;
-    updateProduct: (id: string, updatedProduct: Product) => void;
+    updateProduct: (id: string, updatedProduct: Partial<Product>) => void;
     deleteProduct: (id: string) => void;
     addVoucher: (voucher: Voucher) => void;
     updateVoucher: (id: string, updatedVoucher: Voucher) => void;
@@ -21,6 +21,7 @@ interface DataContextType {
     deleteBundle: (id: string) => void;
     toggleFavorite: (id: string, type: 'product' | 'bundle') => void;
     addSale: (sale: Sale) => void;
+    refundSale: (saleId: string, reason: string) => void;
     setAppSettings: (settings: AppSettings | ((prev: AppSettings) => AppSettings)) => void;
 }
 
@@ -48,9 +49,9 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
         setProducts(prev => [product, ...prev]);
     };
 
-    const updateProduct = (id: string, updatedProduct: Product) => {
-        setProducts(prev => prev.map(p => (p.id === id ? updatedProduct : p)));
-    };
+    const updateProduct = useCallback((id: string, updatedProduct: Partial<Product>) => {
+        setProducts(prev => prev.map(p => (p.id === id ? { ...p, ...updatedProduct } : p)));
+    }, []);
 
     const deleteProduct = (id: string) => {
         setProducts(prev => prev.filter(p => p.id !== id));
@@ -76,7 +77,6 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
         setBundles(prev => prev.filter(b => b.id !== id));
     }
 
-
     const toggleFavorite = (id: string, type: 'product' | 'bundle') => {
         if (type === 'product') {
             setProducts(prev => prev.map(p => p.id === id ? { ...p, isFavorite: !p.isFavorite } : p));
@@ -90,11 +90,35 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
          // Decrease stock
         sale.items.forEach(orderItem => {
             if (orderItem.item.type !== 'bundle') {
-                updateProduct(orderItem.item.id, {
-                    ...orderItem.item,
-                    stock: orderItem.item.stock - orderItem.quantity
-                });
+                const product = products.find(p => p.id === orderItem.item.id);
+                if (product) {
+                    updateProduct(orderItem.item.id, {
+                        stock: product.stock - orderItem.quantity
+                    });
+                }
             }
+        });
+    };
+
+    const refundSale = (saleId: string, reason: string) => {
+        setSales(prevSales => {
+            return prevSales.map(sale => {
+                if (sale.id === saleId) {
+                    // Return stock
+                    sale.items.forEach(orderItem => {
+                        if (orderItem.item.type !== 'bundle') {
+                             const product = products.find(p => p.id === orderItem.item.id);
+                            if (product) {
+                                updateProduct(orderItem.item.id, {
+                                    stock: product.stock + orderItem.quantity
+                                });
+                            }
+                        }
+                    });
+                    return { ...sale, status: 'Refunded', refundReason: reason };
+                }
+                return sale;
+            });
         });
     };
 
@@ -115,6 +139,7 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
         deleteBundle,
         toggleFavorite,
         addSale,
+        refundSale,
         setAppSettings,
     };
 

@@ -34,6 +34,8 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover"
+import { useData } from "@/context/data-context"
+import { Sale } from "@/lib/types"
 
 interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[]
@@ -56,7 +58,7 @@ function SalesDataTable<TData, TValue>({
     }, []);
 
     const filteredData = useMemo(() => {
-        if (!date?.from || !date?.to) return []; // Return empty array until date is set on client
+        if (!date?.from || !date?.to) return data;
         return data.filter((item: any) => {
             const itemDate = new Date(item.timestamp);
             return itemDate >= date.from! && itemDate <= date.to!;
@@ -72,6 +74,9 @@ function SalesDataTable<TData, TValue>({
         getSortedRowModel: getSortedRowModel(),
         onColumnFiltersChange: setColumnFilters,
         getFilteredRowModel: getFilteredRowModel(),
+        initialState: {
+            sorting: [{ id: 'timestamp', desc: true }]
+        },
         state: {
           sorting,
           columnFilters,
@@ -193,10 +198,10 @@ function SalesDataTable<TData, TValue>({
 }
 
 
-export function ClientOnlySalesDataTable<TData, TValue>({
+export function ClientOnlySalesDataTable({
   columns,
   data,
-}: DataTableProps<TData, TValue>) {
+}: { columns: ColumnDef<Sale>[], data: Sale[] }) {
     const [isClient, setIsClient] = useState(false)
 
     useEffect(() => {

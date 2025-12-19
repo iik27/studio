@@ -105,6 +105,7 @@ export const sales: Sale[] = Array.from({ length: 50 }, (_, i) => {
     cashierName: 'Jane Doe',
     paidAmount,
     change: paidAmount - total,
+    status: 'Completed'
   };
 }).sort((a, b) => b.timestamp.getTime() - a.timestamp.getTime());
 

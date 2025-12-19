@@ -212,12 +212,13 @@ export default function POSPage() {
       const targetItem = prevItems.find(item => item.id === orderItemId);
       if (!targetItem) return prevItems;
 
-      if (targetItem.item.type !== 'bundle' && targetItem.item.stock) {
-          if (newQuantity > targetItem.item.stock) {
+      if (targetItem.item.type !== 'bundle') {
+          const product = products.find(p => p.id === targetItem.item.id);
+          if (product && newQuantity > product.stock) {
                toast({
                 variant: "destructive",
                 title: "Batas Stok",
-                description: `Hanya tersedia ${targetItem.item.stock} ${targetItem.item.name}.`,
+                description: `Hanya tersedia ${product.stock} ${product.name}.`,
             });
             return prevItems;
           }
@@ -256,6 +257,7 @@ export default function POSPage() {
       cashierName: 'Admin',
       paidAmount: paidAmount,
       change: paidAmount > total ? paidAmount - total : 0,
+      status: 'Completed',
     };
     
     addSale(newSale);

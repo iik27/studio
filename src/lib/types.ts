@@ -79,6 +79,8 @@ export type Sale = {
   cashierName: string;
   paidAmount?: number;
   change?: number;
+  status: 'Completed' | 'Refunded';
+  refundReason?: string;
 };
 
 export type NavItem = {
