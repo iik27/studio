@@ -68,6 +68,12 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
                 webhookUrl: 'https://app.kasirin.com/api/webhooks/web',
                 secretKey: '',
             }
+        },
+        paymentGateway: {
+            isActive: false,
+            provider: 'midtrans',
+            publicKey: '',
+            secretKey: '',
         }
     });
 

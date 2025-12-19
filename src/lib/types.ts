@@ -114,12 +114,20 @@ export interface PlatformIntegrationSettings {
   secretKey: string;
 }
 
+export interface PaymentGatewaySettings {
+    isActive: boolean;
+    provider: 'midtrans' | 'stripe' | 'xendit'; // Example providers
+    publicKey: string;
+    secretKey: string;
+}
+
 export interface AppSettings {
     isTaxEnabled: boolean;
     receipt: ReceiptSettings;
     integrations: {
         [key in IntegrationPlatform]: PlatformIntegrationSettings;
     };
+    paymentGateway: PaymentGatewaySettings;
 }
 
 
