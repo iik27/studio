@@ -29,14 +29,19 @@ export default function SettingsPage() {
     <div className="space-y-6">
       <h1 className="text-3xl font-bold tracking-tight">Pengaturan</h1>
       <Tabs defaultValue="payments" className="w-full">
-        <TabsList className="grid w-full max-w-2xl grid-cols-5">
+        <TabsList className="grid w-full max-w-2xl grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
           <TabsTrigger value="payments">Pembayaran & Pajak</TabsTrigger>
           <TabsTrigger value="gateways">
             <KeyRound className="mr-2 h-4 w-4" />
             Payment Gateway
             </TabsTrigger>
-          <TabsTrigger value="receipt">Struk</TabsTrigger>
-          <TabsTrigger value="devices">Perangkat</TabsTrigger>
+          <TabsTrigger value="receipt">
+             <Receipt className="mr-2 h-4 w-4" />
+            Struk
+            </TabsTrigger>
+          <TabsTrigger value="devices">
+            <Printer className="mr-2 h-4 w-4" />
+            Perangkat</TabsTrigger>
           <TabsTrigger value="integrations">
             <Webhook className="mr-2 h-4 w-4" />
             Integrasi
