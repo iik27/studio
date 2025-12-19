@@ -12,8 +12,8 @@ export default function AppLayout({
 
   return (
     <SidebarProvider>
-      {/* Sidebar trigger for mobile */}
-      <div className="absolute top-3 left-4 z-20 md:hidden">
+      {/* Sidebar trigger for all screen sizes */}
+      <div className="absolute top-3 left-4 z-20">
         <SidebarTrigger />
       </div>
       <div className="flex min-h-screen">
