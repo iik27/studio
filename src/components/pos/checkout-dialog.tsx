@@ -142,7 +142,7 @@ export default function CheckoutDialog({
                             <span>-{formatCurrency(discount)}</span>
                         </div>
                     )}
-                    {isTaxEnabled && (
+                    {isTaxEnabled && tax > 0 && (
                       <div className="flex justify-between">
                           <span className="text-muted-foreground">Pajak (11%)</span>
                           <span>{formatCurrency(tax)}</span>

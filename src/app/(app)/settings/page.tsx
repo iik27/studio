@@ -7,9 +7,21 @@ import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useToast } from "@/hooks/use-toast";
+import { useData } from "@/context/data-context";
 import { Coins, CreditCard, Percent, Printer, Wallet } from "lucide-react";
 
 export default function SettingsPage() {
+  const { appSettings, setAppSettings } = useData();
+  const { toast } = useToast();
+
+  const handleSave = () => {
+    toast({
+        title: "Pengaturan Disimpan",
+        description: "Perubahan Anda telah berhasil disimpan.",
+    });
+  };
+
   return (
     <div className="space-y-6">
       <h1 className="text-3xl font-bold tracking-tight">Pengaturan</h1>
@@ -60,14 +72,18 @@ export default function SettingsPage() {
                         <div className="flex items-center justify-between rounded-lg border p-4">
                             <div className="flex items-center space-x-3">
                                 <Percent className="h-5 w-5 text-muted-foreground"/>
-                                <Label htmlFor="tax-payment" className="font-medium">Aktifkan PPN (11%)</Label>
+                                <Label htmlFor="tax-enabled" className="font-medium">Aktifkan PPN (11%)</Label>
                             </div>
-                            <Switch id="tax-payment" defaultChecked />
+                            <Switch 
+                                id="tax-enabled" 
+                                checked={appSettings.isTaxEnabled}
+                                onCheckedChange={(checked) => setAppSettings({ ...appSettings, isTaxEnabled: checked })}
+                            />
                         </div>
                     </CardContent>
                 </Card>
                  <div className="flex justify-end">
-                    <Button>Simpan Semua Perubahan</Button>
+                    <Button onClick={handleSave}>Simpan Semua Perubahan</Button>
                 </div>
             </div>
         </TabsContent>
@@ -109,7 +125,7 @@ export default function SettingsPage() {
                      <Button variant="outline">Pindai Perangkat Bluetooth</Button>
                 </div>
                 <div className="flex justify-end pt-4">
-                    <Button>Simpan Perubahan</Button>
+                    <Button onClick={handleSave}>Simpan Perubahan</Button>
                 </div>
             </CardContent>
           </Card>

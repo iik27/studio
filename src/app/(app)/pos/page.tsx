@@ -1,8 +1,9 @@
 
+
 "use client";
 
 import { useState, useEffect, useMemo, useCallback } from 'react';
-import { products as allProducts, bundles as allBundles, vouchers as allVouchers } from '@/lib/data';
+import { products as initialProducts, bundles as initialBundles, vouchers as initialVouchers } from '@/lib/data';
 import type { OrderItem, Product, Sale, Voucher, ProductBundle } from '@/lib/types';
 import ProductGrid from '@/components/pos/product-grid';
 import OrderSummary from '@/components/pos/order-summary';
@@ -14,8 +15,17 @@ import PaymentSuccessDialog from '@/components/pos/payment-success-dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { formatCurrency } from '@/lib/utils';
 import ConfigureBundleDialog from '@/components/pos/configure-bundle-dialog';
+import { useData } from '@/context/data-context';
 
 export default function POSPage() {
+  const { 
+    products, 
+    bundles, 
+    vouchers,
+    addSale,
+    appSettings
+  } = useData();
+
   const [orderItems, setOrderItems] = useState<OrderItem[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
   const { toast } = useToast();
@@ -28,10 +38,11 @@ export default function POSPage() {
   const [appliedVoucher, setAppliedVoucher] = useState<Voucher | null>(null);
   const [discount, setDiscount] = useState(0);
 
-  const [isTaxEnabled, setIsTaxEnabled] = useState(true); // State for tax
-
-  const allDisplayItems = useMemo(() => [...allProducts, ...allBundles], []);
-  const categories = useMemo(() => ['Semua', ...new Set(allProducts.map(p => p.category)), 'Paket'], []);
+  const allDisplayItems = useMemo(() => [...products, ...bundles], [products, bundles]);
+  const categories = useMemo(() => {
+    const productCategories = new Set(products.map(p => p.category));
+    return ['Semua', ...Array.from(productCategories), 'Paket'];
+  }, [products]);
   const [activeCategory, setActiveCategory] = useState(categories[0]);
   
   const [configuringBundle, setConfiguringBundle] = useState<ProductBundle | null>(null);
@@ -46,11 +57,10 @@ export default function POSPage() {
     return orderItems.reduce((acc, item) => acc + (item.finalPrice * item.quantity), 0);
   }, [orderItems]);
 
-
   const tax = useMemo(() => {
-    if (!isTaxEnabled) return 0;
+    if (!appSettings.isTaxEnabled) return 0;
     return subtotal * 0.11;
-  }, [subtotal, isTaxEnabled]);
+  }, [subtotal, appSettings.isTaxEnabled]);
 
   const calculateDiscount = useCallback((voucher: Voucher | null, currentSubtotal: number, currentItems: OrderItem[]): number => {
     if (!voucher) return 0;
@@ -61,7 +71,7 @@ export default function POSPage() {
             return currentSubtotal * (voucher.value / 100);
         case 'bogo':
             const bogoItem = currentItems.find(item => item.item.id === voucher.bogoProductId && item.item.type !== 'bundle');
-            const bogoProduct = allProducts.find(p => p.id === voucher.bogoProductId);
+            const bogoProduct = products.find(p => p.id === voucher.bogoProductId);
             if (bogoItem && bogoProduct && voucher.bogoBuy && voucher.bogoGet) {
                 const freeItemsCount = Math.floor(bogoItem.quantity / voucher.bogoBuy) * voucher.bogoGet;
                 return freeItemsCount * bogoProduct.price;
@@ -70,7 +80,7 @@ export default function POSPage() {
         default:
             return 0;
     }
-  }, []);
+  }, [products]);
 
   const total = useMemo(() => subtotal - discount + tax, [subtotal, discount, tax]);
 
@@ -79,7 +89,7 @@ export default function POSPage() {
     const currentDay = now.getDay();
     const currentHour = now.getHours();
 
-    return allVouchers.filter(v => {
+    return vouchers.filter(v => {
       if (!v.isActive || new Date(v.expiryDate) < now) return false;
       if (v.minPurchase && subtotal < v.minPurchase) return false;
       if (v.validDays && v.validDays.length > 0 && !v.validDays.includes(currentDay)) return false;
@@ -92,11 +102,11 @@ export default function POSPage() {
 
       return true;
     });
-  }, [subtotal, orderItems, calculateDiscount]);
+  }, [subtotal, orderItems, calculateDiscount, vouchers]);
 
   const handleApplyVoucher = useCallback(() => {
     if (!voucherCode) return;
-    const voucher = allVouchers.find(v => v.code.toLowerCase() === voucherCode.toLowerCase());
+    const voucher = vouchers.find(v => v.code.toLowerCase() === voucherCode.toLowerCase());
     if (!voucher) {
         toast({ variant: 'destructive', title: 'Voucher tidak ditemukan' });
         return;
@@ -120,7 +130,7 @@ export default function POSPage() {
     } else {
         toast({ variant: 'destructive', title: 'Voucher tidak dapat diterapkan pada pesanan ini' });
     }
-  }, [voucherCode, subtotal, orderItems, calculateDiscount, toast]);
+  }, [voucherCode, subtotal, orderItems, calculateDiscount, toast, vouchers]);
 
   const handleRemoveVoucher = () => {
     setAppliedVoucher(null);
@@ -139,7 +149,7 @@ export default function POSPage() {
 
 
   const handleProductSelect = (item: Product | ProductBundle) => {
-    if ('stock' in item && item.stock <= 0) {
+    if (item.type !== 'bundle' && item.stock <= 0) {
       toast({
         variant: "destructive",
         title: "Stok Habis",
@@ -194,7 +204,7 @@ export default function POSPage() {
       const targetItem = prevItems.find(item => item.id === orderItemId);
       if (!targetItem) return prevItems;
 
-      if ('stock' in targetItem.item) {
+      if (targetItem.item.type !== 'bundle' && targetItem.item.stock) {
           if (newQuantity > targetItem.item.stock) {
                toast({
                 variant: "destructive",
@@ -239,8 +249,8 @@ export default function POSPage() {
       paidAmount: paidAmount,
       change: paidAmount > total ? paidAmount - total : 0,
     };
-    console.log('Sale completed:', newSale);
     
+    addSale(newSale);
     setLastCompletedSale(newSale);
     handleClearOrder();
     setIsCheckoutOpen(false);
@@ -289,8 +299,7 @@ export default function POSPage() {
               tax={tax}
               discount={discount}
               total={total}
-              isTaxEnabled={isTaxEnabled}
-              setIsTaxEnabled={setIsTaxEnabled}
+              isTaxEnabled={appSettings.isTaxEnabled}
               voucherCode={voucherCode}
               setVoucherCode={setVoucherCode}
               onApplyVoucher={handleApplyVoucher}
@@ -320,7 +329,7 @@ export default function POSPage() {
         tax={tax}
         discount={discount}
         total={total}
-        isTaxEnabled={isTaxEnabled}
+        isTaxEnabled={appSettings.isTaxEnabled}
         onConfirmPayment={handleConfirmPayment}
         appliedVoucher={appliedVoucher}
       />

@@ -1,13 +1,15 @@
-import { products, bundles } from "@/lib/data"
-import { columns } from "@/components/products/columns"
 import { DataTable } from "@/components/products/data-table"
 import { Button } from "@/components/ui/button"
 import { PlusCircle, PackagePlus, Box } from "lucide-react"
 import Link from "next/link"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { bundlesColumns } from "@/components/products/bundles-columns"
+import { useData } from "@/context/data-context"
+import { columns } from "@/components/products/columns"
 
 export default function ProductsPage() {
+  const { products, bundles } = useData();
+
   return (
     <div className="space-y-6">
         <div className="flex items-center justify-between">

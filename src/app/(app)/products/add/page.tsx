@@ -24,6 +24,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
 import { ArrowLeft } from 'lucide-react';
+import { useData } from '@/context/data-context';
 
 const formSchema = z.object({
   name: z.string().min(3, { message: 'Nama produk minimal 3 karakter.' }),
@@ -36,6 +37,7 @@ const formSchema = z.object({
 export default function AddProductPage() {
   const router = useRouter();
   const { toast } = useToast();
+  const { addProduct } = useData();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -49,7 +51,13 @@ export default function AddProductPage() {
   });
 
   function onSubmit(values: z.infer<typeof formSchema>) {
-    console.log('Product data:', values);
+    const newProduct = {
+      id: `prod-${Date.now()}`,
+      image: values.image || 'https://picsum.photos/seed/new/400/300',
+      ...values,
+    }
+    addProduct(newProduct);
+
     toast({
       title: 'Produk Ditambahkan',
       description: `Produk "${values.name}" telah berhasil dibuat.`,
