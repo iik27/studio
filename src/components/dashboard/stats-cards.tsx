@@ -13,28 +13,8 @@ interface StatsCardsProps {
 
 export default function StatsCards({ sales }: StatsCardsProps) {
   const stats = useMemo(() => {
-    const now = new Date();
-    const currentMonth = now.getMonth();
-    const currentYear = now.getFullYear();
-    
-    const firstDayOfCurrentMonth = new Date(currentYear, currentMonth, 1);
-    const firstDayOfLastMonth = new Date(currentYear, currentMonth - 1, 1);
-    const firstDayOfTwoMonthsAgo = new Date(currentYear, currentMonth - 2, 1);
-
     const totalRevenue = sales.reduce((acc, sale) => acc + sale.total, 0);
     const totalSalesCount = sales.length;
-
-    const revenueThisMonth = sales
-        .filter(s => new Date(s.timestamp) >= firstDayOfCurrentMonth)
-        .reduce((acc, s) => acc + s.total, 0);
-
-    const revenueLastMonth = sales
-        .filter(s => new Date(s.timestamp) >= firstDayOfLastMonth && new Date(s.timestamp) < firstDayOfCurrentMonth)
-        .reduce((acc, s) => acc + s.total, 0);
-
-    const revenueChange = revenueLastMonth > 0 
-        ? ((revenueThisMonth - revenueLastMonth) / revenueLastMonth) * 100 
-        : revenueThisMonth > 0 ? 100 : 0;
 
     const totalProductsSold = sales.reduce((acc, sale) => {
       return acc + sale.items.reduce((itemAcc, orderItem) => {
@@ -55,7 +35,7 @@ export default function StatsCards({ sales }: StatsCardsProps) {
       {
         title: "Total Pendapatan",
         value: formatCurrency(totalRevenue),
-        change: `${revenueChange >= 0 ? '+' : ''}${revenueChange.toFixed(1)}% dari bulan lalu`,
+        change: "Sepanjang waktu",
         icon: DollarSign,
       },
       {
@@ -96,4 +76,5 @@ export default function StatsCards({ sales }: StatsCardsProps) {
     </div>
   );
 }
+
 
