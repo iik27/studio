@@ -1,3 +1,5 @@
+'use client';
+
 import { ClientOnlySalesDataTable } from "@/components/history/sales-data-table"
 import { Button } from "@/components/ui/button"
 import { columns } from "@/components/history/columns"
