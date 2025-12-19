@@ -9,8 +9,9 @@ import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
 import { useData } from "@/context/data-context";
-import { Coins, CreditCard, Percent, Printer, Wallet, Receipt } from "lucide-react";
+import { Coins, CreditCard, Percent, Printer, Wallet, Receipt, Webhook } from "lucide-react";
 import ReceiptSettings from "@/components/settings/receipt-settings";
+import IntegrationSettings from "@/components/settings/integration-settings";
 
 export default function SettingsPage() {
   const { appSettings, setAppSettings } = useData();
@@ -27,10 +28,14 @@ export default function SettingsPage() {
     <div className="space-y-6">
       <h1 className="text-3xl font-bold tracking-tight">Pengaturan</h1>
       <Tabs defaultValue="payments" className="w-full">
-        <TabsList className="grid w-full max-w-lg grid-cols-3">
+        <TabsList className="grid w-full max-w-xl grid-cols-4">
           <TabsTrigger value="payments">Pembayaran & Pajak</TabsTrigger>
           <TabsTrigger value="receipt">Struk</TabsTrigger>
           <TabsTrigger value="devices">Perangkat</TabsTrigger>
+          <TabsTrigger value="integrations">
+            <Webhook className="mr-2 h-4 w-4" />
+            Integrasi
+          </TabsTrigger>
         </TabsList>
         <TabsContent value="payments">
             <div className="grid gap-6">
@@ -134,6 +139,9 @@ export default function SettingsPage() {
                 </div>
             </CardContent>
           </Card>
+        </TabsContent>
+        <TabsContent value="integrations">
+          <IntegrationSettings />
         </TabsContent>
       </Tabs>
     </div>

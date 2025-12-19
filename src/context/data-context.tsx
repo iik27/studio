@@ -29,7 +29,7 @@ interface DataContextType {
     toggleFavorite: (id: string, type: 'product' | 'bundle') => void;
     addSale: (sale: Sale) => void;
     refundSale: (saleId: string, reason: string) => void;
-    setAppSettings: (settings: AppSettings | ((prev: AppSettings) => AppSettings)) => void;
+    setAppSettings: React.Dispatch<React.SetStateAction<AppSettings>>;
     updateOnlineOrderStatus: (orderId: string, newStatus: OnlineOrderStatus) => void;
 }
 
@@ -51,6 +51,23 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
             showCashierName: true,
             showTimestamp: true,
             showPaymentMethod: true,
+        },
+        integrations: {
+            gofood: {
+                isActive: false,
+                webhookUrl: 'https://app.kasirin.com/api/webhooks/gofood',
+                secretKey: '',
+            },
+            grabfood: {
+                isActive: false,
+                webhookUrl: 'https://app.kasirin.com/api/webhooks/grabfood',
+                secretKey: '',
+            },
+            web: {
+                isActive: true,
+                webhookUrl: 'https://app.kasirin.com/api/webhooks/web',
+                secretKey: '',
+            }
         }
     });
 

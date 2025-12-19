@@ -100,9 +100,20 @@ export interface ReceiptSettings {
   showPaymentMethod: boolean;
 }
 
+export type IntegrationPlatform = 'gofood' | 'grabfood' | 'web';
+
+export interface PlatformIntegrationSettings {
+  isActive: boolean;
+  webhookUrl: string;
+  secretKey: string;
+}
+
 export interface AppSettings {
     isTaxEnabled: boolean;
     receipt: ReceiptSettings;
+    integrations: {
+        [key in IntegrationPlatform]: PlatformIntegrationSettings;
+    };
 }
 
 
