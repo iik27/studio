@@ -186,9 +186,9 @@ export const columns: ColumnDef<Sale>[] = [
               <p className="font-medium">{orderItem.quantity}x {orderItem.item.name}</p>
               {orderItem.item.type === 'bundle' && orderItem.selectedBundleProducts && (
                 <div className='pl-3 mt-1 space-y-0.5 text-xs text-muted-foreground/80'>
-                  {Object.values(orderItem.selectedBundleProducts).flat().map((prod: Product) => (
-                      <p key={prod.id}>- {prod.name}</p>
-                  ))}
+                   {Object.values(orderItem.selectedBundleProducts).flatMap(category => Object.values(category)).map(({ product, quantity }) => (
+                        <p key={product.id}>{quantity}x {product.name}</p>
+                    ))}
                 </div>
               )}
             </div>

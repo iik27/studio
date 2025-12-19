@@ -73,8 +73,8 @@ export default function OrderSummary({
                     <p className="font-medium truncate">{orderItem.item.name}</p>
                     {orderItem.item.type === 'bundle' && orderItem.selectedBundleProducts && (
                         <div className='pl-2 mt-1 space-y-0.5 text-xs text-muted-foreground'>
-                            {Object.values(orderItem.selectedBundleProducts).flat().map((prod: Product) => (
-                                <p key={prod.id}>- {prod.name}</p>
+                           {Object.values(orderItem.selectedBundleProducts).flatMap(category => Object.values(category)).map(({ product, quantity }) => (
+                                <p key={product.id}>{quantity}x {product.name}</p>
                             ))}
                         </div>
                     )}

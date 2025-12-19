@@ -27,7 +27,7 @@ export type BundleChoiceCategory = {
 };
 
 export type ProductBundle = {
-  id: string;
+  id:string;
   name: string;
   price: number;
   image: string;
@@ -43,7 +43,12 @@ export type OrderItem = {
   quantity: number;
   // For bundles, this will store the user's selections
   selectedBundleProducts?: {
-    [choiceCategoryId: string]: Product[];
+    [choiceCategoryId: string]: {
+        [productId: string]: {
+            product: Product;
+            quantity: number;
+        }
+    }
   };
   // The final calculated price for this line item
   finalPrice: number;

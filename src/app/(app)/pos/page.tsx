@@ -192,7 +192,7 @@ export default function POSPage() {
     });
   };
   
-  const handleConfirmBundle = (bundle: ProductBundle, selections: { [choiceCategoryId: string]: Product[] }) => {
+  const handleConfirmBundle = (bundle: ProductBundle, selections: OrderItem['selectedBundleProducts']) => {
     setOrderItems(prevItems => [
       ...prevItems,
       {

@@ -114,10 +114,10 @@ export default function CheckoutDialog({
                             <div key={orderItem.id} className="flex justify-between items-start text-sm">
                                 <div>
                                     <p>{orderItem.quantity}x {orderItem.item.name}</p>
-                                    {orderItem.item.type === 'bundle' && orderItem.selectedBundleProducts && (
+                                     {orderItem.item.type === 'bundle' && orderItem.selectedBundleProducts && (
                                         <div className='pl-3 mt-1 space-y-0.5 text-xs text-muted-foreground'>
-                                            {Object.values(orderItem.selectedBundleProducts).flat().map((prod: Product) => (
-                                                <p key={prod.id}>- {prod.name}</p>
+                                           {Object.values(orderItem.selectedBundleProducts).flatMap(category => Object.values(category)).map(({ product, quantity }) => (
+                                                <p key={product.id}>{quantity}x {product.name}</p>
                                             ))}
                                         </div>
                                     )}
