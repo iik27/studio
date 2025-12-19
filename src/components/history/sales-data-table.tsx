@@ -36,21 +36,24 @@ import {
 } from "@/components/ui/popover"
 import { useData } from "@/context/data-context"
 import { Sale } from "@/lib/types"
+import { Skeleton } from "../ui/skeleton"
 
 interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[]
   data: TData[]
 }
 
-function SalesDataTable<TData, TValue>({
+export function SalesDataTable<TData, TValue>({
   columns,
   data,
 }: DataTableProps<TData, TValue>) {
     const [sorting, setSorting] = useState<SortingState>([])
     const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([])
     const [date, setDate] = useState<DateRange | undefined>(undefined)
+    const [isClient, setIsClient] = useState(false)
 
     useEffect(() => {
+        setIsClient(true);
         setDate({
             from: addDays(new Date(), -30),
             to: new Date(),
@@ -82,6 +85,24 @@ function SalesDataTable<TData, TValue>({
           columnFilters,
         },
     })
+    
+    if (!isClient) {
+        return (
+            <div className="rounded-lg border bg-card text-card-foreground shadow-sm">
+                <div className="flex flex-col sm:flex-row items-center p-4 gap-4">
+                    <Skeleton className="h-10 w-full sm:max-w-sm" />
+                    <Skeleton className="h-10 w-full sm:w-[300px]" />
+                </div>
+                <div className="p-4">
+                    <Skeleton className="h-[400px] w-full" />
+                </div>
+                 <div className="flex items-center justify-end space-x-2 p-4">
+                    <Skeleton className="h-9 w-24" />
+                    <Skeleton className="h-9 w-24" />
+                </div>
+            </div>
+        );
+    }
 
     return (
         <div className="rounded-lg border bg-card text-card-foreground shadow-sm">
@@ -194,23 +215,5 @@ function SalesDataTable<TData, TValue>({
                 </Button>
             </div>
         </div>
-    )
-}
-
-
-export function ClientOnlySalesDataTable({
-  columns,
-  data,
-}: { columns: ColumnDef<Sale>[], data: Sale[] }) {
-    const [isClient, setIsClient] = useState(false)
-
-    useEffect(() => {
-        setIsClient(true)
-    }, [])
-
-    return (
-        <>
-            {isClient ? <SalesDataTable columns={columns} data={data} /> : <div className="rounded-lg border bg-card text-card-foreground shadow-sm h-[600px] animate-pulse"></div>}
-        </>
     )
 }

@@ -1,6 +1,6 @@
 'use client';
 
-import { ClientOnlySalesDataTable } from "@/components/history/sales-data-table"
+import { SalesDataTable } from "@/components/history/sales-data-table"
 import { Button } from "@/components/ui/button"
 import { columns } from "@/components/history/columns"
 import { useData } from "@/context/data-context"
@@ -18,7 +18,7 @@ export default function SalesHistoryPage() {
                 Ekspor XLSX
             </Button>
         </div>
-        <ClientOnlySalesDataTable columns={columns} data={sales} />
+        <SalesDataTable columns={columns} data={sales} />
     </div>
   )
 }
