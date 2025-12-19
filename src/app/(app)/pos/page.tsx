@@ -256,7 +256,7 @@ export default function POSPage() {
 
   return (
     <>
-      <div className="grid lg:grid-cols-[1fr_450px] lg:gap-6 h-[calc(100vh-8rem)]">
+      <div className="grid lg:grid-cols-[1fr_420px] lg:gap-6 h-[calc(100vh-8rem)]">
         <div className="lg:col-span-1 flex flex-col min-h-0">
           <div className="relative mb-4">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
@@ -290,6 +290,7 @@ export default function POSPage() {
               discount={discount}
               total={total}
               isTaxEnabled={isTaxEnabled}
+              setIsTaxEnabled={setIsTaxEnabled}
               voucherCode={voucherCode}
               setVoucherCode={setVoucherCode}
               onApplyVoucher={handleApplyVoucher}
