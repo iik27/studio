@@ -15,7 +15,7 @@ export default function AppLayout({
 
   return (
     <DataProvider>
-      <SidebarProvider>
+      <SidebarProvider defaultOpen={false}>
         <AppSidebar userRole={userRole} />
         <SidebarInset>
             <header className="sticky top-0 z-10 flex h-14 items-center gap-4 border-b bg-background px-4 sm:px-6">
