@@ -8,7 +8,6 @@ import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { formatCurrency } from "@/lib/utils";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { cn } from "@/lib/utils";
 import { Grab, Globe, Utensils, CheckCircle } from "lucide-react";
 import React from "react";
 
@@ -40,7 +39,7 @@ const OrderCard = ({ order, onStatusChange }: { order: OnlineOrder, onStatusChan
     const nextStatus = getNextStatus();
 
     return (
-        <Card className="flex flex-col">
+        <Card className="flex flex-col flex-shrink-0">
             <CardHeader className="p-4">
                 <CardTitle className="text-base flex justify-between items-center">
                     <span>{order.customerName}</span>
@@ -88,19 +87,21 @@ const OrderCard = ({ order, onStatusChange }: { order: OnlineOrder, onStatusChan
 
 const OrderColumn = ({ title, orders, onStatusChange }: { title: string, orders: OnlineOrder[], onStatusChange: (id: string, status: OnlineOrderStatus) => void }) => {
     return (
-        <div className="flex flex-col w-[300px] flex-shrink-0">
-            <h2 className="text-lg font-semibold tracking-tight px-4 py-2">{title} ({orders.length})</h2>
-            <ScrollArea className="flex-1 rounded-lg bg-muted/50 p-2">
-                 <div className="space-y-3 h-full">
-                    {orders.length > 0 ? (
-                        orders.map(order => <OrderCard key={order.id} order={order} onStatusChange={onStatusChange} />)
-                    ) : (
-                        <div className="flex items-center justify-center h-full text-sm text-muted-foreground">
-                            Tidak ada pesanan.
-                        </div>
-                    )}
-                 </div>
-            </ScrollArea>
+        <div className="flex flex-col w-[320px] flex-shrink-0 h-full">
+            <h2 className="text-lg font-semibold tracking-tight px-1 pb-2">{title} ({orders.length})</h2>
+            <div className="flex-1 rounded-lg bg-muted/50 p-2 overflow-hidden">
+                <ScrollArea className="h-full">
+                     <div className="space-y-3 pr-3">
+                        {orders.length > 0 ? (
+                            orders.map(order => <OrderCard key={order.id} order={order} onStatusChange={onStatusChange} />)
+                        ) : (
+                            <div className="flex items-center justify-center h-full text-sm text-muted-foreground p-4">
+                                Tidak ada pesanan.
+                            </div>
+                        )}
+                     </div>
+                </ScrollArea>
+            </div>
         </div>
     );
 };
@@ -109,25 +110,27 @@ export default function OnlineOrdersPage() {
     const { onlineOrders, updateOnlineOrderStatus } = useData();
 
     return (
-        <div className="h-[calc(100vh-6rem)] flex flex-col">
-            <div className="p-4 pb-2">
+        <div className="h-full flex flex-col">
+            <div>
                 <h1 className="text-3xl font-bold tracking-tight">Pesanan Online</h1>
                 <p className="text-muted-foreground">
                     Kelola pesanan masuk dari semua platform pengiriman Anda.
                 </p>
             </div>
-            <div className="flex-1 flex gap-4 p-4 overflow-x-auto">
-                {statusColumns.map(col => (
-                    <OrderColumn 
-                        key={col.status}
-                        title={col.title}
-                        orders={onlineOrders
-                            .filter(o => o.status === col.status)
-                            .sort((a,b) => a.timestamp.getTime() - b.timestamp.getTime())
-                        }
-                        onStatusChange={updateOnlineOrderStatus}
-                    />
-                ))}
+            <div className="flex-1 mt-4 overflow-x-auto pb-4">
+                <div className="flex gap-6 h-full">
+                    {statusColumns.map(col => (
+                        <OrderColumn 
+                            key={col.status}
+                            title={col.title}
+                            orders={onlineOrders
+                                .filter(o => o.status === col.status)
+                                .sort((a,b) => a.timestamp.getTime() - b.timestamp.getTime())
+                            }
+                            onStatusChange={updateOnlineOrderStatus}
+                        />
+                    ))}
+                </div>
             </div>
         </div>
     );
