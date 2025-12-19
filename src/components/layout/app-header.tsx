@@ -10,18 +10,14 @@ import { Button } from "@/components/ui/button"
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar"
 import { LogOut, User as UserIcon } from "lucide-react"
 import Link from "next/link"
-import { SidebarTrigger } from "../ui/sidebar"
 
 export default function AppHeader({ children }: { children?: React.ReactNode }) {
   // Mock user data. In a real app, this would come from an auth context.
   const user = { name: "Admin", email: "admin@kasirin.com" };
 
   return (
-    <header className="sticky top-0 z-30 flex h-14 items-center gap-4 border-b bg-card px-4 sm:static sm:h-auto sm:border-0 sm:bg-transparent sm:px-6">
-        <SidebarTrigger className="md:hidden" />
-        <div className="flex-1">
-            {children}
-        </div>
+    <>
+        {children}
         <DropdownMenu>
             <DropdownMenuTrigger asChild>
                 <Button variant="ghost" className="relative h-8 w-8 rounded-full">
@@ -54,6 +50,6 @@ export default function AppHeader({ children }: { children?: React.ReactNode }) 
                 </Link>
             </DropdownMenuContent>
         </DropdownMenu>
-    </header>
+    </>
   )
 }
