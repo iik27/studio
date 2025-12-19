@@ -1,4 +1,4 @@
-import { Product, Sale, User, Voucher } from '@/lib/types';
+import { Product, Sale, User, Voucher, OrderItem, ProductBundle } from '@/lib/types';
 import { PlaceHolderImages } from './placeholder-images';
 
 export const users: User[] = [
@@ -21,14 +21,71 @@ export const products: Product[] = [
   { id: 'prod-12', name: 'Biji Kopi 250g', category: 'Merchandise', price: 120000, stock: 40, image: PlaceHolderImages.find(p => p.id === 'prod-12')?.imageUrl || '' },
 ];
 
+export const bundles: ProductBundle[] = [
+  {
+    id: 'bundle-1',
+    name: 'Paket Sarapan',
+    price: 55000,
+    image: 'https://picsum.photos/seed/b1/400/300',
+    description: 'Awali harimu dengan paket sarapan hemat.',
+    type: 'bundle',
+    choiceCategories: [
+      {
+        id: 'cat-1-1',
+        title: 'Pilih Kopi',
+        productIds: ['prod-1', 'prod-2', 'prod-3', 'prod-4'],
+        minSelection: 1,
+        maxSelection: 1,
+      },
+      {
+        id: 'cat-1-2',
+        title: 'Pilih Pastry',
+        productIds: ['prod-5', 'prod-6', 'prod-7'],
+        minSelection: 1,
+        maxSelection: 1,
+      },
+    ],
+  },
+  {
+    id: 'bundle-2',
+    name: 'Paket Nongkrong',
+    price: 90000,
+    image: 'https://picsum.photos/seed/b2/400/300',
+    description: 'Paket pas untuk nongkrong bareng teman.',
+    type: 'bundle',
+    choiceCategories: [
+       {
+        id: 'cat-2-1',
+        title: 'Pilih 2 Minuman',
+        productIds: ['prod-1', 'prod-2', 'prod-3', 'prod-4', 'prod-11'],
+        minSelection: 2,
+        maxSelection: 2,
+      },
+       {
+        id: 'cat-2-2',
+        title: 'Pilih 1 Cemilan',
+        productIds: ['prod-5', 'prod-6', 'prod-7', 'prod-8'],
+        minSelection: 1,
+        maxSelection: 1,
+      },
+    ]
+  }
+];
+
+
 export const sales: Sale[] = Array.from({ length: 50 }, (_, i) => {
   const numItems = Math.floor(Math.random() * 3) + 1;
-  const saleItems = Array.from({ length: numItems }, () => {
+  const saleItems: OrderItem[] = Array.from({ length: numItems }, (_, idx) => {
     const product = products[Math.floor(Math.random() * products.length)];
-    return { product, quantity: Math.floor(Math.random() * 2) + 1 };
+    return { 
+        id: `item-${i}-${idx}`,
+        item: product, 
+        quantity: Math.floor(Math.random() * 2) + 1,
+        finalPrice: product.price
+    };
   });
 
-  const subtotal = saleItems.reduce((acc, item) => acc + item.product.price * item.quantity, 0);
+  const subtotal = saleItems.reduce((acc, item) => acc + item.finalPrice * item.quantity, 0);
   const tax = subtotal * 0.11;
   const total = subtotal + tax;
   const paymentMethods: Sale['paymentMethod'][] = ['Cash', 'Credit Card', 'E-Wallet'];

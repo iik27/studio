@@ -12,7 +12,7 @@ import {
   DropdownMenuLabel,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { Sale } from "@/lib/types"
+import { Sale, Product } from "@/lib/types"
 import { Badge } from "../ui/badge";
 import { formatCurrency } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
@@ -71,6 +71,29 @@ export const columns: ColumnDef<Sale>[] = [
         const date = new Date(row.getValue("timestamp"))
         return <div>{format(date, 'PPpp')}</div>
     }
+  },
+  {
+    accessorKey: "items",
+    header: "Item",
+    cell: ({ row }) => {
+      const items = row.original.items;
+      return (
+        <div>
+          {items.map(orderItem => (
+            <div key={orderItem.id} className="mb-2 last:mb-0">
+              <p className="font-medium">{orderItem.quantity}x {orderItem.item.name}</p>
+              {orderItem.item.type === 'bundle' && orderItem.selectedBundleProducts && (
+                <div className='pl-3 mt-1 space-y-0.5 text-xs text-muted-foreground'>
+                  {Object.values(orderItem.selectedBundleProducts).flat().map((prod: Product) => (
+                      <p key={prod.id}>- {prod.name}</p>
+                  ))}
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      );
+    },
   },
   {
     accessorKey: "cashierName",

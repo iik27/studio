@@ -15,7 +15,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Coins, CreditCard, Scan, Smartphone, Tag } from "lucide-react";
-import { OrderItem, Voucher } from "@/lib/types";
+import { OrderItem, Voucher, Product } from "@/lib/types";
 import { formatCurrency } from "@/lib/utils";
 import { ScrollArea } from "../ui/scroll-area";
 import { Separator } from "../ui/separator";
@@ -110,13 +110,19 @@ export default function CheckoutDialog({
             <div className="py-4 space-y-4">
                 <ScrollArea className="h-48">
                     <div className="space-y-3 pr-4">
-                        {items.map(item => (
-                            <div key={item.product.id} className="flex justify-between items-center text-sm">
+                        {items.map(orderItem => (
+                            <div key={orderItem.id} className="flex justify-between items-start text-sm">
                                 <div>
-                                    <p>{item.product.name}</p>
-                                    <p className="text-muted-foreground">{item.quantity} x {formatCurrency(item.product.price)}</p>
+                                    <p>{orderItem.quantity}x {orderItem.item.name}</p>
+                                    {orderItem.item.type === 'bundle' && orderItem.selectedBundleProducts && (
+                                        <div className='pl-3 mt-1 space-y-0.5 text-xs text-muted-foreground'>
+                                            {Object.values(orderItem.selectedBundleProducts).flat().map((prod: Product) => (
+                                                <p key={prod.id}>- {prod.name}</p>
+                                            ))}
+                                        </div>
+                                    )}
                                 </div>
-                                <p className="font-medium">{formatCurrency(item.quantity * item.product.price)}</p>
+                                <p className="font-medium">{formatCurrency(orderItem.finalPrice * orderItem.quantity)}</p>
                             </div>
                         ))}
                     </div>

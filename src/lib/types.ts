@@ -17,6 +17,37 @@ export type Product = {
   image: string;
 };
 
+export type BundleChoiceCategory = {
+  id: string;
+  title: string;
+  productIds: string[];
+  minSelection: number;
+  maxSelection: number;
+};
+
+export type ProductBundle = {
+  id: string;
+  name: string;
+  price: number;
+  image: string;
+  description: string;
+  choiceCategories: BundleChoiceCategory[];
+  type: 'bundle'; // To distinguish from regular products
+};
+
+export type OrderItem = {
+  id: string; // Unique ID for this specific line item in the order
+  item: Product | ProductBundle;
+  quantity: number;
+  // For bundles, this will store the user's selections
+  selectedBundleProducts?: {
+    [choiceCategoryId: string]: Product[];
+  };
+  // The final calculated price for this line item
+  finalPrice: number;
+};
+
+
 export type Voucher = {
   id: string;
   code: string;
@@ -31,11 +62,6 @@ export type Voucher = {
   validToHour?: number; // 0-23
   expiryDate: Date;
   isActive: boolean;
-};
-
-export type OrderItem = {
-  product: Product;
-  quantity: number;
 };
 
 export type Sale = {

@@ -2,8 +2,8 @@
 "use client";
 
 import { useState, useEffect, useMemo, useCallback } from 'react';
-import { products as allProducts, vouchers as allVouchers } from '@/lib/data';
-import type { OrderItem, Product, Sale, Voucher } from '@/lib/types';
+import { products as allProducts, bundles as allBundles, vouchers as allVouchers } from '@/lib/data';
+import type { OrderItem, Product, Sale, Voucher, ProductBundle } from '@/lib/types';
 import ProductGrid from '@/components/pos/product-grid';
 import OrderSummary from '@/components/pos/order-summary';
 import { Input } from '@/components/ui/input';
@@ -13,6 +13,7 @@ import CheckoutDialog from '@/components/pos/checkout-dialog';
 import PaymentSuccessDialog from '@/components/pos/payment-success-dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { formatCurrency } from '@/lib/utils';
+import ConfigureBundleDialog from '@/components/pos/configure-bundle-dialog';
 
 export default function POSPage() {
   const [orderItems, setOrderItems] = useState<OrderItem[]>([]);
@@ -29,8 +30,11 @@ export default function POSPage() {
 
   const [isTaxEnabled, setIsTaxEnabled] = useState(true); // State for tax
 
-  const categories = useMemo(() => ['Semua', ...new Set(allProducts.map(p => p.category))], []);
+  const allDisplayItems = useMemo(() => [...allProducts, ...allBundles], []);
+  const categories = useMemo(() => ['Semua', ...new Set(allProducts.map(p => p.category)), 'Paket'], []);
   const [activeCategory, setActiveCategory] = useState(categories[0]);
+  
+  const [configuringBundle, setConfiguringBundle] = useState<ProductBundle | null>(null);
 
   useEffect(() => {
     if (lastCompletedSale) {
@@ -39,8 +43,9 @@ export default function POSPage() {
   }, [lastCompletedSale]);
 
   const subtotal = useMemo(() => {
-    return orderItems.reduce((acc, item) => acc + item.product.price * item.quantity, 0);
+    return orderItems.reduce((acc, item) => acc + (item.finalPrice * item.quantity), 0);
   }, [orderItems]);
+
 
   const tax = useMemo(() => {
     if (!isTaxEnabled) return 0;
@@ -55,7 +60,7 @@ export default function POSPage() {
         case 'percentage':
             return currentSubtotal * (voucher.value / 100);
         case 'bogo':
-            const bogoItem = currentItems.find(item => item.product.id === voucher.bogoProductId);
+            const bogoItem = currentItems.find(item => item.item.id === voucher.bogoProductId && item.item.type !== 'bundle');
             const bogoProduct = allProducts.find(p => p.id === voucher.bogoProductId);
             if (bogoItem && bogoProduct && voucher.bogoBuy && voucher.bogoGet) {
                 const freeItemsCount = Math.floor(bogoItem.quantity / voucher.bogoBuy) * voucher.bogoGet;
@@ -80,7 +85,7 @@ export default function POSPage() {
       if (v.validDays && v.validDays.length > 0 && !v.validDays.includes(currentDay)) return false;
       if (v.validFromHour !== undefined && currentHour < v.validFromHour) return false;
       if (v.validToHour !== undefined && currentHour > v.validToHour) return false;
-      if (v.type === 'bogo' && !orderItems.some(item => item.product.id === v.bogoProductId)) return false;
+      if (v.type === 'bogo' && !orderItems.some(item => item.item.id === v.bogoProductId)) return false;
       
       const potentialDiscount = calculateDiscount(v, subtotal, orderItems);
       if (potentialDiscount <= 0) return false;
@@ -133,60 +138,85 @@ export default function POSPage() {
   }, [subtotal, appliedVoucher, orderItems, calculateDiscount]);
 
 
-  const handleProductSelect = (product: Product) => {
-    if (product.stock <= 0) {
+  const handleProductSelect = (item: Product | ProductBundle) => {
+    if ('stock' in item && item.stock <= 0) {
       toast({
         variant: "destructive",
         title: "Stok Habis",
-        description: `${product.name} saat ini stoknya habis.`,
+        description: `${item.name} saat ini stoknya habis.`,
       });
       return;
     }
 
+    if (item.type === 'bundle') {
+        setConfiguringBundle(item);
+        return;
+    }
+
     setOrderItems((prevItems) => {
-      const existingItem = prevItems.find((item) => item.product.id === product.id);
+      const existingItem = prevItems.find((i) => i.item.id === item.id);
       if (existingItem) {
-        if (existingItem.quantity >= product.stock) {
+        if ('stock' in existingItem.item && existingItem.quantity >= existingItem.item.stock) {
           toast({
             variant: "destructive",
             title: "Batas Stok",
-            description: `Anda tidak dapat menambahkan lebih banyak ${product.name}.`,
+            description: `Anda tidak dapat menambahkan lebih banyak ${item.name}.`,
           });
           return prevItems;
         }
-        return prevItems.map((item) =>
-          item.product.id === product.id
-            ? { ...item, quantity: item.quantity + 1 }
-            : item
+        return prevItems.map((i) =>
+          i.item.id === item.id
+            ? { ...i, quantity: i.quantity + 1 }
+            : i
         );
       }
-      return [...prevItems, { product, quantity: 1 }];
+      return [...prevItems, { id: `order-item-${Date.now()}`, item, quantity: 1, finalPrice: item.price }];
     });
   };
+  
+  const handleConfirmBundle = (bundle: ProductBundle, selections: { [choiceCategoryId: string]: Product[] }) => {
+    setOrderItems(prevItems => [
+      ...prevItems,
+      {
+        id: `order-item-${Date.now()}`,
+        item: bundle,
+        quantity: 1,
+        selectedBundleProducts: selections,
+        finalPrice: bundle.price,
+      }
+    ]);
+    setConfiguringBundle(null);
+  };
 
-  const updateQuantity = (productId: string, newQuantity: number) => {
-    const product = allProducts.find(p => p.id === productId);
-    if (!product) return;
 
-    if (newQuantity > 0 && newQuantity <= product.stock) {
-      setOrderItems((prevItems) =>
-        prevItems.map((item) =>
-          item.product.id === productId ? { ...item, quantity: newQuantity } : item
-        )
-      );
-    } else if (newQuantity <= 0) {
-        handleRemoveItem(productId)
-    } else {
-        toast({
-            variant: "destructive",
-            title: "Batas Stok",
-            description: `Hanya tersedia ${product.stock} ${product.name}.`,
-        });
-    }
+  const updateQuantity = (orderItemId: string, newQuantity: number) => {
+    setOrderItems((prevItems) => {
+      const targetItem = prevItems.find(item => item.id === orderItemId);
+      if (!targetItem) return prevItems;
+
+      if ('stock' in targetItem.item) {
+          if (newQuantity > targetItem.item.stock) {
+               toast({
+                variant: "destructive",
+                title: "Batas Stok",
+                description: `Hanya tersedia ${targetItem.item.stock} ${targetItem.item.name}.`,
+            });
+            return prevItems;
+          }
+      }
+      
+      if (newQuantity > 0) {
+          return prevItems.map((item) =>
+              item.id === orderItemId ? { ...item, quantity: newQuantity } : item
+          )
+      } else {
+          return prevItems.filter((item) => item.id !== orderItemId);
+      }
+    });
   };
   
-  const handleRemoveItem = (productId: string) => {
-    setOrderItems((prevItems) => prevItems.filter((item) => item.product.id !== productId));
+  const handleRemoveItem = (orderItemId: string) => {
+    setOrderItems((prevItems) => prevItems.filter((item) => item.id !== orderItemId));
   }
 
   const handleClearOrder = () => {
@@ -216,20 +246,22 @@ export default function POSPage() {
     setIsCheckoutOpen(false);
   };
 
-
-  const filteredProducts = allProducts.filter((product) =>
-    product.name.toLowerCase().includes(searchTerm.toLowerCase()) &&
-    (activeCategory === 'Semua' || product.category === activeCategory)
-  );
+  const filteredProducts = allDisplayItems.filter(item => {
+    const nameMatch = item.name.toLowerCase().includes(searchTerm.toLowerCase());
+    if (!nameMatch) return false;
+    if (activeCategory === 'Semua') return true;
+    if (activeCategory === 'Paket') return item.type === 'bundle';
+    return item.type !== 'bundle' && item.category === activeCategory;
+  });
 
   return (
     <>
-      <div className="grid lg:grid-cols-[1fr_400px] lg:gap-6 h-[calc(100vh-8rem)]">
+      <div className="grid lg:grid-cols-[1fr_450px] lg:gap-6 h-[calc(100vh-8rem)]">
         <div className="lg:col-span-1 flex flex-col min-h-0">
           <div className="relative mb-4">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
-                  placeholder="Cari produk..."
+                  placeholder="Cari produk atau paket..."
                   className="pl-10"
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
@@ -243,7 +275,7 @@ export default function POSPage() {
             </TabsList>
           </Tabs>
           <div className="flex-1 mt-4 min-h-0">
-            <ProductGrid products={filteredProducts} onProductSelect={handleProductSelect} />
+            <ProductGrid items={filteredProducts} onProductSelect={handleProductSelect} />
           </div>
         </div>
         <div className="h-full mt-6 lg:mt-0 flex flex-col min-h-0">
@@ -267,6 +299,18 @@ export default function POSPage() {
           />
         </div>
       </div>
+
+       {configuringBundle && (
+        <ConfigureBundleDialog
+            isOpen={!!configuringBundle}
+            onOpenChange={(isOpen) => {
+                if (!isOpen) setConfiguringBundle(null);
+            }}
+            bundle={configuringBundle}
+            onConfirm={handleConfirmBundle}
+        />
+      )}
+
       <CheckoutDialog
         isOpen={isCheckoutOpen}
         onOpenChange={setIsCheckoutOpen}

@@ -5,7 +5,7 @@ import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/componen
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
-import type { OrderItem, Voucher } from '@/lib/types';
+import type { OrderItem, Voucher, Product } from '@/lib/types';
 import { Minus, Plus, Trash2, XCircle, Tag, Sparkles } from 'lucide-react';
 import { formatCurrency } from '@/lib/utils';
 import { Input } from '../ui/input';
@@ -13,9 +13,9 @@ import { Badge } from '../ui/badge';
 
 interface OrderSummaryProps {
   items: OrderItem[];
-  updateQuantity: (productId: string, newQuantity: number) => void;
+  updateQuantity: (orderItemId: string, newQuantity: number) => void;
   onClear: () => void;
-  onRemoveItem: (productId: string) => void;
+  onRemoveItem: (orderItemId: string) => void;
   onCheckout: () => void;
   subtotal: number;
   tax: number;
@@ -59,55 +59,64 @@ export default function OrderSummary({
         </Button>
       </CardHeader>
       
-      <CardContent className="flex-1 p-6 pt-0 overflow-y-auto">
-        {items.length === 0 ? (
-          <div className="flex items-center justify-center h-full">
-            <p className="text-center text-muted-foreground">Belum ada item.</p>
-          </div>
-        ) : (
-          <div className="space-y-4">
-            {items.map((item) => (
-              <div key={item.product.id} className="flex items-center gap-2">
-                <div className="flex-1 min-w-0">
-                  <p className="font-medium truncate">{item.product.name}</p>
-                  <div className="flex items-center gap-2 mt-1">
-                    <Button
-                      variant="outline"
-                      size="icon"
-                      className="h-6 w-6 shrink-0"
-                      onClick={() => updateQuantity(item.product.id, item.quantity - 1)}
+      <ScrollArea className="flex-1" orientation="vertical">
+        <CardContent className="p-6 pt-0">
+          {items.length === 0 ? (
+            <div className="flex items-center justify-center h-full min-h-[100px]">
+              <p className="text-center text-muted-foreground">Belum ada item.</p>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              {items.map((orderItem) => (
+                <div key={orderItem.id} className="flex items-start gap-2">
+                  <div className="flex-1 min-w-0">
+                    <p className="font-medium truncate">{orderItem.item.name}</p>
+                    {orderItem.item.type === 'bundle' && orderItem.selectedBundleProducts && (
+                        <div className='pl-2 mt-1 space-y-0.5 text-xs text-muted-foreground'>
+                            {Object.values(orderItem.selectedBundleProducts).flat().map((prod: Product) => (
+                                <p key={prod.id}>- {prod.name}</p>
+                            ))}
+                        </div>
+                    )}
+                    <div className="flex items-center gap-2 mt-2">
+                      <Button
+                        variant="outline"
+                        size="icon"
+                        className="h-6 w-6 shrink-0"
+                        onClick={() => updateQuantity(orderItem.id, orderItem.quantity - 1)}
+                      >
+                        <Minus className="h-3 w-3" />
+                      </Button>
+                      <span className="w-5 text-center text-sm">{orderItem.quantity}</span>
+                      <Button
+                        variant="outline"
+                        size="icon"
+                        className="h-6 w-6 shrink-0"
+                        onClick={() => updateQuantity(orderItem.id, orderItem.quantity + 1)}
+                      >
+                        <Plus className="h-3 w-3" />
+                      </Button>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <p className="w-24 text-right font-medium text-sm shrink-0">
+                      {formatCurrency(orderItem.finalPrice * orderItem.quantity)}
+                    </p>
+                    <Button 
+                      variant="ghost" 
+                      size="icon" 
+                      className="h-7 w-7 text-muted-foreground hover:text-destructive shrink-0" 
+                      onClick={() => onRemoveItem(orderItem.id)}
                     >
-                      <Minus className="h-3 w-3" />
-                    </Button>
-                    <span className="w-5 text-center text-sm">{item.quantity}</span>
-                    <Button
-                      variant="outline"
-                      size="icon"
-                      className="h-6 w-6 shrink-0"
-                      onClick={() => updateQuantity(item.product.id, item.quantity + 1)}
-                    >
-                      <Plus className="h-3 w-3" />
+                        <Trash2 className="h-4 w-4" />
                     </Button>
                   </div>
                 </div>
-                <div className="flex items-center gap-2">
-                  <p className="w-20 text-right font-medium text-sm shrink-0">
-                    {formatCurrency(item.product.price * item.quantity)}
-                  </p>
-                  <Button 
-                    variant="ghost" 
-                    size="icon" 
-                    className="h-7 w-7 text-muted-foreground hover:text-destructive shrink-0" 
-                    onClick={() => onRemoveItem(item.product.id)}
-                  >
-                      <Trash2 className="h-4 w-4" />
-                  </Button>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </CardContent>
+              ))}
+            </div>
+          )}
+        </CardContent>
+      </ScrollArea>
 
       {items.length > 0 && (
         <CardFooter className="flex-col !p-6 bg-secondary/30 border-t mt-auto">
