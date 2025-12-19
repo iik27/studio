@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useMemo, useEffect } from 'react';
@@ -10,7 +11,7 @@ import {
   DialogFooter,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { ProductBundle, Product, BundleChoiceCategory } from '@/lib/types';
+import { ProductBundle, Product, OrderItem } from '@/lib/types';
 import { useData } from '@/context/data-context';
 import { Label } from '../ui/label';
 import { ScrollArea } from '../ui/scroll-area';
@@ -21,14 +22,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Badge } from '../ui/badge';
 import { cn } from '@/lib/utils';
 
-type Selections = {
-  [choiceCategoryId: string]: {
-    [productId: string]: {
-      product: Product;
-      quantity: number;
-    };
-  };
-};
+type Selections = NonNullable<OrderItem['selectedBundleProducts']>;
 
 interface ConfigureBundleDialogProps {
   isOpen: boolean;
@@ -75,11 +69,11 @@ export default function ConfigureBundleDialog({
     if (change > 0) {
       const totalSelected = totalSelectedInCategory(categoryId);
       const category = choiceCategoriesWithOptions.find(c => c.id === categoryId);
-      if (totalSelected >= (category?.maxSelection || 0)) {
+      if (category && totalSelected >= category.maxSelection) {
         toast({
           variant: 'destructive',
           title: 'Pilihan Maksimal Tercapai',
-          description: `Anda hanya dapat memilih total ${category?.maxSelection} item untuk kategori ini.`,
+          description: `Anda hanya dapat memilih total ${category.maxSelection} item untuk kategori ini.`,
         });
         return;
       }
@@ -100,10 +94,17 @@ export default function ConfigureBundleDialog({
         } else {
             delete newCategorySelections[product.id];
         }
-        return {
+        
+        const updatedSelections = {
             ...prev,
             [categoryId]: newCategorySelections,
         };
+
+        if (Object.keys(newCategorySelections).length === 0) {
+            delete updatedSelections[categoryId];
+        }
+
+        return updatedSelections;
     });
   };
 
@@ -162,7 +163,7 @@ export default function ConfigureBundleDialog({
                       return (
                         <div key={product.id} className={cn("flex items-center space-x-3 rounded-md border p-3", isOutOfStock && "bg-muted/50 opacity-60")}>
                             <div className="flex-grow">
-                                <Label htmlFor={`item-${category.id}-${product.id}`} className={cn(isOutOfStock ? "cursor-not-allowed" : "")}>
+                                <Label htmlFor={`item-${category.id}-${product.id}`} className={cn("cursor-pointer", isOutOfStock && "cursor-not-allowed")}>
                                     <div className="flex justify-between items-center">
                                     <span>{product.name}</span>
                                     {isOutOfStock && <Badge variant="destructive" className="text-xs">Habis</Badge>}
@@ -196,28 +197,28 @@ export default function ConfigureBundleDialog({
             })}
             </div>
         </ScrollArea>
-        <DialogFooter className="flex-col sm:flex-row items-center gap-4">
-            {isConfigurationValid ? (
-              <div className="text-lg font-bold">
-                  Total Paket: {formatCurrency(bundle.price)}
-              </div>
-            ) : (
-                 <Alert variant="destructive" className="text-left w-full">
+        <DialogFooter className="flex-col sm:flex-row sm:justify-between items-center gap-4 pt-4">
+             {!isConfigurationValid && (
+                 <Alert variant="default" className="text-left w-full bg-amber-50 border-amber-200 text-amber-800 [&>svg]:text-amber-600">
                     <AlertCircle className="h-4 w-4" />
-                    <AlertTitle>Perhatian</AlertTitle>
+                    <AlertTitle className="font-semibold">Konfigurasi Belum Lengkap</AlertTitle>
                     <AlertDescription>
-                        Anda harus memenuhi jumlah pilihan minimum untuk setiap kategori sebelum dapat melanjutkan.
+                        Anda harus memenuhi jumlah pilihan minimum untuk setiap kategori.
                     </AlertDescription>
                 </Alert>
             )}
-          <div className="flex w-full sm:w-auto justify-end gap-2">
-            <Button variant="outline" onClick={() => handleClose(false)}>Batal</Button>
-            <Button onClick={handleConfirmClick} disabled={!isConfigurationValid}>
-              Tambahkan ke Pesanan
-            </Button>
+            <div className="flex w-full sm:w-auto justify-end gap-2 ml-auto items-center">
+                 <div className="text-lg font-bold mr-4">
+                  Total: {formatCurrency(bundle.price)}
+                </div>
+                <Button variant="outline" onClick={() => handleClose(false)}>Batal</Button>
+                <Button onClick={handleConfirmClick} disabled={!isConfigurationValid}>
+                Tambahkan ke Pesanan
+                </Button>
           </div>
         </DialogFooter>
       </DialogContent>
     </Dialog>
   );
 }
+

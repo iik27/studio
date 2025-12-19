@@ -16,6 +16,7 @@ export type Product = {
   stock: number;
   image: string;
   isFavorite?: boolean;
+  type?: 'product'; // To help distinguish from bundles
 };
 
 export type BundleChoiceCategory = {

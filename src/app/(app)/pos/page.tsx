@@ -39,13 +39,16 @@ export default function POSPage() {
   const [discount, setDiscount] = useState(0);
 
   const allDisplayItems = useMemo(() => {
-    const sortedItems = [...products, ...bundles].sort((a, b) => {
+    const productItems = products.map(p => ({ ...p, type: 'product' as const }));
+    const bundleItems = bundles.map(b => ({ ...b, type: 'bundle' as const }));
+    const sortedItems = [...productItems, ...bundleItems].sort((a, b) => {
         const favA = a.isFavorite ? 1 : 0;
         const favB = b.isFavorite ? 1 : 0;
-        return favB - favA;
+        if (favB !== favA) return favB - favA;
+        return a.name.localeCompare(b.name);
     });
     return sortedItems;
-  }, [products, bundles]);
+}, [products, bundles]);
 
   const categories = useMemo(() => {
     const productCategories = new Set(products.map(p => p.category));
@@ -78,7 +81,7 @@ export default function POSPage() {
         case 'percentage':
             return currentSubtotal * (voucher.value / 100);
         case 'bogo':
-            const bogoItem = currentItems.find(item => item.item.id === voucher.bogoProductId && item.item.type !== 'bundle');
+            const bogoItem = currentItems.find(item => item.item.type === 'product' && item.item.id === voucher.bogoProductId);
             const bogoProduct = products.find(p => p.id === voucher.bogoProductId);
             if (bogoItem && bogoProduct && voucher.bogoBuy && voucher.bogoGet) {
                 const freeItemsCount = Math.floor(bogoItem.quantity / voucher.bogoBuy) * voucher.bogoGet;
@@ -103,7 +106,7 @@ export default function POSPage() {
       if (v.validDays && v.validDays.length > 0 && !v.validDays.includes(currentDay)) return false;
       if (v.validFromHour !== undefined && currentHour < v.validFromHour) return false;
       if (v.validToHour !== undefined && currentHour > v.validToHour) return false;
-      if (v.type === 'bogo' && !orderItems.some(item => item.item.id === v.bogoProductId)) return false;
+      if (v.type === 'bogo' && !orderItems.some(item => item.item.type === 'product' && item.item.id === v.bogoProductId)) return false;
       
       const potentialDiscount = calculateDiscount(v, subtotal, orderItems);
       if (potentialDiscount <= 0) return false;
@@ -172,7 +175,7 @@ export default function POSPage() {
     }
 
     setOrderItems((prevItems) => {
-      const existingItem = prevItems.find((i) => i.item.id === item.id);
+      const existingItem = prevItems.find((i) => i.item.id === item.id && i.item.type === 'product');
       if (existingItem) {
         if ('stock' in existingItem.item && existingItem.quantity >= existingItem.item.stock) {
           toast({
@@ -183,7 +186,7 @@ export default function POSPage() {
           return prevItems;
         }
         return prevItems.map((i) =>
-          i.item.id === item.id
+          i.id === existingItem.id
             ? { ...i, quantity: i.quantity + 1 }
             : i
         );
@@ -271,7 +274,7 @@ export default function POSPage() {
     if (!nameMatch) return false;
     if (activeCategory === 'Semua') return true;
     if (activeCategory === 'Paket') return item.type === 'bundle';
-    return item.type !== 'bundle' && item.category === activeCategory;
+    return item.type === 'product' && item.category === activeCategory;
   });
 
   return (

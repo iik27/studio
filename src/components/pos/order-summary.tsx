@@ -1,11 +1,12 @@
 
+
 "use client";
 
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
-import type { OrderItem, Voucher, Product } from '@/lib/types';
+import type { OrderItem, Voucher, Product, ProductBundle } from '@/lib/types';
 import { Minus, Plus, Trash2, XCircle, Tag, Sparkles } from 'lucide-react';
 import { formatCurrency } from '@/lib/utils';
 import { Input } from '../ui/input';
