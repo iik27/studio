@@ -14,6 +14,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { formatCurrency } from '@/lib/utils';
 import ConfigureBundleDialog from '@/components/pos/configure-bundle-dialog';
 import { useData } from '@/context/data-context';
+import AddNoteDialog from '@/components/pos/add-note-dialog';
 
 export default function POSPage() {
   const { 
@@ -57,6 +58,8 @@ export default function POSPage() {
   
   const [configuringBundle, setConfiguringBundle] = useState<ProductBundle | null>(null);
 
+  const [editingNotesFor, setEditingNotesFor] = useState<OrderItem | null>(null);
+
   useEffect(() => {
     if (lastCompletedSale) {
       setIsSuccessOpen(true);
@@ -96,21 +99,20 @@ export default function POSPage() {
 
   const suggestedVouchers = useMemo(() => {
     const now = new Date();
-    now.setHours(0, 0, 0, 0); // Set time to beginning of the day for date comparison
-    const currentDay = new Date().getDay();
-    const currentHour = new Date().getHours();
+    const currentDay = now.getDay();
+    const currentHour = now.getHours();
 
     return vouchers.filter(v => {
       if (!v.isActive) return false;
       
       const expiryDate = new Date(v.expiryDate);
-      expiryDate.setHours(23, 59, 59, 999); // Set expiry to end of day
-      if (expiryDate < now) return false;
+      expiryDate.setHours(23, 59, 59, 999);
+      if (expiryDate < new Date()) return false;
 
       if (v.minPurchase && subtotal < v.minPurchase) return false;
       if (v.validDays && v.validDays.length > 0 && !v.validDays.includes(currentDay)) return false;
       if (v.validFromHour !== undefined && currentHour < v.validFromHour) return false;
-      if (v.validToHour !== undefined && currentHour > v.validToHour) return false;
+      if (v.validToHour !== undefined && currentHour >= v.validToHour) return false;
       if (v.type === 'bogo' && !orderItems.some(item => item.item.type === 'product' && item.item.id === v.bogoProductId)) return false;
       
       const potentialDiscount = calculateDiscount(v, subtotal, orderItems);
@@ -129,9 +131,8 @@ export default function POSPage() {
     }
 
     const now = new Date();
-    now.setHours(0, 0, 0, 0); // Set time to beginning of the day for date comparison
     const expiryDate = new Date(voucher.expiryDate);
-    expiryDate.setHours(23, 59, 59, 999); // Set expiry to end of day
+    expiryDate.setHours(23, 59, 59, 999);
 
     if (!voucher.isActive || expiryDate < now) {
         toast({ variant: 'destructive', title: 'Voucher tidak valid atau kedaluwarsa' });
@@ -139,6 +140,21 @@ export default function POSPage() {
     }
     if (voucher.minPurchase && subtotal < voucher.minPurchase) {
         toast({ variant: 'destructive', title: `Minimal pembelian ${formatCurrency(voucher.minPurchase)}` });
+        return;
+    }
+    
+    const currentDay = now.getDay();
+    const currentHour = now.getHours();
+    if (voucher.validDays && voucher.validDays.length > 0 && !voucher.validDays.includes(currentDay)) {
+        toast({ variant: 'destructive', title: 'Voucher tidak berlaku hari ini' });
+        return;
+    }
+    if (voucher.validFromHour !== undefined && currentHour < voucher.validFromHour) {
+        toast({ variant: 'destructive', title: 'Voucher belum berlaku jam ini' });
+        return;
+    }
+    if (voucher.validToHour !== undefined && currentHour >= voucher.validToHour) {
+        toast({ variant: 'destructive', title: 'Voucher sudah tidak berlaku jam ini' });
         return;
     }
 
@@ -184,7 +200,7 @@ export default function POSPage() {
     }
 
     setOrderItems((prevItems) => {
-      const existingItem = prevItems.find((i) => i.item.id === item.id && i.item.type === 'product');
+      const existingItem = prevItems.find((i) => i.item.id === item.id && i.item.type === 'product' && !i.notes);
       if (existingItem) {
         if ('stock' in existingItem.item && existingItem.quantity >= existingItem.item.stock) {
           toast({
@@ -277,6 +293,14 @@ export default function POSPage() {
     handleClearOrder();
     setIsCheckoutOpen(false);
   };
+  
+  const handleUpdateNotes = (notes: string) => {
+    if (!editingNotesFor) return;
+    setOrderItems(prev => prev.map(item => 
+        item.id === editingNotesFor.id ? { ...item, notes } : item
+    ));
+    setEditingNotesFor(null);
+  };
 
   const filteredProducts = allDisplayItems.filter(item => {
     const nameMatch = item.name.toLowerCase().includes(searchTerm.toLowerCase());
@@ -321,6 +345,7 @@ export default function POSPage() {
               onClear={handleClearOrder}
               onRemoveItem={handleRemoveItem}
               onCheckout={() => setIsCheckoutOpen(true)}
+              onEditNotes={(item) => setEditingNotesFor(item)}
               subtotal={subtotal}
               tax={tax}
               discount={discount}
@@ -344,6 +369,17 @@ export default function POSPage() {
             }}
             bundle={configuringBundle}
             onConfirm={handleConfirmBundle}
+        />
+      )}
+
+      {editingNotesFor && (
+        <AddNoteDialog 
+          isOpen={!!editingNotesFor}
+          onOpenChange={(isOpen) => {
+            if (!isOpen) setEditingNotesFor(null);
+          }}
+          orderItem={editingNotesFor}
+          onSave={handleUpdateNotes}
         />
       )}
 

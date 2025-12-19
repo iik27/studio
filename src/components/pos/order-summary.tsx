@@ -6,11 +6,12 @@ import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/componen
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
-import type { OrderItem, Voucher, Product, ProductBundle } from '@/lib/types';
-import { Minus, Plus, Trash2, XCircle, Tag, Sparkles } from 'lucide-react';
+import type { OrderItem, Voucher } from '@/lib/types';
+import { Minus, Plus, Trash2, XCircle, Tag, Sparkles, MessageSquarePlus } from 'lucide-react';
 import { formatCurrency } from '@/lib/utils';
 import { Input } from '../ui/input';
 import { Badge } from '../ui/badge';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '../ui/tooltip';
 
 interface OrderSummaryProps {
   items: OrderItem[];
@@ -18,6 +19,7 @@ interface OrderSummaryProps {
   onClear: () => void;
   onRemoveItem: (orderItemId: string) => void;
   onCheckout: () => void;
+  onEditNotes: (orderItem: OrderItem) => void;
   subtotal: number;
   tax: number;
   discount: number;
@@ -37,6 +39,7 @@ export default function OrderSummary({
     onClear, 
     onRemoveItem, 
     onCheckout,
+    onEditNotes,
     subtotal,
     tax,
     discount,
@@ -72,6 +75,11 @@ export default function OrderSummary({
                 <div key={orderItem.id} className="flex items-start gap-2">
                   <div className="flex-1 min-w-0">
                     <p className="font-medium truncate">{orderItem.item.name}</p>
+                     {orderItem.notes && (
+                      <p className="text-xs text-muted-foreground italic truncate">
+                        Catatan: {orderItem.notes}
+                      </p>
+                    )}
                     {orderItem.item.type === 'bundle' && orderItem.selectedBundleProducts && (
                         <div className='pl-2 mt-1 space-y-0.5 text-xs text-muted-foreground'>
                            {Object.values(orderItem.selectedBundleProducts).flatMap(category => Object.values(category)).map(({ product, quantity }) => (
@@ -99,18 +107,42 @@ export default function OrderSummary({
                       </Button>
                     </div>
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-1">
                     <p className="w-24 text-right font-medium text-sm shrink-0">
                       {formatCurrency(orderItem.finalPrice * orderItem.quantity)}
                     </p>
-                    <Button 
-                      variant="ghost" 
-                      size="icon" 
-                      className="h-7 w-7 text-muted-foreground hover:text-destructive shrink-0" 
-                      onClick={() => onRemoveItem(orderItem.id)}
-                    >
-                        <Trash2 className="h-4 w-4" />
-                    </Button>
+                    <TooltipProvider>
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <Button 
+                            variant="ghost" 
+                            size="icon" 
+                            className="h-7 w-7 text-muted-foreground shrink-0" 
+                            onClick={() => onEditNotes(orderItem)}
+                          >
+                              <MessageSquarePlus className="h-4 w-4" />
+                          </Button>
+                        </TooltipTrigger>
+                        <TooltipContent>
+                          <p>Tambah/Ubah Catatan</p>
+                        </TooltipContent>
+                      </Tooltip>
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <Button 
+                            variant="ghost" 
+                            size="icon" 
+                            className="h-7 w-7 text-muted-foreground hover:text-destructive shrink-0" 
+                            onClick={() => onRemoveItem(orderItem.id)}
+                          >
+                              <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </TooltipTrigger>
+                        <TooltipContent>
+                          <p>Hapus Item</p>
+                        </TooltipContent>
+                      </Tooltip>
+                    </TooltipProvider>
                   </div>
                 </div>
               ))}

@@ -1,7 +1,7 @@
 'use client';
 
 import React, { createContext, useContext, useState, useCallback } from 'react';
-import { Product, ProductBundle, Voucher, Sale, AppSettings, OnlineOrder, OnlineOrderStatus } from '@/lib/types';
+import { Product, ProductBundle, Voucher, Sale, AppSettings, OnlineOrder, OnlineOrderStatus, OrderItem } from '@/lib/types';
 import { 
     products as initialProducts, 
     bundles as initialBundles, 
@@ -31,6 +31,7 @@ interface DataContextType {
     refundSale: (saleId: string, reason: string) => { restoredItems: { name: string; quantity: number }[] } | null;
     setAppSettings: React.Dispatch<React.SetStateAction<AppSettings>>;
     updateOnlineOrderStatus: (orderId: string, newStatus: OnlineOrderStatus) => void;
+    updateOrderItemNotes: (orderItemId: string, notes: string) => void;
 }
 
 const DataContext = createContext<DataContextType | undefined>(undefined);
@@ -230,6 +231,11 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
         setOnlineOrders(prev => prev.map(o => o.id === orderId ? { ...o, status: newStatus } : o));
     }, [onlineOrders]);
 
+    const updateOrderItemNotes = (orderItemId: string, notes: string) => {
+        // This function will be implemented on the page level
+        // since the order items are managed by the POS page's local state.
+    };
+
     const value = {
         products,
         bundles,
@@ -251,6 +257,7 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
         refundSale,
         setAppSettings,
         updateOnlineOrderStatus,
+        updateOrderItemNotes,
     };
 
     return <DataContext.Provider value={value}>{children}</DataContext.Provider>;

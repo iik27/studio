@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import { useState } from "react";
@@ -15,7 +16,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Coins, CreditCard, Scan, Smartphone, Tag } from "lucide-react";
-import { OrderItem, Voucher, Product } from "@/lib/types";
+import { OrderItem, Voucher } from "@/lib/types";
 import { formatCurrency } from "@/lib/utils";
 import { ScrollArea } from "../ui/scroll-area";
 import { Separator } from "../ui/separator";
@@ -114,6 +115,9 @@ export default function CheckoutDialog({
                             <div key={orderItem.id} className="flex justify-between items-start text-sm">
                                 <div>
                                     <p>{orderItem.quantity}x {orderItem.item.name}</p>
+                                    {orderItem.notes && (
+                                      <p className="text-xs text-muted-foreground italic">Catatan: {orderItem.notes}</p>
+                                    )}
                                      {orderItem.item.type === 'bundle' && orderItem.selectedBundleProducts && (
                                         <div className='pl-3 mt-1 space-y-0.5 text-xs text-muted-foreground'>
                                            {Object.values(orderItem.selectedBundleProducts).flatMap(category => Object.values(category)).map(({ product, quantity }) => (

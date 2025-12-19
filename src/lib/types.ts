@@ -55,6 +55,7 @@ export type OrderItem = {
   selectedBundleProducts?: SelectedBundleProduct;
   // The final calculated price for this line item
   finalPrice: number;
+  notes?: string;
 };
 
 

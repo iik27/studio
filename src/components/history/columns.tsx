@@ -29,7 +29,7 @@ import {
 } from "@/components/ui/alert-dialog"
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Sale, Product } from "@/lib/types"
+import { Sale } from "@/lib/types"
 import { Badge } from "../ui/badge";
 import { formatCurrency } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
@@ -201,6 +201,9 @@ export const columns: ColumnDef<Sale>[] = [
           {items.map(orderItem => (
             <div key={orderItem.id} className="mb-2 last:mb-0">
               <p className="font-medium">{orderItem.quantity}x {orderItem.item.name}</p>
+               {orderItem.notes && (
+                <p className="text-xs text-muted-foreground italic">Catatan: {orderItem.notes}</p>
+              )}
               {orderItem.item.type === 'bundle' && orderItem.selectedBundleProducts && (
                 <div className='pl-3 mt-1 space-y-0.5 text-xs text-muted-foreground/80'>
                    {Object.values(orderItem.selectedBundleProducts).flatMap(category => Object.values(category)).map(({ product, quantity }) => (
