@@ -1,14 +1,21 @@
 'use client';
 
 import React, { createContext, useContext, useState, useCallback } from 'react';
-import { Product, ProductBundle, Voucher, Sale, AppSettings } from '@/lib/types';
-import { products as initialProducts, bundles as initialBundles, vouchers as initialVouchers, sales as initialSales } from '@/lib/data';
+import { Product, ProductBundle, Voucher, Sale, AppSettings, OnlineOrder, OnlineOrderStatus } from '@/lib/types';
+import { 
+    products as initialProducts, 
+    bundles as initialBundles, 
+    vouchers as initialVouchers, 
+    sales as initialSales,
+    onlineOrders as initialOnlineOrders 
+} from '@/lib/data';
 
 interface DataContextType {
     products: Product[];
     bundles: ProductBundle[];
     vouchers: Voucher[];
     sales: Sale[];
+    onlineOrders: OnlineOrder[];
     appSettings: AppSettings;
     addProduct: (product: Product) => void;
     updateProduct: (id: string, updatedProduct: Partial<Product>) => void;
@@ -23,6 +30,7 @@ interface DataContextType {
     addSale: (sale: Sale) => void;
     refundSale: (saleId: string, reason: string) => void;
     setAppSettings: (settings: AppSettings | ((prev: AppSettings) => AppSettings)) => void;
+    updateOnlineOrderStatus: (orderId: string, newStatus: OnlineOrderStatus) => void;
 }
 
 const DataContext = createContext<DataContextType | undefined>(undefined);
@@ -32,6 +40,7 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
     const [bundles, setBundles] = useState<ProductBundle[]>(initialBundles);
     const [vouchers, setVouchers] = useState<Voucher[]>(initialVouchers);
     const [sales, setSales] = useState<Sale[]>(initialSales);
+    const [onlineOrders, setOnlineOrders] = useState<OnlineOrder[]>(initialOnlineOrders);
     const [appSettings, setAppSettings] = useState<AppSettings>({ 
         isTaxEnabled: true,
         receipt: {
@@ -122,11 +131,16 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
         });
     };
 
+    const updateOnlineOrderStatus = (orderId: string, newStatus: OnlineOrderStatus) => {
+        setOnlineOrders(prev => prev.map(o => o.id === orderId ? { ...o, status: newStatus } : o));
+    };
+
     const value = {
         products,
         bundles,
         vouchers,
         sales,
+        onlineOrders,
         appSettings,
         addProduct,
         updateProduct,
@@ -141,6 +155,7 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
         addSale,
         refundSale,
         setAppSettings,
+        updateOnlineOrderStatus,
     };
 
     return <DataContext.Provider value={value}>{children}</DataContext.Provider>;

@@ -104,3 +104,27 @@ export interface AppSettings {
     isTaxEnabled: boolean;
     receipt: ReceiptSettings;
 }
+
+
+// Types for Online Orders
+export type OnlineOrderSource = 'GoFood' | 'GrabFood' | 'Web';
+export type OnlineOrderStatus = 'Baru' | 'Disiapkan' | 'Siap Diambil' | 'Selesai';
+
+export interface OnlineOrderItem {
+    id: string;
+    name: string;
+    quantity: number;
+    price: number;
+    notes?: string;
+}
+
+export interface OnlineOrder {
+    id: string;
+    orderNumber: string;
+    customerName: string;
+    source: OnlineOrderSource;
+    status: OnlineOrderStatus;
+    items: OnlineOrderItem[];
+    total: number;
+    timestamp: Date;
+}

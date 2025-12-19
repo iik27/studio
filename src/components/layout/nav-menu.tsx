@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 import { usePathname } from 'next/navigation';
 import { SidebarMenu, SidebarMenuItem, SidebarMenuButton } from '@/components/ui/sidebar';
@@ -10,10 +10,12 @@ import {
   History,
   Settings,
   Ticket,
+  ClipboardList,
 } from 'lucide-react';
 
 const navItems: NavItem[] = [
   { href: '/pos', label: 'POS', icon: ShoppingCart, role: ['admin', 'cashier'] },
+  { href: '/orders', label: 'Pesanan Online', icon: ClipboardList, role: ['admin', 'cashier'] },
   { href: '/dashboard', label: 'Dasbor', icon: LayoutDashboard, role: ['admin'] },
   { href: '/products', label: 'Produk', icon: Package, role: ['admin'] },
   { href: '/vouchers', label: 'Voucher', icon: Ticket, role: ['admin'] },

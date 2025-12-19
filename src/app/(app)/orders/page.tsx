@@ -1,0 +1,134 @@
+'use client';
+
+import { useData } from "@/context/data-context";
+import { OnlineOrder, OnlineOrderStatus } from "@/lib/types";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Separator } from "@/components/ui/separator";
+import { formatCurrency } from "@/lib/utils";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { cn } from "@/lib/utils";
+import { Grab, Globe, Utensils, CheckCircle } from "lucide-react";
+import React from "react";
+
+const statusColumns: { status: OnlineOrderStatus, title: string }[] = [
+    { status: 'Baru', title: 'Pesanan Baru' },
+    { status: 'Disiapkan', title: 'Sedang Disiapkan' },
+    { status: 'Siap Diambil', title: 'Siap Diambil' },
+    { status: 'Selesai', title: 'Selesai' },
+];
+
+const sourceIcons: { [key: string]: React.ElementType } = {
+    GoFood: Utensils,
+    GrabFood: Grab,
+    Web: Globe,
+};
+
+const OrderCard = ({ order, onStatusChange }: { order: OnlineOrder, onStatusChange: (id: string, status: OnlineOrderStatus) => void }) => {
+    const SourceIcon = sourceIcons[order.source];
+
+    const getNextStatus = (): OnlineOrderStatus | null => {
+        switch (order.status) {
+            case 'Baru': return 'Disiapkan';
+            case 'Disiapkan': return 'Siap Diambil';
+            case 'Siap Diambil': return 'Selesai';
+            default: return null;
+        }
+    };
+    
+    const nextStatus = getNextStatus();
+
+    return (
+        <Card className="flex flex-col">
+            <CardHeader className="p-4">
+                <CardTitle className="text-base flex justify-between items-center">
+                    <span>{order.customerName}</span>
+                     <Badge variant="outline" className="flex items-center gap-1.5">
+                        <SourceIcon className="h-3 w-3" />
+                        {order.source}
+                    </Badge>
+                </CardTitle>
+                <CardDescription>{order.orderNumber}</CardDescription>
+            </CardHeader>
+            <Separator />
+            <CardContent className="p-4 flex-grow">
+                 <div className="space-y-2 text-sm">
+                    {order.items.map(item => (
+                        <div key={item.id} className="flex justify-between">
+                            <p>{item.quantity}x {item.name}</p>
+                            <p>{formatCurrency(item.price * item.quantity)}</p>
+                        </div>
+                    ))}
+                 </div>
+            </CardContent>
+            <Separator />
+            <CardFooter className="p-4 flex flex-col items-stretch gap-2">
+                <div className="flex justify-between font-bold">
+                    <span>Total</span>
+                    <span>{formatCurrency(order.total)}</span>
+                </div>
+                {nextStatus && (
+                    <Button onClick={() => onStatusChange(order.id, nextStatus)}>
+                        {order.status === 'Baru' && 'Terima Pesanan'}
+                        {order.status === 'Disiapkan' && 'Tandai Siap'}
+                        {order.status === 'Siap Diambil' && 'Selesaikan'}
+                    </Button>
+                )}
+                {order.status === 'Selesai' && (
+                    <div className="flex items-center justify-center text-sm text-green-600 gap-2 pt-2">
+                        <CheckCircle className="h-4 w-4" />
+                        <span>Pesanan Selesai</span>
+                    </div>
+                )}
+            </CardFooter>
+        </Card>
+    );
+};
+
+const OrderColumn = ({ title, orders, onStatusChange }: { title: string, orders: OnlineOrder[], onStatusChange: (id: string, status: OnlineOrderStatus) => void }) => {
+    return (
+        <div className="flex flex-col w-[300px] flex-shrink-0">
+            <h2 className="text-lg font-semibold tracking-tight px-4 py-2">{title} ({orders.length})</h2>
+            <ScrollArea className="flex-1 rounded-lg bg-muted/50 p-2">
+                 <div className="space-y-3 h-full">
+                    {orders.length > 0 ? (
+                        orders.map(order => <OrderCard key={order.id} order={order} onStatusChange={onStatusChange} />)
+                    ) : (
+                        <div className="flex items-center justify-center h-full text-sm text-muted-foreground">
+                            Tidak ada pesanan.
+                        </div>
+                    )}
+                 </div>
+            </ScrollArea>
+        </div>
+    );
+};
+
+export default function OnlineOrdersPage() {
+    const { onlineOrders, updateOnlineOrderStatus } = useData();
+
+    return (
+        <div className="h-[calc(100vh-6rem)] flex flex-col">
+            <div className="p-4 pb-2">
+                <h1 className="text-3xl font-bold tracking-tight">Pesanan Online</h1>
+                <p className="text-muted-foreground">
+                    Kelola pesanan masuk dari semua platform pengiriman Anda.
+                </p>
+            </div>
+            <div className="flex-1 flex gap-4 p-4 overflow-x-auto">
+                {statusColumns.map(col => (
+                    <OrderColumn 
+                        key={col.status}
+                        title={col.title}
+                        orders={onlineOrders
+                            .filter(o => o.status === col.status)
+                            .sort((a,b) => a.timestamp.getTime() - b.timestamp.getTime())
+                        }
+                        onStatusChange={updateOnlineOrderStatus}
+                    />
+                ))}
+            </div>
+        </div>
+    );
+}

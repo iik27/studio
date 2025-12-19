@@ -1,4 +1,4 @@
-import { Product, Sale, User, Voucher, OrderItem, ProductBundle } from '@/lib/types';
+import { Product, Sale, User, Voucher, OrderItem, ProductBundle, OnlineOrder, OnlineOrderStatus } from '@/lib/types';
 import { PlaceHolderImages } from './placeholder-images';
 
 export const users: User[] = [
@@ -150,4 +150,56 @@ export const vouchers: Voucher[] = [
       expiryDate: new Date('2024-12-31'),
       isActive: true,
     }
-]
+];
+
+export const onlineOrders: OnlineOrder[] = [
+    {
+        id: 'online-1',
+        orderNumber: 'GF-12345',
+        customerName: 'Budi Santoso',
+        source: 'GoFood',
+        status: 'Baru',
+        items: [
+            { id: 'item-ol-1-1', name: 'Latte', quantity: 1, price: 35000, notes: 'Less sugar' },
+            { id: 'item-ol-1-2', name: 'Croissant', quantity: 2, price: 27500 },
+        ],
+        total: 90000,
+        timestamp: new Date(Date.now() - 5 * 60 * 1000), // 5 minutes ago
+    },
+    {
+        id: 'online-2',
+        orderNumber: 'GR-67890',
+        customerName: 'Citra Lestari',
+        source: 'GrabFood',
+        status: 'Disiapkan',
+        items: [
+            { id: 'item-ol-2-1', name: 'Iced Americano', quantity: 1, price: 30000 },
+        ],
+        total: 30000,
+        timestamp: new Date(Date.now() - 15 * 60 * 1000),
+    },
+     {
+        id: 'online-3',
+        orderNumber: 'WEB-10112',
+        customerName: 'David Kim',
+        source: 'Web',
+        status: 'Baru',
+        items: [
+            { id: 'item-ol-3-1', name: 'Paket Nongkrong', quantity: 1, price: 90000, notes: 'Cappuccino & Muffin' },
+        ],
+        total: 90000,
+        timestamp: new Date(Date.now() - 2 * 60 * 1000),
+    },
+    {
+        id: 'online-4',
+        orderNumber: 'GF-12346',
+        customerName: 'Eka Wijaya',
+        source: 'GoFood',
+        status: 'Siap Diambil',
+        items: [
+            { id: 'item-ol-4-1', name: 'Cheesecake Slice', quantity: 1, price: 45000 },
+        ],
+        total: 45000,
+        timestamp: new Date(Date.now() - 35 * 60 * 1000),
+    },
+];
