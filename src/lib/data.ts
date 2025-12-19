@@ -160,8 +160,8 @@ export const onlineOrders: OnlineOrder[] = [
         source: 'GoFood',
         status: 'Baru',
         items: [
-            { id: 'item-ol-1-1', name: 'Latte', quantity: 1, price: 35000, notes: 'Less sugar' },
-            { id: 'item-ol-1-2', name: 'Croissant', quantity: 2, price: 27500 },
+            { id: 'item-ol-1-1', item: products.find(p => p.id === 'prod-2')!, quantity: 1, price: 35000, notes: 'Less sugar' },
+            { id: 'item-ol-1-2', item: products.find(p => p.id === 'prod-5')!, quantity: 2, price: 27500 },
         ],
         total: 90000,
         timestamp: new Date(Date.now() - 5 * 60 * 1000), // 5 minutes ago
@@ -173,7 +173,7 @@ export const onlineOrders: OnlineOrder[] = [
         source: 'GrabFood',
         status: 'Disiapkan',
         items: [
-            { id: 'item-ol-2-1', name: 'Iced Americano', quantity: 1, price: 30000 },
+            { id: 'item-ol-2-1', item: products.find(p => p.id === 'prod-4')!, quantity: 1, price: 30000 },
         ],
         total: 30000,
         timestamp: new Date(Date.now() - 15 * 60 * 1000),
@@ -185,7 +185,22 @@ export const onlineOrders: OnlineOrder[] = [
         source: 'Web',
         status: 'Baru',
         items: [
-            { id: 'item-ol-3-1', name: 'Paket Nongkrong', quantity: 1, price: 90000, notes: 'Cappuccino & Muffin' },
+            { 
+                id: 'item-ol-3-1', 
+                item: bundles.find(b => b.id === 'bundle-2')!, 
+                quantity: 1, 
+                price: 90000, 
+                notes: 'Cappuccino & Muffin',
+                selectedBundleProducts: {
+                    'cat-2-1': {
+                        'prod-3': { product: products.find(p => p.id === 'prod-3')!, quantity: 1 },
+                        'prod-4': { product: products.find(p => p.id === 'prod-4')!, quantity: 1 }
+                    },
+                    'cat-2-2': {
+                        'prod-7': { product: products.find(p => p.id === 'prod-7')!, quantity: 1 }
+                    }
+                }
+            },
         ],
         total: 90000,
         timestamp: new Date(Date.now() - 2 * 60 * 1000),
@@ -197,7 +212,7 @@ export const onlineOrders: OnlineOrder[] = [
         source: 'GoFood',
         status: 'Siap Diambil',
         items: [
-            { id: 'item-ol-4-1', name: 'Cheesecake Slice', quantity: 1, price: 45000 },
+            { id: 'item-ol-4-1', item: products.find(p => p.id === 'prod-8')!, quantity: 1, price: 45000 },
         ],
         total: 45000,
         timestamp: new Date(Date.now() - 35 * 60 * 1000),

@@ -52,11 +52,21 @@ const OrderCard = ({ order, onStatusChange }: { order: OnlineOrder, onStatusChan
             </CardHeader>
             <Separator />
             <CardContent className="p-4 flex-grow">
-                 <div className="space-y-2 text-sm">
+                 <div className="space-y-3 text-sm">
                     {order.items.map(item => (
-                        <div key={item.id} className="flex justify-between">
-                            <p>{item.quantity}x {item.name}</p>
-                            <p>{formatCurrency(item.price * item.quantity)}</p>
+                        <div key={item.id}>
+                            <div className="flex justify-between">
+                                <p className="font-medium">{item.quantity}x {item.item.name}</p>
+                                <p className="font-medium">{formatCurrency(item.price * item.quantity)}</p>
+                            </div>
+                            {item.item.type === 'bundle' && item.selectedBundleProducts && (
+                                <div className='pl-3 mt-1 space-y-0.5 text-xs text-muted-foreground'>
+                                    {Object.values(item.selectedBundleProducts).flatMap(category => Object.values(category)).map(({ product, quantity }) => (
+                                        <p key={product.id}>{quantity}x {product.name}</p>
+                                    ))}
+                                </div>
+                            )}
+                            {item.notes && <p className="text-xs text-muted-foreground italic">Catatan: {item.notes}</p>}
                         </div>
                     ))}
                  </div>
@@ -69,9 +79,9 @@ const OrderCard = ({ order, onStatusChange }: { order: OnlineOrder, onStatusChan
                 </div>
                 {nextStatus && (
                     <Button onClick={() => onStatusChange(order.id, nextStatus)}>
-                        {order.status === 'Baru' && 'Terima Pesanan'}
-                        {order.status === 'Disiapkan' && 'Tandai Siap'}
-                        {order.status === 'Siap Diambil' && 'Selesaikan'}
+                        {order.status === 'Baru' && 'Terima & Siapkan'}
+                        {order.status === 'Disiapkan' && 'Tandai Siap Ambil'}
+                        {order.status === 'Siap Diambil' && 'Selesaikan Pesanan'}
                     </Button>
                 )}
                 {order.status === 'Selesai' && (

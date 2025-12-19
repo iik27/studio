@@ -192,9 +192,43 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
     }, [sales, products, updateProduct]);
 
 
-    const updateOnlineOrderStatus = (orderId: string, newStatus: OnlineOrderStatus) => {
+    const updateOnlineOrderStatus = useCallback((orderId: string, newStatus: OnlineOrderStatus) => {
+        const order = onlineOrders.find(o => o.id === orderId);
+        if (!order || order.status === newStatus) return;
+
+        // Decrease stock only when moving to "Disiapkan"
+        if (newStatus === 'Disiapkan' && order.status === 'Baru') {
+            setProducts(currentProducts => {
+                const newProducts = [...currentProducts];
+                for (const onlineItem of order.items) {
+                    if (onlineItem.item.type === 'product') {
+                        const productIndex = newProducts.findIndex(p => p.id === onlineItem.item.id);
+                        if (productIndex !== -1) {
+                            newProducts[productIndex] = {
+                                ...newProducts[productIndex],
+                                stock: newProducts[productIndex].stock - onlineItem.quantity,
+                            };
+                        }
+                    } else if (onlineItem.item.type === 'bundle' && onlineItem.selectedBundleProducts) {
+                         Object.values(onlineItem.selectedBundleProducts).forEach(category => {
+                            Object.values(category).forEach(({ product: bundledProduct, quantity }) => {
+                                const productIndex = newProducts.findIndex(p => p.id === bundledProduct.id);
+                                if (productIndex !== -1) {
+                                    newProducts[productIndex] = {
+                                        ...newProducts[productIndex],
+                                        stock: newProducts[productIndex].stock - (quantity * onlineItem.quantity),
+                                    };
+                                }
+                            });
+                        });
+                    }
+                }
+                return newProducts;
+            });
+        }
+        
         setOnlineOrders(prev => prev.map(o => o.id === orderId ? { ...o, status: newStatus } : o));
-    };
+    }, [onlineOrders]);
 
     const value = {
         products,

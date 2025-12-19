@@ -38,19 +38,21 @@ export type ProductBundle = {
   isFavorite?: boolean;
 };
 
+// Represents a selected product within a bundle in an order
+export type SelectedBundleProduct = {
+  [choiceCategoryId: string]: {
+      [productId: string]: {
+          product: Product;
+          quantity: number;
+      }
+  }
+};
+
 export type OrderItem = {
   id: string; // Unique ID for this specific line item in the order
   item: Product | ProductBundle;
   quantity: number;
-  // For bundles, this will store the user's selections
-  selectedBundleProducts?: {
-    [choiceCategoryId: string]: {
-        [productId: string]: {
-            product: Product;
-            quantity: number;
-        }
-    }
-  };
+  selectedBundleProducts?: SelectedBundleProduct;
   // The final calculated price for this line item
   finalPrice: number;
 };
@@ -138,10 +140,11 @@ export type OnlineOrderStatus = 'Baru' | 'Disiapkan' | 'Siap Diambil' | 'Selesai
 
 export interface OnlineOrderItem {
     id: string;
-    name: string;
+    item: Product | ProductBundle;
     quantity: number;
     price: number;
     notes?: string;
+    selectedBundleProducts?: SelectedBundleProduct;
 }
 
 export interface OnlineOrder {
