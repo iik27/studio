@@ -19,6 +19,7 @@ export default function DashboardPage() {
 
   useEffect(() => {
     setIsClient(true);
+    // Set default view to last 30 days
     setDateRange({
       from: subDays(new Date(), 29),
       to: new Date(),
@@ -26,15 +27,18 @@ export default function DashboardPage() {
   }, []);
   
   const filteredSales = useMemo(() => {
-    if (!dateRange || !dateRange.from) return [];
-    
-    // Set 'to' date to the end of the day if it exists, otherwise use start of today
+    // If no date range is selected, return all sales
+    if (!dateRange || !dateRange.from) {
+      return sales;
+    }
+
+    // Set 'to' date to the end of the day if it exists, otherwise use the end of 'from' date.
     const fromDate = new Date(dateRange.from);
     fromDate.setHours(0, 0, 0, 0);
 
     const toDate = dateRange.to ? new Date(dateRange.to) : new Date(dateRange.from);
     toDate.setHours(23, 59, 59, 999);
-
+    
     return sales.filter(s => {
       const saleDate = new Date(s.timestamp);
       return saleDate >= fromDate && saleDate <= toDate;
@@ -50,7 +54,7 @@ export default function DashboardPage() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <h1 className="text-3xl font-bold tracking-tight">Dasbor</h1>
-         {isClient && <DateRangePicker date={dateRange} setDate={setDateRange} />}
+         {isClient ? <DateRangePicker date={dateRange} setDate={setDateRange} /> : <Skeleton className="h-10 w-[300px]" />}
       </div>
       
       <StatsCards sales={completedSales} />
