@@ -1,6 +1,6 @@
 "use client"
 
-import { useMemo } from "react";
+import { useMemo, useEffect, useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import {
   ChartContainer,
@@ -10,7 +10,7 @@ import {
 import { formatCurrency } from "@/lib/utils";
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts"
 import { Sale } from "@/lib/types";
-import { eachDayOfInterval, format, parseISO } from 'date-fns';
+import { eachDayOfInterval, format, parseISO, subDays } from 'date-fns';
 import { DateRange } from "react-day-picker";
 
 const chartConfig = {
@@ -22,17 +22,43 @@ const chartConfig = {
 
 interface SalesChartProps {
     sales: Sale[];
-    dateRange: DateRange | undefined;
 }
 
-export default function SalesChart({ sales, dateRange }: SalesChartProps) {
+export default function SalesChart({ sales }: SalesChartProps) {
+    const [dateRange, setDateRange] = useState<DateRange | undefined>();
+
+    useEffect(() => {
+        if (sales.length > 0) {
+            const lastSaleDate = new Date(sales.reduce((max, s) => s.timestamp > max ? s.timestamp : max, sales[0].timestamp));
+            setDateRange({
+                from: subDays(lastSaleDate, 29),
+                to: lastSaleDate
+            });
+        } else {
+             setDateRange({
+                from: subDays(new Date(), 29),
+                to: new Date()
+            });
+        }
+    }, [sales]);
+
+
     const chartData = useMemo(() => {
-        if (!dateRange || !dateRange.from) return [];
+        if (!sales.length || !dateRange || !dateRange.from) return [];
 
-        const from = dateRange.from;
-        const to = dateRange.to || from;
+        // Filter sales based on the full historical data
+        const fromDate = new Date(dateRange.from);
+        fromDate.setHours(0, 0, 0, 0);
 
-        const interval = eachDayOfInterval({ start: from, end: to });
+        const toDate = dateRange.to ? new Date(dateRange.to) : new Date(dateRange.from);
+        toDate.setHours(23, 59, 59, 999);
+        
+        const filteredForChart = sales.filter(s => {
+          const saleDate = new Date(s.timestamp);
+          return saleDate >= fromDate && saleDate <= toDate;
+        });
+        
+        const interval = eachDayOfInterval({ start: fromDate, end: toDate });
         const dailyRevenue: { [key: string]: number } = {};
 
         interval.forEach(day => {
@@ -40,7 +66,7 @@ export default function SalesChart({ sales, dateRange }: SalesChartProps) {
             dailyRevenue[formattedDay] = 0;
         });
 
-        sales.forEach(sale => {
+        filteredForChart.forEach(sale => {
             const saleDay = format(new Date(sale.timestamp), 'yyyy-MM-dd');
             if (saleDay in dailyRevenue) {
                 dailyRevenue[saleDay] += sale.total;
@@ -56,14 +82,14 @@ export default function SalesChart({ sales, dateRange }: SalesChartProps) {
     
     const tickFormatter = (date: string) => {
         const d = parseISO(date);
-        return format(d, chartData.length > 7 ? 'dd/MM' : 'EEE');
+        return format(d, chartData.length > 10 ? 'dd/MM' : 'EEE');
     };
 
     return (
         <Card className="lg:col-span-4">
           <CardHeader>
             <CardTitle>Gambaran Penjualan</CardTitle>
-            <CardDescription>Pendapatan penjualan Anda untuk rentang yang dipilih.</CardDescription>
+            <CardDescription>Pendapatan penjualan Anda selama 30 hari terakhir.</CardDescription>
           </CardHeader>
           <CardContent className="pl-2">
             <ChartContainer config={chartConfig} className="h-[300px] w-full">
