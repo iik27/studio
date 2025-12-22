@@ -3,6 +3,7 @@
 import { ColumnDef } from "@tanstack/react-table"
 import { MoreHorizontal, ArrowUpDown, Pencil, Trash2, Clock, Calendar, ShoppingBag, Gift } from "lucide-react"
 import { format } from "date-fns"
+import Link from 'next/link'
 
 import { Button } from "@/components/ui/button"
 import {
@@ -13,12 +14,87 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
 import { Voucher } from "@/lib/types"
 import { Badge } from "../ui/badge"
 import { formatCurrency } from "@/lib/utils"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "../ui/tooltip"
+import { useData } from "@/context/data-context"
+import { useToast } from "@/hooks/use-toast"
 
 const days = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+
+
+const CellActions = ({ row }: { row: any }) => {
+    const voucher = row.original as Voucher;
+    const { deleteVoucher } = useData();
+    const { toast } = useToast();
+
+    const handleDelete = () => {
+        deleteVoucher(voucher.id);
+        toast({
+            title: "Voucher Dihapus",
+            description: `Voucher "${voucher.code}" telah dihapus.`,
+            variant: "destructive"
+        });
+    };
+
+    return (
+        <div className="text-right">
+            <AlertDialog>
+                <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                        <Button variant="ghost" className="h-8 w-8 p-0">
+                            <span className="sr-only">Buka menu</span>
+                            <MoreHorizontal className="h-4 w-4" />
+                        </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                        <DropdownMenuLabel>Aksi</DropdownMenuLabel>
+                        <DropdownMenuItem asChild>
+                            <Link href={`/vouchers/edit/${voucher.id}`}>
+                                <Pencil className="mr-2 h-4 w-4" />
+                                Ubah
+                            </Link>
+                        </DropdownMenuItem>
+                        <DropdownMenuSeparator />
+                        <AlertDialogTrigger asChild>
+                            <DropdownMenuItem className="text-destructive focus:bg-destructive/10 focus:text-destructive">
+                                <Trash2 className="mr-2 h-4 w-4" />
+                                Hapus
+                            </DropdownMenuItem>
+                        </AlertDialogTrigger>
+                    </DropdownMenuContent>
+                </DropdownMenu>
+                <AlertDialogContent>
+                    <AlertDialogHeader>
+                        <AlertDialogTitle>Anda yakin ingin menghapus voucher ini?</AlertDialogTitle>
+                        <AlertDialogDescription>
+                            Tindakan ini tidak dapat dibatalkan. Voucher <span className="font-semibold">{voucher.code}</span> akan dihapus secara permanen.
+                        </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                        <AlertDialogCancel>Batal</AlertDialogCancel>
+                        <AlertDialogAction onClick={handleDelete} className="bg-destructive hover:bg-destructive/90">
+                            Hapus
+                        </AlertDialogAction>
+                    </AlertDialogFooter>
+                </AlertDialogContent>
+            </AlertDialog>
+        </div>
+    );
+};
+
 
 export const columns: ColumnDef<Voucher>[] = [
   {
@@ -139,36 +215,6 @@ export const columns: ColumnDef<Voucher>[] = [
   },
   {
     id: "actions",
-    cell: ({ row }) => {
-      const voucher = row.original
- 
-      return (
-        <div className="text-right">
-            <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-                <Button variant="ghost" className="h-8 w-8 p-0">
-                <span className="sr-only">Buka menu</span>
-                <MoreHorizontal className="h-4 w-4" />
-                </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-                <DropdownMenuLabel>Aksi</DropdownMenuLabel>
-                <DropdownMenuItem onClick={() => navigator.clipboard.writeText(voucher.id)}>
-                    Salin ID voucher
-                </DropdownMenuItem>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem>
-                    <Pencil className="mr-2 h-4 w-4" />
-                    Ubah
-                </DropdownMenuItem>
-                <DropdownMenuItem className="text-destructive focus:bg-destructive/10 focus:text-destructive">
-                    <Trash2 className="mr-2 h-4 w-4" />
-                    Hapus
-                </DropdownMenuItem>
-            </DropdownMenuContent>
-            </DropdownMenu>
-        </div>
-      )
-    },
+    cell: CellActions,
   },
 ]

@@ -1,4 +1,6 @@
-import { vouchers } from "@/lib/data"
+'use client';
+
+import { useData } from "@/context/data-context"
 import { columns } from "@/components/vouchers/columns"
 import { DataTable } from "@/components/products/data-table"
 import { Button } from "@/components/ui/button"
@@ -6,6 +8,8 @@ import { PlusCircle } from "lucide-react"
 import Link from "next/link"
 
 export default function VouchersPage() {
+  const { vouchers } = useData();
+
   return (
     <div className="space-y-6">
         <div className="flex items-center justify-between">

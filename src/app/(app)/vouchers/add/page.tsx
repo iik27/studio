@@ -75,7 +75,7 @@ const formSchema = z.object({
 export default function AddVoucherPage() {
   const router = useRouter();
   const { toast } = useToast();
-  const { products } = useData();
+  const { products, addVoucher } = useData();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -92,7 +92,7 @@ export default function AddVoucherPage() {
   const voucherType = form.watch('type');
 
   function onSubmit(values: z.infer<typeof formSchema>) {
-    console.log('Voucher data:', values);
+    addVoucher(values);
     toast({
       title: 'Voucher Ditambahkan',
       description: `Voucher "${values.code}" telah berhasil dibuat.`,
