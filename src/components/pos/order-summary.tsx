@@ -73,6 +73,18 @@ export default function OrderSummary({
             <div className="space-y-4">
               {items.map((orderItem) => {
                  const isBogoApplied = appliedVoucher?.type === 'bogo' && appliedVoucher?.bogoProductId === orderItem.item.id && orderItem.finalPrice < orderItem.item.price;
+                 
+                 let freeItemsCount = 0;
+                 if (isBogoApplied && appliedVoucher && appliedVoucher.bogoBuy && appliedVoucher.bogoGet) {
+                    const promoSetSize = appliedVoucher.bogoBuy + appliedVoucher.bogoGet;
+                    const numberOfPromoSets = Math.floor(orderItem.quantity / promoSetSize);
+                    freeItemsCount = numberOfPromoSets * appliedVoucher.bogoGet;
+                    const remainingItems = orderItem.quantity % promoSetSize;
+                    if (remainingItems >= appliedVoucher.bogoBuy) {
+                        freeItemsCount += Math.min(appliedVoucher.bogoGet, remainingItems - appliedVoucher.bogoBuy);
+                    }
+                 }
+
                  return (
                     <div key={orderItem.id} className="flex items-start gap-2">
                       <div className="flex-1 min-w-0">
@@ -112,15 +124,22 @@ export default function OrderSummary({
                       <div className="flex items-center gap-1">
                         <div className="w-24 text-right shrink-0">
                           {isBogoApplied && (
-                              <Badge variant="secondary" className="text-green-600 mb-1">Gratis Sebagian</Badge>
+                              <Badge variant="secondary" className="text-green-600 mb-1">Promo BOGO</Badge>
                           )}
                           <p className="font-medium text-sm">
                             {formatCurrency(orderItem.finalPrice * orderItem.quantity)}
                           </p>
                            {isBogoApplied && (
-                            <p className="text-xs text-muted-foreground line-through">
-                              {formatCurrency(orderItem.item.price * orderItem.quantity)}
-                            </p>
+                            <>
+                              <p className="text-xs text-muted-foreground line-through">
+                                {formatCurrency(orderItem.item.price * orderItem.quantity)}
+                              </p>
+                              {freeItemsCount > 0 && (
+                                <p className="text-xs text-green-600">
+                                  (Termasuk {freeItemsCount} gratis)
+                                </p>
+                              )}
+                            </>
                           )}
                         </div>
                         <TooltipProvider>
