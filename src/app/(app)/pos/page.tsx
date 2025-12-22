@@ -89,6 +89,7 @@ export default function POSPage() {
     return preTaxAndDiscountTotal * 0.11;
   }, [orderItems, discount, appSettings.isTaxEnabled, appliedVoucher]);
 
+  const suggestedVouchers = vouchers;
 
   const calculateDiscount = useCallback((voucher: Voucher, currentSubtotal: number, currentItems: OrderItem[]): number => {
     if (!voucher) return 0;
@@ -456,3 +457,4 @@ export default function POSPage() {
     
 
     
+
