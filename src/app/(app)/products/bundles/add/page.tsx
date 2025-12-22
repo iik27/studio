@@ -9,7 +9,6 @@ import { Button } from '@/components/ui/button';
 import {
   Form,
   FormControl,
-  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -24,15 +23,8 @@ import {
 } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
-import { ArrowLeft, GripVertical, PlusCircle, Trash2, X } from 'lucide-react';
+import { ArrowLeft, PlusCircle, X } from 'lucide-react';
 import { useData } from '@/context/data-context';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 
@@ -57,7 +49,7 @@ const formSchema = z.object({
 export default function AddBundlePage() {
   const router = useRouter();
   const { toast } = useToast();
-  const { products } = useData();
+  const { products, addBundle } = useData();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -78,7 +70,10 @@ export default function AddBundlePage() {
   });
 
   function onSubmit(values: z.infer<typeof formSchema>) {
-    console.log('Bundle data:', values);
+    addBundle({
+      ...values,
+      image: values.image || `https://picsum.photos/seed/bundle${Date.now()}/400/300`,
+    });
     toast({
       title: 'Paket Ditambahkan',
       description: `Paket "${values.name}" telah berhasil dibuat.`,
@@ -211,7 +206,7 @@ export default function AddBundlePage() {
                     render={({ field: { onChange, value } }) => (
                       <FormItem>
                         <FormLabel>Produk yang Tersedia</FormLabel>
-                        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 rounded-md border p-4 max-h-60 overflow-y-auto">
+                        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 rounded-md border p-4 max-h-60 overflow-y-auto bg-background">
                           {products.map((product) => (
                             <div key={product.id} className="flex items-center space-x-2">
                               <Checkbox

@@ -23,8 +23,8 @@ interface DataContextType {
     addVoucher: (voucher: Omit<Voucher, 'id'>) => void;
     updateVoucher: (id: string, updatedVoucher: Partial<Omit<Voucher, 'id'>>) => void;
     deleteVoucher: (id: string) => void;
-    addBundle: (bundle: ProductBundle) => void;
-    updateBundle: (id: string, updatedBundle: ProductBundle) => void;
+    addBundle: (bundle: Omit<ProductBundle, 'id' | 'type'>) => void;
+    updateBundle: (id: string, updatedBundle: Partial<Omit<ProductBundle, 'id' | 'type'>>) => void;
     deleteBundle: (id: string) => void;
     toggleFavorite: (id: string, type: 'product' | 'bundle') => void;
     addSale: (sale: Sale) => void;
@@ -104,11 +104,17 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
         setVouchers(prev => prev.filter(v => v.id !== id));
     }
 
-    const addBundle = (bundle: ProductBundle) => {
-        setBundles(prev => [bundle, ...prev]);
+    const addBundle = (bundle: Omit<ProductBundle, 'id' | 'type'>) => {
+        const newBundle: ProductBundle = {
+            ...bundle,
+            id: `bundle-${Date.now()}`,
+            type: 'bundle',
+            choiceCategories: bundle.choiceCategories.map(c => ({...c, id: `choice-cat-${Date.now()}-${Math.random()}`}))
+        };
+        setBundles(prev => [newBundle, ...prev]);
     };
-    const updateBundle = (id: string, updatedBundle: ProductBundle) => {
-        setBundles(prev => prev.map(b => b.id === id ? updatedBundle : b));
+    const updateBundle = (id: string, updatedBundle: Partial<Omit<ProductBundle, 'id' | 'type'>>) => {
+        setBundles(prev => prev.map(b => b.id === id ? { ...b, ...updatedBundle } : b));
     };
     const deleteBundle = (id: string) => {
         setBundles(prev => prev.filter(b => b.id !== id));
