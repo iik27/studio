@@ -31,7 +31,10 @@ export default function SettingsPage() {
       <h1 className="text-3xl font-bold tracking-tight">Pengaturan</h1>
       <Tabs defaultValue="payments" className="w-full">
         <TabsList className="grid w-full max-w-3xl grid-cols-2 md:grid-cols-4 lg:grid-cols-6">
-          <TabsTrigger value="payments">Pembayaran & Pajak</TabsTrigger>
+          <TabsTrigger value="payments">
+            <Percent className="mr-2 h-4 w-4" />
+            Pembayaran & Pajak
+          </TabsTrigger>
           <TabsTrigger value="gateways">
             <KeyRound className="mr-2 h-4 w-4" />
             Payment Gateway
