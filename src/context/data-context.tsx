@@ -20,8 +20,8 @@ interface DataContextType {
     addProduct: (product: Product) => void;
     updateProduct: (id: string, updatedProduct: Partial<Product>) => void;
     deleteProduct: (id: string) => void;
-    addVoucher: (voucher: Voucher) => void;
-    updateVoucher: (id: string, updatedVoucher: Partial<Voucher>) => void;
+    addVoucher: (voucher: Omit<Voucher, 'id'>) => void;
+    updateVoucher: (id: string, updatedVoucher: Partial<Omit<Voucher, 'id'>>) => void;
     deleteVoucher: (id: string) => void;
     addBundle: (bundle: ProductBundle) => void;
     updateBundle: (id: string, updatedBundle: ProductBundle) => void;
@@ -94,10 +94,10 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
         setProducts(prev => prev.filter(p => p.id !== id));
     };
 
-    const addVoucher = (voucher: Voucher) => {
+    const addVoucher = (voucher: Omit<Voucher, 'id'>) => {
         setVouchers(prev => [{...voucher, id: `vouch-${Date.now()}`}, ...prev]);
     }
-    const updateVoucher = (id: string, updatedVoucher: Partial<Voucher>) => {
+    const updateVoucher = (id: string, updatedVoucher: Partial<Omit<Voucher, 'id'>>) => {
         setVouchers(prev => prev.map(v => v.id === id ? { ...v, ...updatedVoucher } : v));
     }
     const deleteVoucher = (id: string) => {

@@ -59,7 +59,6 @@ const formSchema = z.object({
   bogoGet: z.coerce.number().optional(),
   bogoProductId: z.string().optional(),
   minPurchase: z.coerce.number().min(0).optional(),
-  expiryDate: z.date().optional(),
   isActive: z.boolean().default(true),
   validDays: z.array(z.number()).optional(),
   validFromHour: z.coerce.number().optional(),
@@ -99,7 +98,6 @@ export default function EditVoucherPage() {
     if (voucher) {
       form.reset({
         ...voucher,
-        expiryDate: new Date(voucher.expiryDate),
       });
     }
   }, [voucher, form]);
@@ -107,7 +105,7 @@ export default function EditVoucherPage() {
   function onSubmit(values: z.infer<typeof formSchema>) {
     if (!voucher) return;
 
-    updateVoucher(voucherId, {...values, expiryDate: values.expiryDate || new Date()});
+    updateVoucher(voucherId, values);
 
     toast({
       title: 'Voucher Diperbarui',

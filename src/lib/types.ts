@@ -71,7 +71,6 @@ export type Voucher = {
   validDays?: number[]; // 0 for Sunday, 1 for Monday, etc.
   validFromHour?: number; // 0-23
   validToHour?: number; // 0-23
-  expiryDate: Date;
   isActive: boolean;
 };
 

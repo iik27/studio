@@ -2,7 +2,6 @@
 
 import { ColumnDef } from "@tanstack/react-table"
 import { MoreHorizontal, ArrowUpDown, Pencil, Trash2, Clock, Calendar, ShoppingBag, Gift } from "lucide-react"
-import { format } from "date-fns"
 import Link from 'next/link'
 
 import { Button } from "@/components/ui/button"
@@ -191,14 +190,6 @@ export const columns: ColumnDef<Voucher>[] = [
                 </div>
             </TooltipProvider>
         )
-    }
-  },
-  {
-    accessorKey: "expiryDate",
-    header: "Kedaluwarsa",
-    cell: ({ row }) => {
-        const date = new Date(row.getValue("expiryDate"))
-        return <div>{format(date, 'PP')}</div>
     }
   },
   {

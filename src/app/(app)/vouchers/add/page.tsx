@@ -57,7 +57,6 @@ const formSchema = z.object({
   bogoGet: z.coerce.number().optional(),
   bogoProductId: z.string().optional(),
   minPurchase: z.coerce.number().min(0).optional(),
-  expiryDate: z.date().optional(),
   isActive: z.boolean().default(true),
   validDays: z.array(z.number()).optional(),
   validFromHour: z.coerce.number().optional(),
@@ -89,7 +88,7 @@ export default function AddVoucherPage() {
   const voucherType = form.watch('type');
 
   function onSubmit(values: z.infer<typeof formSchema>) {
-    addVoucher({...values, expiryDate: values.expiryDate || new Date()});
+    addVoucher(values);
     toast({
       title: 'Voucher Ditambahkan',
       description: `Voucher "${values.code}" telah berhasil dibuat.`,

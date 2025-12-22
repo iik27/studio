@@ -105,10 +105,6 @@ export default function POSPage() {
     return vouchers.filter(v => {
       if (!v.isActive) return false;
       
-      const expiryDate = new Date(v.expiryDate);
-      expiryDate.setHours(23, 59, 59, 999);
-      if (expiryDate < new Date()) return false;
-
       if (v.minPurchase && subtotal < v.minPurchase) return false;
       if (v.validDays && v.validDays.length > 0 && !v.validDays.includes(currentDay)) return false;
       if (v.validFromHour !== undefined && currentHour < v.validFromHour) return false;
@@ -131,10 +127,8 @@ export default function POSPage() {
     }
 
     const now = new Date();
-    const expiryDate = new Date(voucher.expiryDate);
-    expiryDate.setHours(23, 59, 59, 999);
 
-    if (!voucher.isActive || expiryDate < now) {
+    if (!voucher.isActive) {
         toast({ variant: 'destructive', title: 'Voucher tidak valid atau kedaluwarsa' });
         return;
     }

@@ -115,7 +115,6 @@ export const vouchers: Voucher[] = [
       code: 'WEEKEND10', 
       type: 'percentage', 
       value: 10, 
-      expiryDate: new Date('2024-12-31'), 
       isActive: true,
       minPurchase: 50000,
       validDays: [0, 6], // Weekend only
@@ -125,7 +124,6 @@ export const vouchers: Voucher[] = [
       code: 'MAKANSIANG', 
       type: 'fixed', 
       value: 15000, 
-      expiryDate: new Date('2024-10-31'), 
       isActive: true,
       minPurchase: 75000,
       validFromHour: 11,
@@ -136,7 +134,6 @@ export const vouchers: Voucher[] = [
       code: 'EXPIRED', 
       type: 'fixed', 
       value: 2000, 
-      expiryDate: new Date('2023-01-01'), 
       isActive: false 
     },
     {
@@ -147,7 +144,6 @@ export const vouchers: Voucher[] = [
       bogoBuy: 1,
       bogoGet: 1,
       bogoProductId: 'prod-5', // Croissant
-      expiryDate: new Date('2024-12-31'),
       isActive: true,
     }
 ];
