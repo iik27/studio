@@ -85,4 +85,8 @@
   .rdp-vhidden {
       @apply hidden;
   }
+  .rdp-day_range_middle[aria-selected="true"] {
+      background-color: hsl(var(--primary) / 0.2) !important;
+      color: hsl(var(--accent-foreground)) !important;
+  }
 }
