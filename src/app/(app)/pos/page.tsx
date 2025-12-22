@@ -214,6 +214,7 @@ export default function POSPage() {
                     }
                 }
             }
+            newDiscount = 0; // Explicitly set discount to 0 for BOGO
         } else if (appliedVoucher.type === 'fixed' || appliedVoucher.type === 'percentage') {
             const subtotalForDiscount = newItems.reduce((acc, item) => acc + (item.item.price * item.quantity), 0);
             if (appliedVoucher.type === 'fixed') {
