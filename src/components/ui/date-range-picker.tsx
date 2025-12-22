@@ -1,7 +1,8 @@
+
 'use client';
 
 import * as React from 'react';
-import { format, startOfMonth, endOfMonth, subMonths, subDays } from 'date-fns';
+import { format, startOfMonth, endOfMonth, subDays } from 'date-fns';
 import { Calendar as CalendarIcon } from 'lucide-react';
 import { DateRange } from 'react-day-picker';
 
@@ -46,7 +47,7 @@ export function DateRangePicker({
 
   const handleLastMonthClick = () => {
     const today = new Date();
-    const lastMonth = subMonths(today, 1);
+    const lastMonth = subDays(today, 30);
     setDate({
       from: startOfMonth(lastMonth),
       to: endOfMonth(lastMonth),
@@ -97,6 +98,10 @@ export function DateRangePicker({
                 selected={date}
                 onSelect={setDate}
                 numberOfMonths={isMobile ? 1 : 2}
+                classNames={{
+                  head_row: "rdp-vhidden",
+                  weekday: "rdp-vhidden"
+                }}
             />
         </PopoverContent>
       </Popover>
