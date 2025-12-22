@@ -43,14 +43,41 @@ export default function LoginForm() {
 
   function onSubmit(values: z.infer<typeof formSchema>) {
     setIsLoading(true);
-    // In a real app, you'd handle authentication here.
-    // We'll simulate a successful login with a delay.
+
+    // Simulate authentication
     setTimeout(() => {
+      let userRole = '';
+      let userName = '';
+      let redirectPath = '';
+
+      if (values.email.toLowerCase() === "admin@kasirin.com" && values.password === "password") {
+        userRole = 'admin';
+        userName = 'Admin';
+        redirectPath = '/dashboard';
+      } else if (values.email.toLowerCase() === "cashier@kasirin.com" && values.password === "password") {
+        userRole = 'cashier';
+        userName = 'Kasir';
+        redirectPath = '/pos';
+      } else {
+        toast({
+          variant: "destructive",
+          title: "Login Gagal",
+          description: "Email atau password salah.",
+        });
+        setIsLoading(false);
+        return;
+      }
+      
+      // Store user info in localStorage
+      localStorage.setItem('userRole', userRole);
+      localStorage.setItem('userName', userName);
+      localStorage.setItem('userEmail', values.email);
+
       toast({
         title: "Login Berhasil",
-        description: "Selamat datang kembali!",
+        description: `Selamat datang kembali, ${userName}!`,
       });
-      router.push("/pos");
+      router.push(redirectPath);
       setIsLoading(false);
     }, 1000);
   }
@@ -65,7 +92,7 @@ export default function LoginForm() {
             <FormItem>
               <FormLabel>Email</FormLabel>
               <FormControl>
-                <Input placeholder="name@example.com" {...field} />
+                <Input placeholder="admin@kasirin.com atau cashier@kasirin.com" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -78,7 +105,7 @@ export default function LoginForm() {
             <FormItem>
               <FormLabel>Password</FormLabel>
               <FormControl>
-                <Input type="password" placeholder="••••••••" {...field} />
+                <Input type="password" placeholder="password" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>

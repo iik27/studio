@@ -11,18 +11,28 @@ import {
   } from "@/components/ui/dropdown-menu"
 import { Button } from "@/components/ui/button"
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar"
-import { LogOut, User as UserIcon, Calendar, Power } from "lucide-react"
+import { LogOut, User as UserIcon, Calendar } from "lucide-react"
 import Link from "next/link"
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 
+interface User {
+  name: string;
+  email: string;
+}
+
 export default function AppHeader({ children }: { children?: React.ReactNode }) {
-  // Mock user data. In a real app, this would come from an auth context.
-  const user = { name: "Admin", email: "admin@kasirin.com" };
+  const [user, setUser] = useState<User | null>(null);
   const [date, setDate] = useState('');
   const pathname = usePathname();
 
   useEffect(() => {
+    // This runs on the client-side
+    const storedName = localStorage.getItem('userName');
+    const storedEmail = localStorage.getItem('userEmail');
+    if (storedName && storedEmail) {
+      setUser({ name: storedName, email: storedEmail });
+    }
     setDate(new Date().toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }));
   }, []);
 
@@ -44,13 +54,14 @@ export default function AppHeader({ children }: { children?: React.ReactNode }) 
                 <DropdownMenuTrigger asChild>
                      <Button variant="ghost" className="relative h-8 w-8 rounded-full">
                         <Avatar className="h-9 w-9">
-                            <AvatarImage src={`https://avatar.vercel.sh/${user.email}.png`} alt={user.name} />
-                            <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
+                            {user && <AvatarImage src={`https://avatar.vercel.sh/${user.email}.png`} alt={user.name} />}
+                            <AvatarFallback>{user ? user.name.charAt(0) : 'U'}</AvatarFallback>
                         </Avatar>
                     </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent className="w-56" align="end" forceMount>
-                    <DropdownMenuLabel className="font-normal">
+                   {user && (
+                     <DropdownMenuLabel className="font-normal">
                         <div className="flex flex-col space-y-1">
                             <p className="text-sm font-medium leading-none">{user.name}</p>
                             <p className="text-xs leading-none text-muted-foreground">
@@ -58,6 +69,7 @@ export default function AppHeader({ children }: { children?: React.ReactNode }) 
                             </p>
                         </div>
                     </DropdownMenuLabel>
+                   )}
                     <DropdownMenuSeparator />
                     <DropdownMenuItem>
                         <UserIcon className="mr-2 h-4 w-4" />
