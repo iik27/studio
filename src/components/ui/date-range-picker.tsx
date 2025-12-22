@@ -6,7 +6,6 @@ import { format } from 'date-fns';
 import { Calendar as CalendarIcon } from 'lucide-react';
 import { DateRange } from 'react-day-picker';
 import Flatpickr from 'react-flatpickr';
-import 'flatpickr/dist/themes/material_blue.css';
 
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
