@@ -15,6 +15,7 @@ import {
   PopoverTrigger,
 } from '@/components/ui/popover';
 import { Separator } from './separator';
+import { useIsMobile } from '@/hooks/use-mobile';
 
 interface DateRangePickerProps extends React.HTMLAttributes<HTMLDivElement> {
   date: DateRange | undefined;
@@ -26,11 +27,12 @@ export function DateRangePicker({
   date,
   setDate,
 }: DateRangePickerProps) {
+  const isMobile = useIsMobile();
     
   const handlePresetClick = (days: number) => {
     const today = new Date();
     setDate({
-      from: subDays(today, days - 1),
+      from: subDays(today, days > 0 ? days - 1 : 0),
       to: today,
     });
   };
@@ -60,7 +62,7 @@ export function DateRangePicker({
             id="date"
             variant={'outline'}
             className={cn(
-              'w-[300px] justify-start text-left font-normal',
+              'w-full sm:w-[300px] justify-start text-left font-normal',
               !date && 'text-muted-foreground'
             )}
           >
@@ -79,8 +81,8 @@ export function DateRangePicker({
             )}
           </Button>
         </PopoverTrigger>
-        <PopoverContent className="w-auto p-0 flex" align="end">
-            <div className="flex flex-col space-y-2 border-r p-4">
+        <PopoverContent className="w-auto p-0 flex flex-col sm:flex-row" align="end">
+            <div className="flex flex-col space-y-2 border-b sm:border-b-0 sm:border-r p-4">
                  <Button variant="ghost" className="justify-start" onClick={() => handlePresetClick(1)}>Hari ini</Button>
                  <Button variant="ghost" className="justify-start" onClick={() => handlePresetClick(7)}>7 Hari Terakhir</Button>
                  <Button variant="ghost" className="justify-start" onClick={() => handlePresetClick(30)}>30 Hari Terakhir</Button>
@@ -95,7 +97,7 @@ export function DateRangePicker({
                 defaultMonth={date?.from}
                 selected={date}
                 onSelect={setDate}
-                numberOfMonths={2}
+                numberOfMonths={isMobile ? 1 : 2}
             />
         </PopoverContent>
       </Popover>
