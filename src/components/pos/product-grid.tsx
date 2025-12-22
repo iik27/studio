@@ -1,3 +1,4 @@
+
 import Image from 'next/image';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import type { Product, ProductBundle } from '@/lib/types';
@@ -28,52 +29,63 @@ export default function ProductGrid({ items, onProductSelect, onToggleFavorite }
             Tidak ada item yang cocok.
           </div>
         )}
-        {items.map((item) => (
-          <Card
-            key={item.id}
-            onClick={() => onProductSelect(item)}
-            className="cursor-pointer hover:shadow-lg transition-shadow overflow-hidden group flex flex-col"
-          >
-            <CardContent className="p-0 relative">
-              <Image
-                src={item.image}
-                alt={item.name}
-                width={400}
-                height={300}
-                data-ai-hint="product image"
-                className="object-cover aspect-[4/3] w-full group-hover:scale-105 transition-transform duration-300"
-              />
-              <button
-                  onClick={(e) => handleFavoriteClick(e, item.id, item.type === 'bundle' ? 'bundle' : 'product')}
-                  className="absolute top-2 right-2 h-8 w-8 rounded-full bg-background/60 p-1.5 text-yellow-400 backdrop-blur-sm transition-colors hover:bg-background/80"
-                  aria-label="Toggle Favorite"
-              >
-                  <Star className={cn('h-full w-full', item.isFavorite && 'fill-yellow-400')} />
-              </button>
-              {item.type === 'bundle' && (
-                <Badge variant="default" className="absolute top-2 left-2 flex items-center gap-1">
-                  <Package className="h-3 w-3" />
-                  Paket
-                </Badge>
+        {items.map((item) => {
+          const isOutOfStock = 'stock' in item && item.stock <= 0;
+          return (
+            <Card
+              key={item.id}
+              onClick={() => !isOutOfStock && onProductSelect(item)}
+              className={cn(
+                "cursor-pointer hover:shadow-lg transition-shadow overflow-hidden group flex flex-col",
+                isOutOfStock && "pointer-events-none opacity-50"
               )}
-              {'stock' in item && item.stock <= 0 && (
-                <Badge variant="destructive" className="absolute top-2 left-2">Habis</Badge>
-              )}
-               {'stock' in item && item.stock > 0 && item.stock <= 10 && item.type !== 'bundle' && (
-                <Badge variant="secondary" className="absolute bottom-2 left-2">Stok Tipis</Badge>
-              )}
-            </CardContent>
-            <div className="flex-grow flex flex-col p-3">
-              <CardHeader className="p-0 flex-grow">
-                <CardTitle className="text-sm font-medium leading-tight h-10 flex items-center">{item.name}</CardTitle>
-              </CardHeader>
-              <CardFooter className="p-0 pt-2">
-                <p className="text-base sm:text-lg font-semibold text-primary">{formatCurrency(item.price)}</p>
-              </CardFooter>
-            </div>
-          </Card>
-        ))}
+            >
+              <CardContent className="p-0 relative">
+                <Image
+                  src={item.image}
+                  alt={item.name}
+                  width={400}
+                  height={300}
+                  data-ai-hint="product image"
+                  className="object-cover aspect-[4/3] w-full group-hover:scale-105 transition-transform duration-300"
+                />
+                 {isOutOfStock && (
+                  <div className="absolute inset-0 bg-black/60 flex items-center justify-center">
+                    <Badge variant="destructive" className="text-sm">Habis</Badge>
+                  </div>
+                )}
+                {!isOutOfStock && (
+                  <button
+                      onClick={(e) => handleFavoriteClick(e, item.id, item.type === 'bundle' ? 'bundle' : 'product')}
+                      className="absolute top-2 right-2 h-8 w-8 rounded-full bg-background/60 p-1.5 text-yellow-400 backdrop-blur-sm transition-colors hover:bg-background/80"
+                      aria-label="Toggle Favorite"
+                  >
+                      <Star className={cn('h-full w-full', item.isFavorite && 'fill-yellow-400')} />
+                  </button>
+                )}
+                {item.type === 'bundle' && !isOutOfStock && (
+                  <Badge variant="default" className="absolute top-2 left-2 flex items-center gap-1">
+                    <Package className="h-3 w-3" />
+                    Paket
+                  </Badge>
+                )}
+                {'stock' in item && item.stock > 0 && item.stock <= 10 && item.type !== 'bundle' && (
+                  <Badge variant="secondary" className="absolute bottom-2 left-2">Stok Tipis</Badge>
+                )}
+              </CardContent>
+              <div className="flex-grow flex flex-col p-3">
+                <CardHeader className="p-0 flex-grow">
+                  <CardTitle className="text-sm font-medium leading-tight h-10 flex items-center">{item.name}</CardTitle>
+                </CardHeader>
+                <CardFooter className="p-0 pt-2">
+                  <p className="text-base sm:text-lg font-semibold text-primary">{formatCurrency(item.price)}</p>
+                </CardFooter>
+              </div>
+            </Card>
+          )
+        })}
       </div>
     </ScrollArea>
   );
 }
+
