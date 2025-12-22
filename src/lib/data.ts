@@ -1,9 +1,10 @@
+
 import { Product, Sale, User, Voucher, OrderItem, ProductBundle, OnlineOrder, OnlineOrderStatus } from '@/lib/types';
 import { placeholderImages } from './placeholder-images';
 
 export const users: User[] = [
-  { id: 'user-1', name: 'Admin', email: 'admin@kasirin.com', role: 'admin', avatar: '/avatars/01.png' },
-  { id: 'user-2', name: 'Jane Doe', email: 'jane.doe@kasirin.com', role: 'cashier', avatar: '/avatars/02.png' },
+  { id: 'user-1', name: 'Admin', email: 'admin@kasirin.com', role: 'admin', avatar: 'https://avatar.vercel.sh/admin.png' },
+  { id: 'user-2', name: 'Kasir', email: 'cashier@kasirin.com', role: 'cashier', avatar: 'https://avatar.vercel.sh/cashier.png' },
 ];
 
 export const products: Product[] = [

@@ -9,10 +9,11 @@ import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
 import { useData } from "@/context/data-context";
-import { Coins, CreditCard, Percent, Printer, Wallet, Receipt, Webhook, KeyRound } from "lucide-react";
+import { Coins, CreditCard, Percent, Printer, Wallet, Receipt, Webhook, KeyRound, Users } from "lucide-react";
 import ReceiptSettings from "@/components/settings/receipt-settings";
 import IntegrationSettings from "@/components/settings/integration-settings";
 import PaymentGatewaySettings from "@/components/settings/payment-gateway-settings";
+import StaffSettings from "@/components/settings/staff-settings";
 
 export default function SettingsPage() {
   const { appSettings, setAppSettings } = useData();
@@ -29,7 +30,7 @@ export default function SettingsPage() {
     <div className="space-y-6">
       <h1 className="text-3xl font-bold tracking-tight">Pengaturan</h1>
       <Tabs defaultValue="payments" className="w-full">
-        <TabsList className="grid w-full max-w-2xl grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
+        <TabsList className="grid w-full max-w-3xl grid-cols-2 md:grid-cols-4 lg:grid-cols-6">
           <TabsTrigger value="payments">Pembayaran & Pajak</TabsTrigger>
           <TabsTrigger value="gateways">
             <KeyRound className="mr-2 h-4 w-4" />
@@ -45,6 +46,10 @@ export default function SettingsPage() {
           <TabsTrigger value="integrations">
             <Webhook className="mr-2 h-4 w-4" />
             Integrasi
+          </TabsTrigger>
+          <TabsTrigger value="staff">
+            <Users className="mr-2 h-4 w-4" />
+            Manajemen Staf
           </TabsTrigger>
         </TabsList>
         <TabsContent value="payments" className="mt-6">
@@ -159,6 +164,9 @@ export default function SettingsPage() {
         </TabsContent>
         <TabsContent value="integrations" className="mt-6">
           <IntegrationSettings />
+        </TabsContent>
+         <TabsContent value="staff" className="mt-6">
+          <StaffSettings />
         </TabsContent>
       </Tabs>
     </div>

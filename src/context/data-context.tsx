@@ -1,13 +1,15 @@
+
 'use client';
 
 import React, { createContext, useContext, useState, useCallback } from 'react';
-import { Product, ProductBundle, Voucher, Sale, AppSettings, OnlineOrder, OnlineOrderStatus, OrderItem } from '@/lib/types';
+import { Product, ProductBundle, Voucher, Sale, AppSettings, OnlineOrder, OnlineOrderStatus, OrderItem, User } from '@/lib/types';
 import { 
     products as initialProducts, 
     bundles as initialBundles, 
     vouchers as initialVouchers, 
     sales as initialSales,
-    onlineOrders as initialOnlineOrders 
+    onlineOrders as initialOnlineOrders,
+    users as initialUsers
 } from '@/lib/data';
 
 interface DataContextType {
@@ -16,6 +18,7 @@ interface DataContextType {
     vouchers: Voucher[];
     sales: Sale[];
     onlineOrders: OnlineOrder[];
+    users: User[];
     appSettings: AppSettings;
     addProduct: (product: Product) => void;
     updateProduct: (id: string, updatedProduct: Partial<Product>) => void;
@@ -43,6 +46,7 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
     const [vouchers, setVouchers] = useState<Voucher[]>(initialVouchers);
     const [sales, setSales] = useState<Sale[]>(initialSales);
     const [onlineOrders, setOnlineOrders] = useState<OnlineOrder[]>(initialOnlineOrders);
+    const [users, setUsers] = useState<User[]>(initialUsers);
     const [appSettings, setAppSettings] = useState<AppSettings>({ 
         isTaxEnabled: true,
         autoPrintReceipt: true,
@@ -286,6 +290,7 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
         vouchers,
         sales,
         onlineOrders,
+        users,
         appSettings,
         addProduct,
         updateProduct,
