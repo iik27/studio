@@ -11,6 +11,7 @@ import {
   Settings,
   Ticket,
   ClipboardList,
+  FileText,
 } from 'lucide-react';
 
 const navItems: NavItem[] = [
@@ -20,6 +21,7 @@ const navItems: NavItem[] = [
   { href: '/products', label: 'Produk', icon: Package, role: ['admin'] },
   { href: '/vouchers', label: 'Voucher', icon: Ticket, role: ['admin'] },
   { href: '/history', label: 'Riwayat Penjualan', icon: History, role: ['admin'] },
+  { href: '/reports', label: 'Laporan', icon: FileText, role: ['admin'] },
   { href: '/settings', label: 'Pengaturan', icon: Settings, role: ['admin'] },
 ];
 
