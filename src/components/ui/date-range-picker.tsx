@@ -2,7 +2,7 @@
 'use client';
 
 import * as React from 'react';
-import { addDays, format } from 'date-fns';
+import { addDays, format, startOfMonth, endOfMonth, subMonths } from 'date-fns';
 import { Calendar as CalendarIcon } from 'lucide-react';
 import { DateRange } from 'react-day-picker';
 
@@ -26,40 +26,31 @@ export function DateRangePicker({
   date,
   setDate,
 }: DateRangePickerProps) {
-  const handlePresetClick = (days: number, type: 'past' | 'since' = 'past') => {
+    
+  const handlePresetClick = (days: number) => {
     const today = new Date();
-    today.setHours(0,0,0,0);
-    if (type === 'past') {
-       setDate({
-        from: addDays(today, -days),
-        to: today,
-      });
-    } else {
-       setDate({
-        from: today,
-        to: addDays(today, days),
-      });
-    }
-   
+    setDate({
+      from: subDays(today, days - 1),
+      to: today,
+    });
   };
 
-  const handleMonthPresetClick = (months: number, action: 'last' | 'this') => {
+  const handleThisMonthClick = () => {
     const today = new Date();
-    let from: Date;
-    let to: Date;
-
-    if (action === 'last') {
-        const lastMonth = new Date(today.getFullYear(), today.getMonth() - months, 1);
-        from = lastMonth;
-        to = new Date(today.getFullYear(), today.getMonth(), 0);
-    } else { // this month
-        from = new Date(today.getFullYear(), today.getMonth(), 1);
-        to = new Date(today.getFullYear(), today.getMonth() + 1, 0);
-    }
-
-    setDate({ from, to });
+    setDate({
+      from: startOfMonth(today),
+      to: endOfMonth(today),
+    });
   };
 
+  const handleLastMonthClick = () => {
+    const today = new Date();
+    const lastMonth = subMonths(today, 1);
+    setDate({
+      from: startOfMonth(lastMonth),
+      to: endOfMonth(lastMonth),
+    });
+  };
 
   return (
     <div className={cn('grid gap-2', className)}>
@@ -90,14 +81,13 @@ export function DateRangePicker({
         </PopoverTrigger>
         <PopoverContent className="w-auto p-0 flex" align="end">
             <div className="flex flex-col space-y-2 border-r p-4">
-                 <Button variant="ghost" className="justify-start" onClick={() => setDate({from: new Date(), to: new Date()})}>Hari ini</Button>
-                 <Button variant="ghost" className="justify-start" onClick={() => handlePresetClick(1)}>Kemarin</Button>
-                 <Button variant="ghost" className="justify-start" onClick={() => handlePresetClick(3)}>3 hari lalu</Button>
-                 <Button variant="ghost" className="justify-start" onClick={() => handlePresetClick(7)}>7 hari lalu</Button>
-                 <Button variant="ghost" className="justify-start" onClick={() => handlePresetClick(14)}>2 minggu lalu</Button>
-                 <Button variant="ghost" className="justify-start" onClick={() => handleMonthPresetClick(1, 'this')}>Bulan ini</Button>
-                 <Button variant="ghost" className="justify-start" onClick={() => handleMonthPresetClick(1, 'last')}>Bulan lalu</Button>
-                 <Button variant="ghost" className="justify-start" onClick={() => setDate(undefined)}>Semua</Button>
+                 <Button variant="ghost" className="justify-start" onClick={() => handlePresetClick(1)}>Hari ini</Button>
+                 <Button variant="ghost" className="justify-start" onClick={() => handlePresetClick(7)}>7 Hari Terakhir</Button>
+                 <Button variant="ghost" className="justify-start" onClick={() => handlePresetClick(30)}>30 Hari Terakhir</Button>
+                 <Separator />
+                 <Button variant="ghost" className="justify-start" onClick={handleThisMonthClick}>Bulan Ini</Button>
+                 <Button variant="ghost" className="justify-start" onClick={handleLastMonthClick}>Bulan Lalu</Button>
+                 <Button variant="ghost" className="justify-start" onClick={() => setDate(undefined)}>Semua Waktu</Button>
             </div>
             <Calendar
                 initialFocus
@@ -106,9 +96,6 @@ export function DateRangePicker({
                 selected={date}
                 onSelect={setDate}
                 numberOfMonths={2}
-                classNames={{
-                  head_row: 'rdp-vhidden',
-                }}
             />
         </PopoverContent>
       </Popover>
