@@ -52,21 +52,30 @@ const formSchema = z.object({
   type: z.enum(['fixed', 'percentage', 'bogo'], {
     required_error: 'Anda harus memilih tipe voucher.',
   }),
-  value: z.coerce.number().min(0, { message: 'Nilai harus 0 atau lebih.' }),
-  bogoBuy: z.coerce.number().optional(),
-  bogoGet: z.coerce.number().optional(),
-  bogoProductId: z.string().optional(),
+  value: z.coerce.number().min(0, { message: 'Nilai harus 0 atau lebih.' }).optional(),
+  
+  bogoBuyProductId: z.string().optional(),
+  bogoBuyQuantity: z.coerce.number().optional(),
+  bogoGetProductId: z.string().optional(),
+  bogoGetQuantity: z.coerce.number().optional(),
+
   minPurchase: z.coerce.number().min(0).optional(),
   isActive: z.boolean().default(true),
   validDays: z.array(z.number()).optional(),
   validFromHour: z.coerce.number().optional(),
   validToHour: z.coerce.number().optional(),
 }).refine(data => {
-    if (data.type === 'bogo') {
-        return data.bogoBuy && data.bogoGet && data.bogoProductId;
+    if (data.type === 'fixed' || data.type === 'percentage') {
+        return data.value !== undefined && data.value >= 0;
     }
     return true;
-}, { message: "Untuk BOGO, 'Beli', 'Gratis', dan 'Produk' harus diisi.", path: ['bogoBuy'] });
+}, { message: "Nilai diskon harus diisi untuk tipe voucher ini.", path: ['value'] })
+.refine(data => {
+    if (data.type === 'bogo') {
+        return data.bogoBuyProductId && data.bogoBuyQuantity && data.bogoGetProductId && data.bogoGetQuantity;
+    }
+    return true;
+}, { message: "Semua field BOGO harus diisi.", path: ['bogoBuyProductId'] });
 
 export default function AddVoucherPage() {
   const router = useRouter();
@@ -88,7 +97,11 @@ export default function AddVoucherPage() {
   const voucherType = form.watch('type');
 
   function onSubmit(values: z.infer<typeof formSchema>) {
-    addVoucher(values);
+    const finalValues = {
+        ...values,
+        value: values.type === 'bogo' ? 0 : values.value ?? 0,
+    }
+    addVoucher(finalValues);
     toast({
       title: 'Voucher Ditambahkan',
       description: `Voucher "${values.code}" telah berhasil dibuat.`,
@@ -168,31 +181,43 @@ export default function AddVoucherPage() {
                   
                   {voucherType === 'bogo' ? (
                      <Card className="bg-muted/30">
-                        <CardContent className="pt-6 grid sm:grid-cols-3 gap-4">
-                            <FormField control={form.control} name="bogoBuy" render={({ field }) => (
+                        <CardContent className="pt-6 grid grid-cols-1 sm:grid-cols-2 gap-6">
+                            <FormField control={form.control} name="bogoBuyProductId" render={({ field }) => (
                                 <FormItem>
-                                    <FormLabel>Beli (X)</FormLabel>
-                                    <FormControl><Input type="number" placeholder="cth. 2" {...field} /></FormControl>
-                                    <FormMessage />
-                                </FormItem>
-                            )} />
-                            <FormField control={form.control} name="bogoGet" render={({ field }) => (
-                                <FormItem>
-                                    <FormLabel>Gratis (Y)</FormLabel>
-                                    <FormControl><Input type="number" placeholder="cth. 1" {...field} /></FormControl>
-                                </FormItem>
-                            )} />
-                             <FormField control={form.control} name="bogoProductId" render={({ field }) => (
-                                <FormItem>
-                                    <FormLabel>Produk</FormLabel>
+                                    <FormLabel>Produk yang Dibeli</FormLabel>
                                     <Select onValueChange={field.onChange} defaultValue={field.value}>
                                         <FormControl>
-                                            <SelectTrigger><SelectValue placeholder="Pilih produk" /></SelectTrigger>
+                                            <SelectTrigger><SelectValue placeholder="Pilih produk..." /></SelectTrigger>
                                         </FormControl>
                                         <SelectContent>
                                             {products.map(p => <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>)}
                                         </SelectContent>
                                     </Select>
+                                </FormItem>
+                            )} />
+                             <FormField control={form.control} name="bogoBuyQuantity" render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel>Jumlah Beli</FormLabel>
+                                    <FormControl><Input type="number" placeholder="cth. 2" {...field} /></FormControl>
+                                </FormItem>
+                            )} />
+                             <FormField control={form.control} name="bogoGetProductId" render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel>Produk yang Digratiskan</FormLabel>
+                                     <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                        <FormControl>
+                                            <SelectTrigger><SelectValue placeholder="Pilih produk..." /></SelectTrigger>
+                                        </FormControl>
+                                        <SelectContent>
+                                            {products.map(p => <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>)}
+                                        </SelectContent>
+                                    </Select>
+                                </FormItem>
+                            )} />
+                            <FormField control={form.control} name="bogoGetQuantity" render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel>Jumlah Gratis</FormLabel>
+                                    <FormControl><Input type="number" placeholder="cth. 1" {...field} /></FormControl>
                                 </FormItem>
                             )} />
                         </CardContent>

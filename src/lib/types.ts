@@ -56,6 +56,8 @@ export type OrderItem = {
   // The final calculated price for this line item
   finalPrice: number;
   notes?: string;
+  triggeredByVoucherId?: string; // To link free items to a voucher
+  isFreebie?: boolean; // To mark an item as a BOGO freebie
 };
 
 
@@ -63,11 +65,15 @@ export type Voucher = {
   id: string;
   code: string;
   type: 'fixed' | 'percentage' | 'bogo';
-  value: number;
-  bogoBuy?: number;
-  bogoGet?: number;
-  bogoProductId?: string;
+  value: number; // For fixed and percentage
   minPurchase?: number;
+  
+  // New BOGO structure
+  bogoBuyProductId?: string;
+  bogoBuyQuantity?: number;
+  bogoGetProductId?: string;
+  bogoGetQuantity?: number;
+
   validDays?: number[]; // 0 for Sunday, 1 for Monday, etc.
   validFromHour?: number; // 0-23
   validToHour?: number; // 0-23

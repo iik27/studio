@@ -141,9 +141,21 @@ export const vouchers: Voucher[] = [
       code: 'BOGOFCROISSANT',
       type: 'bogo',
       value: 0,
-      bogoBuy: 1,
-      bogoGet: 1,
-      bogoProductId: 'prod-5', // Croissant
+      bogoBuyProductId: 'prod-5', // Croissant
+      bogoBuyQuantity: 2,
+      bogoGetProductId: 'prod-5', // Croissant
+      bogoGetQuantity: 1,
+      isActive: true,
+    },
+    {
+      id: 'vouch-5',
+      code: 'GRATISLATTE',
+      type: 'bogo',
+      value: 0,
+      bogoBuyProductId: 'prod-12', // Biji Kopi 250g
+      bogoBuyQuantity: 1,
+      bogoGetProductId: 'prod-2', // Latte
+      bogoGetQuantity: 1,
       isActive: true,
     }
 ];

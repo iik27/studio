@@ -1,13 +1,11 @@
-
-
-"use client";
+'use client';
 
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
 import type { OrderItem, Voucher } from '@/lib/types';
-import { Minus, Plus, Trash2, XCircle, Tag, Sparkles, MessageSquarePlus } from 'lucide-react';
+import { Minus, Plus, Trash2, XCircle, Tag, Sparkles, MessageSquarePlus, Gift } from 'lucide-react';
 import { formatCurrency } from '@/lib/utils';
 import { Input } from '../ui/input';
 import { Badge } from '../ui/badge';
@@ -71,25 +69,12 @@ export default function OrderSummary({
             </div>
           ) : (
             <div className="space-y-4">
-              {items.map((orderItem) => {
-                 const isBogoApplied = appliedVoucher?.type === 'bogo' && appliedVoucher?.bogoProductId === orderItem.item.id && orderItem.finalPrice < orderItem.item.price;
-                 
-                 let freeItemsCount = 0;
-                 if (isBogoApplied && appliedVoucher && appliedVoucher.bogoBuy && appliedVoucher.bogoGet) {
-                    const promoSetSize = appliedVoucher.bogoBuy + appliedVoucher.bogoGet;
-                    const numberOfPromoSets = Math.floor(orderItem.quantity / promoSetSize);
-                    freeItemsCount = numberOfPromoSets * appliedVoucher.bogoGet;
-                    const remainingItems = orderItem.quantity % promoSetSize;
-                    if (remainingItems >= appliedVoucher.bogoBuy) {
-                        freeItemsCount += Math.min(appliedVoucher.bogoGet, remainingItems - appliedVoucher.bogoBuy);
-                    }
-                 }
-
-                 return (
-                    <div key={orderItem.id} className="flex items-start gap-2">
+              {items.map((orderItem) => (
+                <div key={orderItem.id}>
+                    <div className="flex items-start gap-2">
                       <div className="flex-1 min-w-0">
                         <p className="font-medium truncate">{orderItem.item.name}</p>
-                        {orderItem.notes && (
+                        {orderItem.notes && !orderItem.isFreebie && (
                           <p className="text-xs text-muted-foreground italic truncate">
                             Catatan: {orderItem.notes}
                           </p>
@@ -101,83 +86,83 @@ export default function OrderSummary({
                                 ))}
                             </div>
                         )}
-                        <div className="flex items-center gap-2 mt-2">
-                          <Button
-                            variant="outline"
-                            size="icon"
-                            className="h-6 w-6 shrink-0"
-                            onClick={() => updateQuantity(orderItem.id, orderItem.quantity - 1)}
-                          >
-                            <Minus className="h-3 w-3" />
-                          </Button>
-                          <span className="w-5 text-center text-sm">{orderItem.quantity}</span>
-                          <Button
-                            variant="outline"
-                            size="icon"
-                            className="h-6 w-6 shrink-0"
-                            onClick={() => updateQuantity(orderItem.id, orderItem.quantity + 1)}
-                          >
-                            <Plus className="h-3 w-3" />
-                          </Button>
-                        </div>
+                        {!orderItem.isFreebie && (
+                            <div className="flex items-center gap-2 mt-2">
+                                <Button
+                                    variant="outline"
+                                    size="icon"
+                                    className="h-6 w-6 shrink-0"
+                                    onClick={() => updateQuantity(orderItem.id, orderItem.quantity - 1)}
+                                >
+                                    <Minus className="h-3 w-3" />
+                                </Button>
+                                <span className="w-5 text-center text-sm">{orderItem.quantity}</span>
+                                <Button
+                                    variant="outline"
+                                    size="icon"
+                                    className="h-6 w-6 shrink-0"
+                                    onClick={() => updateQuantity(orderItem.id, orderItem.quantity + 1)}
+                                >
+                                    <Plus className="h-3 w-3" />
+                                </Button>
+                            </div>
+                        )}
                       </div>
                       <div className="flex items-center gap-1">
                         <div className="w-24 text-right shrink-0">
-                          {isBogoApplied && (
-                              <Badge variant="secondary" className="text-green-600 mb-1">Promo BOGO</Badge>
-                          )}
                           <p className="font-medium text-sm">
                             {formatCurrency(orderItem.finalPrice * orderItem.quantity)}
                           </p>
-                           {isBogoApplied && (
-                            <>
+                           {orderItem.finalPrice < orderItem.item.price && !orderItem.isFreebie && (
                               <p className="text-xs text-muted-foreground line-through">
                                 {formatCurrency(orderItem.item.price * orderItem.quantity)}
                               </p>
-                              {freeItemsCount > 0 && (
-                                <p className="text-xs text-green-600">
-                                  (Termasuk {freeItemsCount} gratis)
-                                </p>
-                              )}
-                            </>
                           )}
                         </div>
-                        <TooltipProvider>
-                          <Tooltip>
-                            <TooltipTrigger asChild>
-                              <Button 
-                                variant="ghost" 
-                                size="icon" 
-                                className="h-7 w-7 text-muted-foreground shrink-0" 
-                                onClick={() => onEditNotes(orderItem)}
-                              >
-                                  <MessageSquarePlus className="h-4 w-4" />
-                              </Button>
-                            </TooltipTrigger>
-                            <TooltipContent>
-                              <p>Tambah/Ubah Catatan</p>
-                            </TooltipContent>
-                          </Tooltip>
-                          <Tooltip>
-                            <TooltipTrigger asChild>
-                              <Button 
-                                variant="ghost" 
-                                size="icon" 
-                                className="h-7 w-7 text-muted-foreground hover:text-destructive shrink-0" 
-                                onClick={() => onRemoveItem(orderItem.id)}
-                              >
-                                  <Trash2 className="h-4 w-4" />
-                              </Button>
-                            </TooltipTrigger>
-                            <TooltipContent>
-                              <p>Hapus Item</p>
-                            </TooltipContent>
-                          </Tooltip>
-                        </TooltipProvider>
+                        {!orderItem.isFreebie && (
+                            <TooltipProvider>
+                                <Tooltip>
+                                    <TooltipTrigger asChild>
+                                    <Button 
+                                        variant="ghost" 
+                                        size="icon" 
+                                        className="h-7 w-7 text-muted-foreground shrink-0" 
+                                        onClick={() => onEditNotes(orderItem)}
+                                    >
+                                        <MessageSquarePlus className="h-4 w-4" />
+                                    </Button>
+                                    </TooltipTrigger>
+                                    <TooltipContent>
+                                    <p>Tambah/Ubah Catatan</p>
+                                    </TooltipContent>
+                                </Tooltip>
+                                <Tooltip>
+                                    <TooltipTrigger asChild>
+                                    <Button 
+                                        variant="ghost" 
+                                        size="icon" 
+                                        className="h-7 w-7 text-muted-foreground hover:text-destructive shrink-0" 
+                                        onClick={() => onRemoveItem(orderItem.id)}
+                                    >
+                                        <Trash2 className="h-4 w-4" />
+                                    </Button>
+                                    </TooltipTrigger>
+                                    <TooltipContent>
+                                    <p>Hapus Item</p>
+                                    </TooltipContent>
+                                </Tooltip>
+                            </TooltipProvider>
+                        )}
                       </div>
                     </div>
-                 )
-              })}
+                    {orderItem.isFreebie && (
+                         <div className="flex items-center gap-2 text-sm text-green-600 pl-4 mt-1">
+                            <Gift className="h-4 w-4" />
+                            <span>{orderItem.quantity}x {orderItem.item.name} (Gratis)</span>
+                        </div>
+                    )}
+                </div>
+              ))}
             </div>
           )}
         </CardContent>
