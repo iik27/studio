@@ -30,30 +30,29 @@ export default function StatsCards({ sales }: StatsCardsProps) {
         return itemAcc;
       }, 0);
     }, 0);
+    
+    // Placeholder for average sale value
+    const averageSale = totalSalesCount > 0 ? totalRevenue / totalSalesCount : 0;
 
     return [
       {
         title: "Total Pendapatan",
         value: formatCurrency(totalRevenue),
-        change: "Sepanjang waktu",
         icon: DollarSign,
       },
       {
         title: "Total Penjualan",
         value: `+${totalSalesCount.toLocaleString('id-ID')}`,
-        change: "+19% dari bulan lalu", // Placeholder
         icon: CreditCard,
       },
       {
         title: "Produk Terjual",
         value: `+${totalProductsSold.toLocaleString('id-ID')}`,
-        change: "+180.1% dari bulan lalu", // Placeholder
         icon: Package,
       },
       {
-        title: "Pelanggan Baru",
-        value: "+573", // Placeholder
-        change: "+201 sejak jam terakhir", // Placeholder
+        title: "Rata-rata Penjualan",
+        value: formatCurrency(averageSale),
         icon: Users,
       },
     ];
@@ -69,12 +68,10 @@ export default function StatsCards({ sales }: StatsCardsProps) {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{stat.value}</div>
-            <p className="text-xs text-muted-foreground">{stat.change}</p>
+            <p className="text-xs text-muted-foreground">Dalam rentang waktu terpilih</p>
           </CardContent>
         </Card>
       ))}
     </div>
   );
 }
-
-

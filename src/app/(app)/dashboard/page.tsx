@@ -1,27 +1,79 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
+import { subDays, startOfDay, endOfDay, isWithinInterval } from 'date-fns';
 
 import StatsCards from '@/components/dashboard/stats-cards';
 import SalesChart from '@/components/dashboard/sales-chart';
 import RecentSales from '@/components/dashboard/recent-sales';
 import { useData } from '@/context/data-context';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Sale } from '@/lib/types';
+
+type DateRangeOption = 'today' | '7d' | '30d' | 'all';
+
+const dateRangeOptions: { value: DateRangeOption, label: string }[] = [
+    { value: 'today', label: 'Hari Ini' },
+    { value: '7d', label: '7 Hari' },
+    { value: '30d', label: '30 Hari' },
+    { value: 'all', label: 'Semua' },
+];
 
 export default function DashboardPage() {
   const { sales } = useData();
+  const [dateRange, setDateRange] = useState<DateRangeOption>('30d');
+
+  const filteredSales = useMemo(() => {
+    const now = new Date();
+    let startDate: Date;
+
+    switch (dateRange) {
+        case 'today':
+            startDate = startOfDay(now);
+            break;
+        case '7d':
+            startDate = startOfDay(subDays(now, 6));
+            break;
+        case '30d':
+            startDate = startOfDay(subDays(now, 29));
+            break;
+        case 'all':
+            return sales;
+        default:
+            startDate = startOfDay(subDays(now, 29));
+    }
+    
+    const interval = { start: startDate, end: endOfDay(now) };
+
+    return sales.filter(sale => isWithinInterval(new Date(sale.timestamp), interval));
+  }, [sales, dateRange]);
+
+  const allTimeSales = sales;
 
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <h1 className="text-3xl font-bold tracking-tight">Dasbor</h1>
+        <div className="flex items-center gap-2">
+            {dateRangeOptions.map(option => (
+                <Button 
+                    key={option.value}
+                    variant={dateRange === option.value ? 'default' : 'outline'}
+                    size="sm"
+                    onClick={() => setDateRange(option.value)}
+                >
+                    {option.label}
+                </Button>
+            ))}
+        </div>
       </div>
       
-      <StatsCards sales={sales} />
+      <StatsCards sales={filteredSales} />
 
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-7">
-        <SalesChart sales={sales} />
-        <RecentSales sales={sales} />
+        <SalesChart sales={filteredSales} range={dateRange} />
+        <RecentSales sales={allTimeSales} />
       </div>
     </div>
   );

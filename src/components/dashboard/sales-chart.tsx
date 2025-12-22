@@ -10,7 +10,7 @@ import {
 import { formatCurrency } from "@/lib/utils";
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts"
 import { Sale } from "@/lib/types";
-import { eachDayOfInterval, format, parseISO, subDays } from 'date-fns';
+import { eachDayOfInterval, format, parseISO, subDays, startOfDay } from 'date-fns';
 
 const chartConfig = {
     revenue: {
@@ -21,25 +21,34 @@ const chartConfig = {
 
 interface SalesChartProps {
     sales: Sale[];
+    range: 'today' | '7d' | '30d' | 'all';
 }
 
-export default function SalesChart({ sales }: SalesChartProps) {
-    const chartData = useMemo(() => {
-        const dateRange = {
-            from: subDays(new Date(), 29),
-            to: new Date(),
-        };
+export default function SalesChart({ sales, range }: SalesChartProps) {
+    const { chartData, totalRevenue } = useMemo(() => {
+        const now = new Date();
+        let fromDate: Date;
 
-        if (!sales.length) {
-             const emptyData = eachDayOfInterval({ start: dateRange.from, end: dateRange.to });
-             return emptyData.map(day => ({ date: format(day, 'yyyy-MM-dd'), revenue: 0 }));
+        switch (range) {
+            case 'today':
+                fromDate = startOfDay(now);
+                break;
+            case '7d':
+                fromDate = startOfDay(subDays(now, 6));
+                break;
+            case '30d':
+                fromDate = startOfDay(subDays(now, 29));
+                break;
+            case 'all':
+                // For 'all', we might need a different strategy, e.g., group by month
+                // For simplicity, let's default to last 365 days if 'all' is chosen
+                fromDate = startOfDay(subDays(now, 364));
+                break;
+            default:
+                fromDate = startOfDay(subDays(now, 29));
         }
 
-        const fromDate = new Date(dateRange.from);
-        fromDate.setHours(0, 0, 0, 0);
-
-        const toDate = dateRange.to ? new Date(dateRange.to) : new Date(dateRange.from);
-        toDate.setHours(23, 59, 59, 999);
+        const toDate = new Date();
         
         const interval = eachDayOfInterval({ start: fromDate, end: toDate });
         const dailyRevenue: { [key: string]: number } = {};
@@ -56,19 +65,33 @@ export default function SalesChart({ sales }: SalesChartProps) {
             }
         });
 
-        return Object.keys(dailyRevenue).map(date => ({
+        const finalChartData = Object.keys(dailyRevenue).map(date => ({
             date: date,
             revenue: dailyRevenue[date] || 0,
         }));
+        
+        const totalRevenue = finalChartData.reduce((acc, curr) => acc + curr.revenue, 0);
 
-    }, [sales]);
+        return { chartData: finalChartData, totalRevenue };
+
+    }, [sales, range]);
     
     const tickFormatter = (date: string) => {
         const d = parseISO(date);
-        return format(d, chartData.length > 10 ? 'dd/MM' : 'EEE');
+        if (range === 'today') return format(d, 'HH:00'); // This would require hourly data grouping
+        if (range === '7d') return format(d, 'EEE');
+        return format(d, 'dd/MM');
     };
     
-    const totalRevenue = useMemo(() => chartData.reduce((acc, curr) => acc + curr.revenue, 0), [chartData]);
+    const getChartDescription = () => {
+        switch (range) {
+            case 'today': return `Total pendapatan hari ini: `;
+            case '7d': return `Total pendapatan untuk 7 hari terakhir: `;
+            case '30d': return `Total pendapatan untuk 30 hari terakhir: `;
+            case 'all': return `Total pendapatan sepanjang waktu (ditampilkan 1 tahun terakhir): `;
+            default: return `Total pendapatan: `;
+        }
+    }
 
 
     return (
@@ -76,7 +99,8 @@ export default function SalesChart({ sales }: SalesChartProps) {
           <CardHeader>
             <CardTitle>Gambaran Penjualan</CardTitle>
             <CardDescription>
-                Total pendapatan untuk 30 hari terakhir: <span className="font-bold text-primary">{formatCurrency(totalRevenue)}</span>
+                {getChartDescription()} 
+                <span className="font-bold text-primary">{formatCurrency(totalRevenue)}</span>
             </CardDescription>
           </CardHeader>
           <CardContent className="pl-2">
@@ -92,6 +116,7 @@ export default function SalesChart({ sales }: SalesChartProps) {
                 />
                 <YAxis
                   tickFormatter={(value) => `${formatCurrency(Number(value) / 1000000)}jt`}
+                  width={60}
                 />
                 <ChartTooltip
                     cursor={false}
