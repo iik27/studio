@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import { useState, useEffect, useMemo, useCallback } from 'react';
@@ -86,8 +87,20 @@ export default function POSPage() {
             const bogoItem = currentItems.find(item => item.item.type === 'product' && item.item.id === voucher.bogoProductId);
             const bogoProduct = products.find(p => p.id === voucher.bogoProductId);
             if (bogoItem && bogoProduct && voucher.bogoBuy && voucher.bogoGet) {
-                const freeItemsCount = Math.floor(bogoItem.quantity / voucher.bogoBuy) * voucher.bogoGet;
-                return freeItemsCount * bogoProduct.price;
+                // Number of times the BOGO offer is triggered
+                const bogoSets = Math.floor(bogoItem.quantity / (voucher.bogoBuy + voucher.bogoGet));
+                // Total free items from the triggered sets
+                const freeItemsFromSets = bogoSets * voucher.bogoGet;
+                // Check remaining items after full sets are accounted for
+                const remainingItems = bogoItem.quantity % (voucher.bogoBuy + voucher.bogoGet);
+                // Check if remaining items are enough for one more 'get'
+                const additionalFreeItems = remainingItems >= voucher.bogoBuy ? Math.min(voucher.bogoGet, remainingItems - voucher.bogoBuy) : 0;
+                
+                const totalFreeItems = freeItemsFromSets + additionalFreeItems;
+
+                if (totalFreeItems > 0) {
+                    return totalFreeItems * bogoProduct.price;
+                }
             }
             return 0;
         default:
@@ -403,5 +416,7 @@ export default function POSPage() {
     </>
   );
 }
+
+    
 
     
