@@ -38,10 +38,6 @@ export default function AppHeader({ children }: { children?: React.ReactNode }) 
                         <Calendar className="h-4 w-4" />
                         <span>{date}</span>
                     </div>
-                    <Button variant="outline" size="sm">
-                        <Power className="mr-2 h-4 w-4" />
-                        Tutup Shift
-                    </Button>
                 </div>
             )}
             <DropdownMenu>

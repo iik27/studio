@@ -5,7 +5,7 @@ import type { OrderItem, Product, Sale, Voucher, ProductBundle } from '@/lib/typ
 import ProductGrid from '@/components/pos/product-grid';
 import OrderSummary from '@/components/pos/order-summary';
 import { Input } from '@/components/ui/input';
-import { Search } from 'lucide-react';
+import { Power, Search } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import CheckoutDialog from '@/components/pos/checkout-dialog';
 import PaymentSuccessDialog from '@/components/pos/payment-success-dialog';
@@ -14,6 +14,7 @@ import { formatCurrency } from '@/lib/utils';
 import ConfigureBundleDialog from '@/components/pos/configure-bundle-dialog';
 import { useData } from '@/context/data-context';
 import AddNoteDialog from '@/components/pos/add-note-dialog';
+import { Button } from '@/components/ui/button';
 
 export default function POSPage() {
   const { 
@@ -334,14 +335,25 @@ export default function POSPage() {
     <>
       <div className="grid lg:grid-cols-[1fr_420px] lg:gap-6 h-[calc(100vh-8rem)]">
         <div className="lg:col-span-1 flex flex-col min-h-0">
-          <div className="relative mb-4">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input
-                  placeholder="Cari produk atau paket..."
-                  className="pl-10 text-base md:text-sm"
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-              />
+          <div className='flex items-center gap-4 mb-4'>
+            <div className="relative flex-grow">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <Input
+                    placeholder="Cari produk atau paket..."
+                    className="pl-10 text-base md:text-sm"
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                />
+            </div>
+            {/* 
+              This is where the more professional shift management logic would be implemented.
+              For now, it's a placeholder. It would trigger a dialog to either start a shift 
+              (entering a starting float) or end a shift (reconciling cash).
+            */}
+            <Button variant="outline" className='shrink-0' onClick={() => toast({ title: 'Fitur Segera Hadir', description: 'Logika buka/tutup shift sedang dalam pengembangan.'})}>
+              <Power className="mr-2 h-4 w-4" />
+              Manajemen Shift
+            </Button>
           </div>
           <Tabs value={activeCategory} onValueChange={setActiveCategory} className="w-full">
             <TabsList className="h-auto flex-wrap justify-start">
