@@ -11,7 +11,7 @@ export default function AppLayout({
   children: React.ReactNode;
 }) {
   // In a real app, this would come from an authentication context/provider.
-  const userRole = 'admin'; 
+  const userRole = 'cashier'; 
 
   return (
     <DataProvider>
