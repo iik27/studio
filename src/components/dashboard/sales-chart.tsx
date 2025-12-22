@@ -10,8 +10,7 @@ import {
 import { formatCurrency } from "@/lib/utils";
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts"
 import { Sale } from "@/lib/types";
-import { eachDayOfInterval, format, parseISO } from 'date-fns';
-import { DateRange } from "react-day-picker";
+import { eachDayOfInterval, format, parseISO, subDays } from 'date-fns';
 
 const chartConfig = {
     revenue: {
@@ -22,13 +21,17 @@ const chartConfig = {
 
 interface SalesChartProps {
     sales: Sale[];
-    dateRange: DateRange | undefined;
 }
 
-export default function SalesChart({ sales, dateRange }: SalesChartProps) {
+export default function SalesChart({ sales }: SalesChartProps) {
     const chartData = useMemo(() => {
-        if (!sales.length || !dateRange || !dateRange.from) {
-             const emptyData = dateRange?.from && dateRange?.to ? eachDayOfInterval({ start: dateRange.from, end: dateRange.to }) : [];
+        const dateRange = {
+            from: subDays(new Date(), 29),
+            to: new Date(),
+        };
+
+        if (!sales.length) {
+             const emptyData = eachDayOfInterval({ start: dateRange.from, end: dateRange.to });
              return emptyData.map(day => ({ date: format(day, 'yyyy-MM-dd'), revenue: 0 }));
         }
 
@@ -58,7 +61,7 @@ export default function SalesChart({ sales, dateRange }: SalesChartProps) {
             revenue: dailyRevenue[date] || 0,
         }));
 
-    }, [sales, dateRange]);
+    }, [sales]);
     
     const tickFormatter = (date: string) => {
         const d = parseISO(date);
@@ -73,7 +76,7 @@ export default function SalesChart({ sales, dateRange }: SalesChartProps) {
           <CardHeader>
             <CardTitle>Gambaran Penjualan</CardTitle>
             <CardDescription>
-                Total pendapatan untuk periode yang dipilih: <span className="font-bold text-primary">{formatCurrency(totalRevenue)}</span>
+                Total pendapatan untuk 30 hari terakhir: <span className="font-bold text-primary">{formatCurrency(totalRevenue)}</span>
             </CardDescription>
           </CardHeader>
           <CardContent className="pl-2">

@@ -30,7 +30,6 @@ import { useData } from '@/context/data-context';
 import { Skeleton } from '@/components/ui/skeleton';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Switch } from '@/components/ui/switch';
-import { DatePicker } from '@/components/ui/date-picker';
 import {
   Select,
   SelectContent,
@@ -60,9 +59,7 @@ const formSchema = z.object({
   bogoGet: z.coerce.number().optional(),
   bogoProductId: z.string().optional(),
   minPurchase: z.coerce.number().min(0).optional(),
-  expiryDate: z.date({
-    required_error: 'Tanggal kedaluwarsa harus diisi.',
-  }),
+  expiryDate: z.date().optional(),
   isActive: z.boolean().default(true),
   validDays: z.array(z.number()).optional(),
   validFromHour: z.coerce.number().optional(),
@@ -110,7 +107,7 @@ export default function EditVoucherPage() {
   function onSubmit(values: z.infer<typeof formSchema>) {
     if (!voucher) return;
 
-    updateVoucher(voucherId, values);
+    updateVoucher(voucherId, {...values, expiryDate: values.expiryDate || new Date()});
 
     toast({
       title: 'Voucher Diperbarui',
@@ -379,7 +376,7 @@ export default function EditVoucherPage() {
             <div className="lg:col-span-1 space-y-8">
               <Card>
                  <CardHeader>
-                    <CardTitle>Status & Jadwal</CardTitle>
+                    <CardTitle>Status</CardTitle>
                  </CardHeader>
                  <CardContent className="space-y-6">
                     <FormField
@@ -401,20 +398,6 @@ export default function EditVoucherPage() {
                               onCheckedChange={field.onChange}
                             />
                           </FormControl>
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={form.control}
-                      name="expiryDate"
-                      render={({ field }) => (
-                        <FormItem className="flex flex-col">
-                          <FormLabel>Tanggal Kedaluwarsa</FormLabel>
-                          <DatePicker
-                            date={field.value}
-                            setDate={field.onChange}
-                          />
-                          <FormMessage />
                         </FormItem>
                       )}
                     />
