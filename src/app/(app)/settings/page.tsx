@@ -30,7 +30,7 @@ export default function SettingsPage() {
     <div className="space-y-6">
       <h1 className="text-3xl font-bold tracking-tight">Pengaturan</h1>
       <Tabs defaultValue="payments" className="w-full">
-        <TabsList className="grid w-full max-w-3xl grid-cols-2 md:grid-cols-4 lg:grid-cols-6">
+        <TabsList className="h-auto flex-wrap justify-start">
           <TabsTrigger value="payments">
             <Percent className="mr-2 h-4 w-4" />
             Pembayaran & Pajak
