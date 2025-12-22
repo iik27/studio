@@ -82,7 +82,38 @@ export default function POSPage() {
     return preTaxTotal * 0.11;
   }, [orderItems, appSettings.isTaxEnabled]);
 
-  const suggestedVouchers = vouchers;
+  const suggestedVouchers = useMemo(() => {
+    if (orderItems.length === 0) return [];
+    
+    const currentSubtotal = orderItems.reduce((acc, item) => acc + item.item.price * item.quantity, 0);
+
+    return vouchers.filter(v => {
+      if (!v.isActive) return false;
+
+      const now = new Date();
+      const currentDay = now.getDay();
+      const currentHour = now.getHours();
+      
+      if (v.validDays && v.validDays.length > 0 && !v.validDays.includes(currentDay)) {
+        return false;
+      }
+      if (v.validFromHour !== undefined && currentHour < v.validFromHour) {
+        return false;
+      }
+      if (v.validToHour !== undefined && currentHour >= v.validToHour) {
+        return false;
+      }
+      if (v.minPurchase && currentSubtotal < v.minPurchase) {
+        return false;
+      }
+      if (v.type === 'bogo' && v.bogoBuyProductId) {
+        const hasBuyItem = orderItems.some(item => item.item.id === v.bogoBuyProductId);
+        if (!hasBuyItem) return false;
+      }
+
+      return true;
+    });
+  }, [vouchers, orderItems, subtotal]);
 
   const handleApplyVoucher = useCallback(() => {
     if (!voucherCode) return;
