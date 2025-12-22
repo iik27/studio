@@ -1,8 +1,6 @@
 "use client"
 
 import { useToast } from "@/hooks/use-toast"
-import { usePathname } from "next/navigation"
-import { cn } from "@/lib/utils"
 import {
   Toast,
   ToastClose,
@@ -14,8 +12,6 @@ import {
 
 export function Toaster() {
   const { toasts } = useToast()
-  const pathname = usePathname()
-  const isPosPage = pathname === '/pos'
 
   return (
     <ToastProvider>
@@ -33,11 +29,7 @@ export function Toaster() {
           </Toast>
         )
       })}
-      <ToastViewport 
-        className={cn(
-          isPosPage && "sm:top-0 sm:left-1/2 sm:-translate-x-1/2 sm:flex-col"
-        )}
-      />
+      <ToastViewport />
     </ToastProvider>
   )
 }
