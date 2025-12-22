@@ -21,6 +21,7 @@ import { formatCurrency } from "@/lib/utils";
 import { ScrollArea } from "../ui/scroll-area";
 import { Separator } from "../ui/separator";
 import { useToast } from "@/hooks/use-toast";
+import { Badge } from "../ui/badge";
 
 interface CheckoutDialogProps {
   isOpen: boolean;
@@ -111,10 +112,15 @@ export default function CheckoutDialog({
             <div className="py-4 space-y-4">
                 <ScrollArea className="h-48">
                     <div className="space-y-3 pr-4">
-                        {items.map(orderItem => (
+                        {items.map(orderItem => {
+                           const isBogoApplied = appliedVoucher?.type === 'bogo' && appliedVoucher?.bogoProductId === orderItem.item.id && orderItem.finalPrice < orderItem.item.price;
+                           return (
                             <div key={orderItem.id} className="flex justify-between items-start text-sm">
                                 <div>
                                     <p>{orderItem.quantity}x {orderItem.item.name}</p>
+                                    {isBogoApplied && (
+                                      <p className="text-xs text-green-600">Promo BOGO diterapkan</p>
+                                    )}
                                     {orderItem.notes && (
                                       <p className="text-xs text-muted-foreground italic">Catatan: {orderItem.notes}</p>
                                     )}
@@ -126,9 +132,15 @@ export default function CheckoutDialog({
                                         </div>
                                     )}
                                 </div>
-                                <p className="font-medium">{formatCurrency(orderItem.finalPrice * orderItem.quantity)}</p>
+                                <div className="text-right">
+                                  <p className="font-medium">{formatCurrency(orderItem.finalPrice * orderItem.quantity)}</p>
+                                  {isBogoApplied && (
+                                      <p className="text-xs text-muted-foreground line-through">{formatCurrency(orderItem.item.price * orderItem.quantity)}</p>
+                                  )}
+                                </div>
                             </div>
-                        ))}
+                           )
+                        })}
                     </div>
                 </ScrollArea>
                 <Separator />
@@ -137,11 +149,11 @@ export default function CheckoutDialog({
                         <span className="text-muted-foreground">Subtotal</span>
                         <span>{formatCurrency(subtotal)}</span>
                     </div>
-                    {discount > 0 && appliedVoucher && (
+                    {discount > 0 && (
                         <div className="flex justify-between text-primary font-medium">
                             <div className="flex items-center gap-1.5">
                                 <Tag className="h-4 w-4" />
-                                <span>Diskon ({appliedVoucher.code})</span>
+                                <span>Diskon {appliedVoucher?.code ? `(${appliedVoucher.code})` : ''}</span>
                             </div>
                             <span>-{formatCurrency(discount)}</span>
                         </div>

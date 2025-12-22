@@ -148,11 +148,15 @@ export default function POSPage() {
     
     if (voucher.type === 'bogo') {
       const bogoItem = orderItems.find(item => item.item.type === 'product' && item.item.id === voucher.bogoProductId);
-      const canApply = bogoItem && voucher.bogoBuy && bogoItem.quantity >= voucher.bogoBuy;
-      if (!canApply) {
-         toast({ variant: 'destructive', title: 'Voucher tidak dapat diterapkan pada pesanan ini' });
+      if (!bogoItem) {
+         toast({ variant: 'destructive', title: 'Produk promo tidak ada di pesanan.' });
          return;
       }
+      if (voucher.bogoBuy && bogoItem.quantity < voucher.bogoBuy) {
+         toast({ variant: 'destructive', title: `Beli minimal ${voucher.bogoBuy} untuk promo ini.` });
+         return;
+      }
+
     } else {
         if (potentialDiscount <= 0) {
             toast({ variant: 'destructive', title: 'Voucher tidak dapat diterapkan pada pesanan ini' });
@@ -180,6 +184,7 @@ export default function POSPage() {
 
   useEffect(() => {
     let newDiscount = 0;
+    // Start with a fresh copy of items, with finalPrice reset to original price
     let newItems = orderItems.map(item => ({ ...item, finalPrice: item.item.price }));
 
     if (appliedVoucher) {
@@ -189,18 +194,26 @@ export default function POSPage() {
 
             if (bogoItemIndex !== -1) {
                 const bogoItem = newItems[bogoItemIndex];
-                const sets = Math.floor(bogoItem.quantity / (bogoBuy + bogoGet));
-                const remaining = bogoItem.quantity % (bogoBuy + bogoGet);
-                let freeItems = sets * bogoGet;
-                if (remaining >= bogoBuy) {
-                    freeItems += Math.min(bogoGet, remaining - bogoBuy);
-                }
-
-                if (freeItems > 0) {
-                    const originalPrice = bogoItem.item.price;
-                    const paidQty = bogoItem.quantity - freeItems;
-                    const newAveragePrice = (paidQty * originalPrice) / bogoItem.quantity;
-                    newItems[bogoItemIndex] = { ...bogoItem, finalPrice: newAveragePrice };
+                const promoSetSize = bogoBuy + bogoGet;
+                
+                if (bogoItem.quantity >= bogoBuy) {
+                    const numberOfPromoSets = Math.floor(bogoItem.quantity / promoSetSize);
+                    const remainingItems = bogoItem.quantity % promoSetSize;
+                    
+                    let freeItemsCount = numberOfPromoSets * bogoGet;
+                    
+                    // Check if remaining items qualify for more free items (e.g., buy 2 get 1, customer buys 3. The 3rd is free)
+                    // In a "Buy N get M" promo, if you have bought N items, you get M free. So if you have N+M, you paid for N.
+                    if (remainingItems >= bogoBuy) {
+                        freeItemsCount += Math.min(bogoGet, remainingItems - bogoBuy);
+                    }
+                    
+                    if (freeItemsCount > 0) {
+                        const originalPrice = bogoItem.item.price;
+                        const paidQty = bogoItem.quantity - freeItemsCount;
+                        const newAveragePrice = (paidQty * originalPrice) / bogoItem.quantity;
+                        newItems[bogoItemIndex] = { ...bogoItem, finalPrice: newAveragePrice };
+                    }
                 }
             }
         } else {
@@ -213,13 +226,14 @@ export default function POSPage() {
     setDiscount(newDiscount);
     // Use a functional update to prevent stale state issues, comparing old and new states.
     setOrderItems(currentOrderItems => {
+      // Deep comparison to avoid infinite loops
       if (JSON.stringify(currentOrderItems) !== JSON.stringify(newItems)) {
         return newItems;
       }
       return currentOrderItems;
     });
 
-}, [subtotal, appliedVoucher, orderItems, calculateDiscount]); // Depend on orderItems to re-evaluate when quantity changes
+}, [appliedVoucher, orderItems.map(i => i.quantity).join(), vouchers, calculateDiscount]); // Re-run when quantity changes, or voucher changes
 
 
   const handleProductSelect = (item: Product | ProductBundle) => {
@@ -311,7 +325,8 @@ export default function POSPage() {
 
   const handleConfirmPayment = (paymentMethod: 'Cash' | 'Credit Card' | 'E-Wallet', paidAmount: number) => {
     const finalSubtotal = orderItems.reduce((acc, item) => acc + (item.item.price * item.quantity), 0);
-    const finalTotalDiscount = finalSubtotal - orderItems.reduce((acc, item) => acc + (item.finalPrice * item.quantity), 0) + discount;
+    const bogoDiscount = finalSubtotal - orderItems.reduce((acc, item) => acc + (item.finalPrice * item.quantity), 0);
+    const finalTotalDiscount = bogoDiscount + discount;
 
     const newSale: Sale = {
       id: `sale-${Date.now()}`,
@@ -453,8 +468,3 @@ export default function POSPage() {
     </>
   );
 }
-
-    
-
-    
-

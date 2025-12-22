@@ -72,7 +72,7 @@ export default function OrderSummary({
           ) : (
             <div className="space-y-4">
               {items.map((orderItem) => {
-                 const isFree = orderItem.finalPrice < orderItem.item.price;
+                 const isBogoApplied = appliedVoucher?.type === 'bogo' && appliedVoucher?.bogoProductId === orderItem.item.id && orderItem.finalPrice < orderItem.item.price;
                  return (
                     <div key={orderItem.id} className="flex items-start gap-2">
                       <div className="flex-1 min-w-0">
@@ -111,13 +111,13 @@ export default function OrderSummary({
                       </div>
                       <div className="flex items-center gap-1">
                         <div className="w-24 text-right shrink-0">
-                          {isFree && (
-                              <Badge variant="secondary" className="text-green-600 mb-1">Gratis</Badge>
+                          {isBogoApplied && (
+                              <Badge variant="secondary" className="text-green-600 mb-1">Gratis Sebagian</Badge>
                           )}
                           <p className="font-medium text-sm">
                             {formatCurrency(orderItem.finalPrice * orderItem.quantity)}
                           </p>
-                           {isFree && (
+                           {isBogoApplied && (
                             <p className="text-xs text-muted-foreground line-through">
                               {formatCurrency(orderItem.item.price * orderItem.quantity)}
                             </p>
