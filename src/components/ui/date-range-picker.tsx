@@ -105,6 +105,9 @@ export function DateRangePicker({
                 selected={date}
                 onSelect={setDate}
                 numberOfMonths={2}
+                classNames={{
+                  head_row: 'rdp-vhidden',
+                }}
             />
         </PopoverContent>
       </Popover>
