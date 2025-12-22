@@ -15,13 +15,14 @@ export default function DashboardPage() {
   const { sales } = useData();
   const [isClient, setIsClient] = useState(false);
 
-  const [dateRange, setDateRange] = useState<DateRange | undefined>({
-    from: subDays(new Date(), 29),
-    to: new Date(),
-  });
+  const [dateRange, setDateRange] = useState<DateRange | undefined>(undefined);
 
   useEffect(() => {
     setIsClient(true);
+    setDateRange({
+      from: subDays(new Date(), 29),
+      to: new Date(),
+    });
   }, []);
   
   const filteredSales = useMemo(() => {
