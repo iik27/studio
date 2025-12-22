@@ -92,6 +92,17 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
     }, []);
 
     const deleteProduct = (id: string) => {
+        // First, update bundles that might contain this product
+        setBundles(prevBundles => 
+            prevBundles.map(bundle => {
+                const newChoiceCategories = bundle.choiceCategories.map(category => ({
+                    ...category,
+                    productIds: category.productIds.filter(prodId => prodId !== id),
+                }));
+                return { ...bundle, choiceCategories: newChoiceCategories };
+            })
+        );
+        // Then, remove the product itself
         setProducts(prev => prev.filter(p => p.id !== id));
     };
 
