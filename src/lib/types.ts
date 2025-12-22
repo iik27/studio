@@ -139,7 +139,7 @@ export interface AppSettings {
 
 // Types for Online Orders
 export type OnlineOrderSource = 'GoFood' | 'GrabFood' | 'Web';
-export type OnlineOrderStatus = 'Baru' | 'Disiapkan' | 'Siap Diambil' | 'Selesai';
+export type OnlineOrderStatus = 'Baru' | 'Disiapkan' | 'Siap Diambil' | 'Selesai' | 'Dibatalkan';
 
 export interface OnlineOrderItem {
     id: string;
@@ -159,4 +159,5 @@ export interface OnlineOrder {
     items: OnlineOrderItem[];
     total: number;
     timestamp: Date;
+    cancellationReason?: string;
 }

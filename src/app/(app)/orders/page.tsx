@@ -8,14 +8,30 @@ import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { formatCurrency } from "@/lib/utils";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Grab, Globe, Utensils, CheckCircle } from "lucide-react";
-import React from "react";
+import { Grab, Globe, Utensils, CheckCircle, XCircle, Ban } from "lucide-react";
+import React, { useState } from "react";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog"
+import { useToast } from "@/hooks/use-toast";
+import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+
 
 const statusColumns: { status: OnlineOrderStatus, title: string }[] = [
     { status: 'Baru', title: 'Pesanan Baru' },
     { status: 'Disiapkan', title: 'Sedang Disiapkan' },
     { status: 'Siap Diambil', title: 'Siap Diambil' },
     { status: 'Selesai', title: 'Selesai' },
+    { status: 'Dibatalkan', title: 'Dibatalkan' },
 ];
 
 const sourceIcons: { [key: string]: React.ElementType } = {
@@ -24,7 +40,43 @@ const sourceIcons: { [key: string]: React.ElementType } = {
     Web: Globe,
 };
 
+const CancelOrderDialog = ({ order, isOpen, onOpenChange, onConfirm }: { order: OnlineOrder, isOpen: boolean, onOpenChange: (open: boolean) => void, onConfirm: (reason: string) => void }) => {
+    const [reason, setReason] = useState('');
+
+    return (
+        <AlertDialog open={isOpen} onOpenChange={onOpenChange}>
+            <AlertDialogContent>
+                <AlertDialogHeader>
+                    <AlertDialogTitle>Batalkan Pesanan #{order.orderNumber}?</AlertDialogTitle>
+                    <AlertDialogDescription>
+                       Tindakan ini akan menandai pesanan sebagai dibatalkan. Jika stok sudah dikurangi, stok akan dikembalikan secara otomatis.
+                    </AlertDialogDescription>
+                </AlertDialogHeader>
+                <div className="py-4 space-y-2">
+                    <Label htmlFor="cancel-reason">Alasan Pembatalan</Label>
+                    <Input 
+                        id="cancel-reason" 
+                        placeholder="cth. Permintaan pelanggan, item habis"
+                        value={reason}
+                        onChange={(e) => setReason(e.target.value)}
+                    />
+                </div>
+                <AlertDialogFooter>
+                    <AlertDialogCancel>Tutup</AlertDialogCancel>
+                    <AlertDialogAction onClick={() => onConfirm(reason)} disabled={!reason}>
+                        Konfirmasi Pembatalan
+                    </AlertDialogAction>
+                </AlertDialogFooter>
+            </AlertDialogContent>
+        </AlertDialog>
+    );
+};
+
 const OrderCard = ({ order, onStatusChange }: { order: OnlineOrder, onStatusChange: (id: string, status: OnlineOrderStatus) => void }) => {
+    const { cancelOnlineOrder } = useData();
+    const { toast } = useToast();
+    const [isCancelDialogOpen, setIsCancelDialogOpen] = useState(false);
+    
     const SourceIcon = sourceIcons[order.source];
 
     const getNextStatus = (): OnlineOrderStatus | null => {
@@ -37,61 +89,112 @@ const OrderCard = ({ order, onStatusChange }: { order: OnlineOrder, onStatusChan
     };
     
     const nextStatus = getNextStatus();
+    
+    const handleCancelConfirm = (reason: string) => {
+        const success = cancelOnlineOrder(order.id, reason);
+        if (success) {
+            toast({
+                title: 'Pesanan Dibatalkan',
+                description: `Pesanan ${order.orderNumber} telah dibatalkan.`,
+            });
+        } else {
+             toast({
+                variant: 'destructive',
+                title: 'Gagal Membatalkan',
+                description: `Pesanan ini tidak dapat dibatalkan.`,
+            });
+        }
+        setIsCancelDialogOpen(false);
+    };
 
     return (
-        <Card className="flex flex-col flex-shrink-0">
-            <CardHeader className="p-4">
-                <CardTitle className="text-base flex justify-between items-center">
-                    <span>{order.customerName}</span>
-                     <Badge variant="outline" className="flex items-center gap-1.5">
-                        <SourceIcon className="h-3 w-3" />
-                        {order.source}
-                    </Badge>
-                </CardTitle>
-                <CardDescription>{order.orderNumber}</CardDescription>
-            </CardHeader>
-            <Separator />
-            <CardContent className="p-4 flex-grow">
-                 <div className="space-y-3 text-sm">
-                    {order.items.map(item => (
-                        <div key={item.id}>
-                            <div className="flex justify-between">
-                                <p className="font-medium">{item.quantity}x {item.item.name}</p>
-                                <p className="font-medium">{formatCurrency(item.price * item.quantity)}</p>
-                            </div>
-                            {item.item.type === 'bundle' && item.selectedBundleProducts && (
-                                <div className='pl-3 mt-1 space-y-0.5 text-xs text-muted-foreground'>
-                                    {Object.values(item.selectedBundleProducts).flatMap(category => Object.values(category)).map(({ product, quantity }) => (
-                                        <p key={product.id}>{quantity}x {product.name}</p>
-                                    ))}
-                                </div>
-                            )}
-                            {item.notes && <p className="text-xs text-muted-foreground italic">Catatan: {item.notes}</p>}
+        <>
+            <Card className="flex flex-col flex-shrink-0">
+                <CardHeader className="p-4">
+                    <div className="flex justify-between items-start">
+                        <div>
+                            <CardTitle className="text-base">{order.customerName}</CardTitle>
+                            <CardDescription>{order.orderNumber}</CardDescription>
                         </div>
-                    ))}
-                 </div>
-            </CardContent>
-            <Separator />
-            <CardFooter className="p-4 flex flex-col items-stretch gap-2">
-                <div className="flex justify-between font-bold">
-                    <span>Total</span>
-                    <span>{formatCurrency(order.total)}</span>
-                </div>
-                {nextStatus && (
-                    <Button onClick={() => onStatusChange(order.id, nextStatus)}>
-                        {order.status === 'Baru' && 'Terima & Siapkan'}
-                        {order.status === 'Disiapkan' && 'Tandai Siap Ambil'}
-                        {order.status === 'Siap Diambil' && 'Selesaikan Pesanan'}
-                    </Button>
-                )}
-                {order.status === 'Selesai' && (
-                    <div className="flex items-center justify-center text-sm text-green-600 gap-2 pt-2">
-                        <CheckCircle className="h-4 w-4" />
-                        <span>Pesanan Selesai</span>
+                         <Badge variant="outline" className="flex items-center gap-1.5">
+                            <SourceIcon className="h-3 w-3" />
+                            {order.source}
+                        </Badge>
                     </div>
-                )}
-            </CardFooter>
-        </Card>
+                </CardHeader>
+                <Separator />
+                <CardContent className="p-4 flex-grow">
+                     <div className="space-y-3 text-sm">
+                        {order.items.map(item => (
+                            <div key={item.id}>
+                                <div className="flex justify-between">
+                                    <p className="font-medium">{item.quantity}x {item.item.name}</p>
+                                    <p className="font-medium">{formatCurrency(item.price * item.quantity)}</p>
+                                </div>
+                                {item.item.type === 'bundle' && item.selectedBundleProducts && (
+                                    <div className='pl-3 mt-1 space-y-0.5 text-xs text-muted-foreground'>
+                                        {Object.values(item.selectedBundleProducts).flatMap(category => Object.values(category)).map(({ product, quantity }) => (
+                                            <p key={product.id}>{quantity}x {product.name}</p>
+                                        ))}
+                                    </div>
+                                )}
+                                {item.notes && <p className="text-xs text-muted-foreground italic">Catatan: {item.notes}</p>}
+                            </div>
+                        ))}
+                     </div>
+                </CardContent>
+                <Separator />
+                <CardFooter className="p-4 flex flex-col items-stretch gap-2">
+                    <div className="flex justify-between font-bold">
+                        <span>Total</span>
+                        <span>{formatCurrency(order.total)}</span>
+                    </div>
+                    {nextStatus && (
+                        <div className="flex items-center gap-2">
+                            <Button className="flex-grow" onClick={() => onStatusChange(order.id, nextStatus)}>
+                                {order.status === 'Baru' && 'Terima & Siapkan'}
+                                {order.status === 'Disiapkan' && 'Tandai Siap Ambil'}
+                                {order.status === 'Siap Diambil' && 'Selesaikan Pesanan'}
+                            </Button>
+                             {(order.status === 'Baru' || order.status === 'Disiapkan') && (
+                                <Button variant="destructive" size="icon" onClick={() => setIsCancelDialogOpen(true)}>
+                                    <XCircle className="h-4 w-4" />
+                                </Button>
+                             )}
+                        </div>
+                    )}
+                    {order.status === 'Selesai' && (
+                        <div className="flex items-center justify-center text-sm text-green-600 gap-2 pt-2">
+                            <CheckCircle className="h-4 w-4" />
+                            <span>Pesanan Selesai</span>
+                        </div>
+                    )}
+                    {order.status === 'Dibatalkan' && (
+                         <TooltipProvider>
+                            <Tooltip>
+                                <TooltipTrigger asChild>
+                                    <div className="flex items-center justify-center text-sm text-destructive gap-2 pt-2">
+                                        <Ban className="h-4 w-4" />
+                                        <span>Pesanan Dibatalkan</span>
+                                    </div>
+                                </TooltipTrigger>
+                                {order.cancellationReason && (
+                                    <TooltipContent>
+                                        <p>Alasan: {order.cancellationReason}</p>
+                                    </TooltipContent>
+                                )}
+                            </Tooltip>
+                         </TooltipProvider>
+                    )}
+                </CardFooter>
+            </Card>
+             <CancelOrderDialog 
+                order={order} 
+                isOpen={isCancelDialogOpen} 
+                onOpenChange={setIsCancelDialogOpen}
+                onConfirm={handleCancelConfirm}
+            />
+        </>
     );
 };
 
@@ -135,7 +238,7 @@ export default function OnlineOrdersPage() {
                             title={col.title}
                             orders={onlineOrders
                                 .filter(o => o.status === col.status)
-                                .sort((a,b) => a.timestamp.getTime() - b.timestamp.getTime())
+                                .sort((a,b) => b.timestamp.getTime() - a.timestamp.getTime())
                             }
                             onStatusChange={updateOnlineOrderStatus}
                         />

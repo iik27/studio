@@ -31,6 +31,7 @@ interface DataContextType {
     refundSale: (saleId: string, reason: string) => { restoredItems: { name: string; quantity: number }[] } | null;
     setAppSettings: React.Dispatch<React.SetStateAction<AppSettings>>;
     updateOnlineOrderStatus: (orderId: string, newStatus: OnlineOrderStatus) => void;
+    cancelOnlineOrder: (orderId: string, reason: string) => boolean;
     updateOrderItemNotes: (orderItemId: string, notes: string) => void;
 }
 
@@ -114,7 +115,7 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
         setBundles(prev => [newBundle, ...prev]);
     };
     const updateBundle = (id: string, updatedBundle: Partial<Omit<ProductBundle, 'id' | 'type'>>) => {
-        setBundles(prev => prev.map(b => b.id === id ? { ...b, ...updatedBundle } : b));
+        setBundles(prev => prev.map(b => b.id === id ? { ...b, ...updatedBundle, id: b.id, type: 'bundle' } : b));
     };
     const deleteBundle = (id: string) => {
         setBundles(prev => prev.filter(b => b.id !== id));
@@ -154,9 +155,39 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
             }
         });
     }, [products, updateProduct]);
+    
+    const restoreStock = useCallback((items: (OrderItem | OnlineOrderItem)[]) => {
+      let restoredItems: { name: string; quantity: number }[] = [];
+        
+        items.forEach(orderItem => {
+            if (orderItem.item.type === 'product') {
+                const product = products.find(p => p.id === orderItem.item.id);
+                if (product) {
+                    updateProduct(orderItem.item.id, {
+                        stock: product.stock + orderItem.quantity
+                    });
+                    restoredItems.push({ name: product.name, quantity: orderItem.quantity });
+                }
+            } else if (orderItem.item.type === 'bundle' && orderItem.selectedBundleProducts) {
+                 // Restore stock for products within a bundle
+                Object.values(orderItem.selectedBundleProducts).forEach(category => {
+                    Object.values(category).forEach(({ product: bundledProduct, quantity }) => {
+                         const originalProduct = products.find(p => p.id === bundledProduct.id);
+                         if (originalProduct) {
+                            const restoredQuantity = quantity * orderItem.quantity;
+                            updateProduct(originalProduct.id, {
+                                stock: originalProduct.stock + restoredQuantity
+                            });
+                            restoredItems.push({ name: originalProduct.name, quantity: restoredQuantity });
+                         }
+                    });
+                });
+            }
+        });
+        return restoredItems;
+    }, [products, updateProduct]);
 
     const refundSale = useCallback((saleId: string, reason: string) => {
-        let restoredItems: { name: string; quantity: number }[] = [];
         let saleToRefund: Sale | undefined;
 
         const updatedSales = sales.map(sale => {
@@ -169,46 +200,20 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
 
         if (saleToRefund) {
             setSales(updatedSales);
-            
-            // Restore stock and collect item info for notification
-            saleToRefund.items.forEach(orderItem => {
-                if (orderItem.item.type === 'product') {
-                    const product = products.find(p => p.id === orderItem.item.id);
-                    if (product) {
-                        updateProduct(orderItem.item.id, {
-                            stock: product.stock + orderItem.quantity
-                        });
-                        restoredItems.push({ name: product.name, quantity: orderItem.quantity });
-                    }
-                } else if (orderItem.item.type === 'bundle' && orderItem.selectedBundleProducts) {
-                     // Restore stock for products within a bundle
-                    Object.values(orderItem.selectedBundleProducts).forEach(category => {
-                        Object.values(category).forEach(({ product: bundledProduct, quantity }) => {
-                             const originalProduct = products.find(p => p.id === bundledProduct.id);
-                             if (originalProduct) {
-                                const restoredQuantity = quantity * orderItem.quantity;
-                                updateProduct(originalProduct.id, {
-                                    stock: originalProduct.stock + restoredQuantity
-                                });
-                                restoredItems.push({ name: originalProduct.name, quantity: restoredQuantity });
-                             }
-                        });
-                    });
-                }
-            });
+            const restoredItems = restoreStock(saleToRefund.items);
             return { restoredItems };
         }
         return null;
-    }, [sales, products, updateProduct]);
+    }, [sales, restoreStock]);
 
 
     const updateOnlineOrderStatus = useCallback((orderId: string, newStatus: OnlineOrderStatus) => {
         const order = onlineOrders.find(o => o.id === orderId);
         if (!order || order.status === newStatus) return;
 
-        // Decrease stock only when moving to "Disiapkan"
+        // Decrease stock only when moving to "Disiapkan" from "Baru"
         if (newStatus === 'Disiapkan' && order.status === 'Baru') {
-            setProducts(currentProducts => {
+             setProducts(currentProducts => {
                 const newProducts = [...currentProducts];
                 for (const onlineItem of order.items) {
                     if (onlineItem.item.type === 'product') {
@@ -239,6 +244,25 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
         
         setOnlineOrders(prev => prev.map(o => o.id === orderId ? { ...o, status: newStatus } : o));
     }, [onlineOrders]);
+    
+    const cancelOnlineOrder = useCallback((orderId: string, reason: string) => {
+        const orderToCancel = onlineOrders.find(o => o.id === orderId);
+        if (!orderToCancel || orderToCancel.status === 'Selesai' || orderToCancel.status === 'Dibatalkan') {
+            return false;
+        }
+
+        // Restore stock if the order was already in 'Disiapkan' status
+        if (orderToCancel.status === 'Disiapkan') {
+            restoreStock(orderToCancel.items);
+        }
+
+        // Mark the order as cancelled
+        setOnlineOrders(prev => prev.map(o => 
+            o.id === orderId ? { ...o, status: 'Dibatalkan', cancellationReason: reason } : o
+        ));
+        
+        return true;
+    }, [onlineOrders, restoreStock]);
 
     const updateOrderItemNotes = (orderItemId: string, notes: string) => {
         // This function will be implemented on the page level
@@ -266,6 +290,7 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
         refundSale,
         setAppSettings,
         updateOnlineOrderStatus,
+        cancelOnlineOrder,
         updateOrderItemNotes,
     };
 
