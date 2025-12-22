@@ -68,68 +68,43 @@ export default function POSPage() {
   }, [lastCompletedSale]);
 
   const subtotal = useMemo(() => {
-    return orderItems.reduce((acc, item) => acc + (item.finalPrice * item.quantity), 0);
+    // Recalculate subtotal based on original prices, before any discounts
+    return orderItems.reduce((acc, item) => acc + (item.item.price * item.quantity), 0);
   }, [orderItems]);
 
+  const total = useMemo(() => {
+    // Total is calculated from final prices in orderItems, which may be adjusted by BOGO
+    const preTaxTotal = orderItems.reduce((acc, item) => acc + (item.finalPrice * item.quantity), 0);
+    const fixedPercentageDiscount = appliedVoucher?.type === 'fixed' || appliedVoucher?.type === 'percentage' ? discount : 0;
+    const preTaxAndDiscountTotal = preTaxTotal - fixedPercentageDiscount;
+    const taxAmount = appSettings.isTaxEnabled ? preTaxAndDiscountTotal * 0.11 : 0;
+    return preTaxAndDiscountTotal + taxAmount;
+  }, [orderItems, discount, appSettings.isTaxEnabled, appliedVoucher]);
+  
   const tax = useMemo(() => {
+    const preTaxTotal = orderItems.reduce((acc, item) => acc + (item.finalPrice * item.quantity), 0);
+     const fixedPercentageDiscount = appliedVoucher?.type === 'fixed' || appliedVoucher?.type === 'percentage' ? discount : 0;
+    const preTaxAndDiscountTotal = preTaxTotal - fixedPercentageDiscount;
     if (!appSettings.isTaxEnabled) return 0;
-    return subtotal * 0.11;
-  }, [subtotal, appSettings.isTaxEnabled]);
+    return preTaxAndDiscountTotal * 0.11;
+  }, [orderItems, discount, appSettings.isTaxEnabled, appliedVoucher]);
 
-  const calculateDiscount = useCallback((voucher: Voucher | null, currentSubtotal: number, currentItems: OrderItem[]): number => {
+
+  const calculateDiscount = useCallback((voucher: Voucher, currentSubtotal: number, currentItems: OrderItem[]): number => {
     if (!voucher) return 0;
     switch (voucher.type) {
         case 'fixed':
             return voucher.value;
         case 'percentage':
-            return currentSubtotal * (voucher.value / 100);
+            // Percentage discount should apply to the subtotal of non-BOGO-affected items
+            return currentItems.reduce((acc, item) => acc + item.finalPrice * item.quantity, 0) * (voucher.value / 100);
         case 'bogo':
-            const bogoItem = currentItems.find(item => item.item.type === 'product' && item.item.id === voucher.bogoProductId);
-            const bogoProduct = products.find(p => p.id === voucher.bogoProductId);
-            if (bogoItem && bogoProduct && voucher.bogoBuy && voucher.bogoGet) {
-                // Number of times the BOGO offer is triggered
-                const bogoSets = Math.floor(bogoItem.quantity / (voucher.bogoBuy + voucher.bogoGet));
-                // Total free items from the triggered sets
-                const freeItemsFromSets = bogoSets * voucher.bogoGet;
-                // Check remaining items after full sets are accounted for
-                const remainingItems = bogoItem.quantity % (voucher.bogoBuy + voucher.bogoGet);
-                // Check if remaining items are enough for one more 'get'
-                const additionalFreeItems = remainingItems >= voucher.bogoBuy ? Math.min(voucher.bogoGet, remainingItems - voucher.bogoBuy) : 0;
-                
-                const totalFreeItems = freeItemsFromSets + additionalFreeItems;
-
-                if (totalFreeItems > 0) {
-                    return totalFreeItems * bogoProduct.price;
-                }
-            }
+            // BOGO discount is handled by changing finalPrice, so we return 0 here for the generic discount.
             return 0;
         default:
             return 0;
     }
-  }, [products]);
-
-  const total = useMemo(() => subtotal - discount + tax, [subtotal, discount, tax]);
-
-  const suggestedVouchers = useMemo(() => {
-    const now = new Date();
-    const currentDay = now.getDay();
-    const currentHour = now.getHours();
-
-    return vouchers.filter(v => {
-      if (!v.isActive) return false;
-      
-      if (v.minPurchase && subtotal < v.minPurchase) return false;
-      if (v.validDays && v.validDays.length > 0 && !v.validDays.includes(currentDay)) return false;
-      if (v.validFromHour !== undefined && currentHour < v.validFromHour) return false;
-      if (v.validToHour !== undefined && currentHour >= v.validToHour) return false;
-      if (v.type === 'bogo' && !orderItems.some(item => item.item.type === 'product' && item.item.id === v.bogoProductId)) return false;
-      
-      const potentialDiscount = calculateDiscount(v, subtotal, orderItems);
-      if (potentialDiscount <= 0) return false;
-
-      return true;
-    });
-  }, [subtotal, orderItems, calculateDiscount, vouchers]);
+  }, []);
 
   const handleApplyVoucher = useCallback(() => {
     if (!voucherCode) return;
@@ -145,7 +120,10 @@ export default function POSPage() {
         toast({ variant: 'destructive', title: 'Voucher tidak valid atau kedaluwarsa' });
         return;
     }
-    if (voucher.minPurchase && subtotal < voucher.minPurchase) {
+    
+    const preDiscountSubtotal = orderItems.reduce((acc, item) => acc + item.item.price * item.quantity, 0);
+
+    if (voucher.minPurchase && preDiscountSubtotal < voucher.minPurchase) {
         toast({ variant: 'destructive', title: `Minimal pembelian ${formatCurrency(voucher.minPurchase)}` });
         return;
     }
@@ -164,31 +142,83 @@ export default function POSPage() {
         toast({ variant: 'destructive', title: 'Voucher sudah tidak berlaku jam ini' });
         return;
     }
-
-    const calculatedDiscount = calculateDiscount(voucher, subtotal, orderItems);
-    if (calculatedDiscount > 0) {
-        setAppliedVoucher(voucher);
-        setDiscount(calculatedDiscount);
-        toast({ title: 'Voucher berhasil diterapkan!' });
+    
+    const potentialDiscount = calculateDiscount(voucher, preDiscountSubtotal, orderItems);
+    
+    if (voucher.type === 'bogo') {
+      const bogoItem = orderItems.find(item => item.item.type === 'product' && item.item.id === voucher.bogoProductId);
+      const canApply = bogoItem && voucher.bogoBuy && bogoItem.quantity >= voucher.bogoBuy;
+      if (!canApply) {
+         toast({ variant: 'destructive', title: 'Voucher tidak dapat diterapkan pada pesanan ini' });
+         return;
+      }
     } else {
-        toast({ variant: 'destructive', title: 'Voucher tidak dapat diterapkan pada pesanan ini' });
+        if (potentialDiscount <= 0) {
+            toast({ variant: 'destructive', title: 'Voucher tidak dapat diterapkan pada pesanan ini' });
+            return;
+        }
     }
-  }, [voucherCode, subtotal, orderItems, calculateDiscount, toast, vouchers]);
+    
+    setAppliedVoucher(voucher);
+    toast({ title: 'Voucher berhasil diterapkan!' });
+
+  }, [voucherCode, orderItems, calculateDiscount, toast, vouchers]);
 
   const handleRemoveVoucher = () => {
     setAppliedVoucher(null);
     setDiscount(0);
     setVoucherCode('');
+    // Reset all final prices to original prices
+    setOrderItems(currentItems => currentItems.map(item => ({
+      ...item,
+      finalPrice: item.item.price
+    })));
     toast({ title: 'Voucher dihapus', variant: 'default' });
   };
 
 
   useEffect(() => {
+    let newDiscount = 0;
+    let newItems = orderItems.map(item => ({ ...item, finalPrice: item.item.price }));
+
     if (appliedVoucher) {
-        const newDiscount = calculateDiscount(appliedVoucher, subtotal, orderItems);
-        setDiscount(newDiscount);
+        if (appliedVoucher.type === 'bogo' && appliedVoucher.bogoProductId && appliedVoucher.bogoBuy && appliedVoucher.bogoGet) {
+            const { bogoProductId, bogoBuy, bogoGet } = appliedVoucher;
+            const bogoItemIndex = newItems.findIndex(i => i.item.type === 'product' && i.item.id === bogoProductId);
+
+            if (bogoItemIndex !== -1) {
+                const bogoItem = newItems[bogoItemIndex];
+                const sets = Math.floor(bogoItem.quantity / (bogoBuy + bogoGet));
+                const remaining = bogoItem.quantity % (bogoBuy + bogoGet);
+                let freeItems = sets * bogoGet;
+                if (remaining >= bogoBuy) {
+                    freeItems += Math.min(bogoGet, remaining - bogoBuy);
+                }
+
+                if (freeItems > 0) {
+                    const originalPrice = bogoItem.item.price;
+                    const paidQty = bogoItem.quantity - freeItems;
+                    const newAveragePrice = (paidQty * originalPrice) / bogoItem.quantity;
+                    newItems[bogoItemIndex] = { ...bogoItem, finalPrice: newAveragePrice };
+                }
+            }
+        } else {
+            // For fixed or percentage, calculate discount on current items
+            const currentSubtotal = newItems.reduce((acc, item) => acc + item.finalPrice * item.quantity, 0);
+            newDiscount = calculateDiscount(appliedVoucher, currentSubtotal, newItems);
+        }
     }
-  }, [subtotal, appliedVoucher, orderItems, calculateDiscount]);
+    
+    setDiscount(newDiscount);
+    // Use a functional update to prevent stale state issues, comparing old and new states.
+    setOrderItems(currentOrderItems => {
+      if (JSON.stringify(currentOrderItems) !== JSON.stringify(newItems)) {
+        return newItems;
+      }
+      return currentOrderItems;
+    });
+
+}, [subtotal, appliedVoucher, orderItems, calculateDiscount]); // Depend on orderItems to re-evaluate when quantity changes
 
 
   const handleProductSelect = (item: Product | ProductBundle) => {
@@ -279,14 +309,17 @@ export default function POSPage() {
   };
 
   const handleConfirmPayment = (paymentMethod: 'Cash' | 'Credit Card' | 'E-Wallet', paidAmount: number) => {
+    const finalSubtotal = orderItems.reduce((acc, item) => acc + (item.item.price * item.quantity), 0);
+    const finalTotalDiscount = finalSubtotal - orderItems.reduce((acc, item) => acc + (item.finalPrice * item.quantity), 0) + discount;
+
     const newSale: Sale = {
       id: `sale-${Date.now()}`,
       timestamp: new Date(),
       items: orderItems,
-      subtotal,
+      subtotal: finalSubtotal,
       tax,
       total,
-      discount: discount,
+      discount: finalTotalDiscount,
       paymentMethod,
       cashierId: 'user-1',
       cashierName: 'Admin',
@@ -316,6 +349,9 @@ export default function POSPage() {
     if (activeCategory === 'Paket') return item.type === 'bundle';
     return item.type === 'product' && item.category === activeCategory;
   });
+  
+  const totalDiscount = subtotal - orderItems.reduce((acc, item) => acc + item.finalPrice * item.quantity, 0) + discount;
+
 
   return (
     <>
@@ -355,7 +391,7 @@ export default function POSPage() {
               onEditNotes={(item) => setEditingNotesFor(item)}
               subtotal={subtotal}
               tax={tax}
-              discount={discount}
+              discount={totalDiscount}
               total={total}
               isTaxEnabled={appSettings.isTaxEnabled}
               voucherCode={voucherCode}
@@ -396,7 +432,7 @@ export default function POSPage() {
         items={orderItems}
         subtotal={subtotal}
         tax={tax}
-        discount={discount}
+        discount={totalDiscount}
         total={total}
         isTaxEnabled={appSettings.isTaxEnabled}
         onConfirmPayment={handleConfirmPayment}
