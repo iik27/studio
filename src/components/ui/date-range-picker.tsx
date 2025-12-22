@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { format, subDays, startOfMonth, endOfMonth, startOfYear, endOfYear, subMonths } from 'date-fns';
+import { format } from 'date-fns';
 import { Calendar as CalendarIcon } from 'lucide-react';
 import { DateRange } from 'react-day-picker';
 
@@ -13,23 +13,11 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover';
-import { Separator } from './separator';
 
 interface DateRangePickerProps extends React.HTMLAttributes<HTMLDivElement> {
   date: DateRange | undefined;
   setDate: (date: DateRange | undefined) => void;
 }
-
-const datePresets = [
-    { label: 'Hari Ini', range: { from: new Date(), to: new Date() } },
-    { label: 'Kemarin', range: { from: subDays(new Date(), 1), to: subDays(new Date(), 1) } },
-    { label: '7 Hari Terakhir', range: { from: subDays(new Date(), 6), to: new Date() } },
-    { label: '30 Hari Terakhir', range: { from: subDays(new Date(), 29), to: new Date() } },
-    { label: 'Bulan Ini', range: { from: startOfMonth(new Date()), to: endOfMonth(new Date()) } },
-    { label: 'Bulan Lalu', range: { from: startOfMonth(subMonths(new Date(), 1)), to: endOfMonth(subMonths(new Date(), 1)) } },
-    { label: 'Tahun Ini', range: { from: startOfYear(new Date()), to: endOfYear(new Date()) } },
-]
-
 
 export function DateRangePicker({
   className,
@@ -63,29 +51,15 @@ export function DateRangePicker({
             )}
           </Button>
         </PopoverTrigger>
-        <PopoverContent className="w-auto p-0 flex" align="end">
-          <div className="flex flex-col space-y-1 p-2 border-r">
-            {datePresets.map(preset => (
-                <Button 
-                    key={preset.label}
-                    variant="ghost" 
-                    className="justify-start"
-                    onClick={() => setDate(preset.range)}
-                >
-                    {preset.label}
-                </Button>
-            ))}
-          </div>
-          <div className='flex flex-col'>
-            <Calendar
-                initialFocus
-                mode="range"
-                defaultMonth={date?.from}
-                selected={date}
-                onSelect={setDate}
-                numberOfMonths={2}
-            />
-          </div>
+        <PopoverContent className="w-auto p-0" align="end">
+          <Calendar
+            initialFocus
+            mode="range"
+            defaultMonth={date?.from}
+            selected={date}
+            onSelect={setDate}
+            numberOfMonths={2}
+          />
         </PopoverContent>
       </Popover>
     </div>
