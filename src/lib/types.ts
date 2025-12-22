@@ -1,3 +1,4 @@
+
 import type { LucideIcon } from "lucide-react";
 
 export type User = {
@@ -147,23 +148,16 @@ export interface AppSettings {
 export type OnlineOrderSource = 'GoFood' | 'GrabFood' | 'Web';
 export type OnlineOrderStatus = 'Baru' | 'Disiapkan' | 'Siap Diambil' | 'Selesai' | 'Dibatalkan';
 
-export interface OnlineOrderItem {
-    id: string;
-    item: Product | ProductBundle;
-    quantity: number;
-    price: number;
-    notes?: string;
-    selectedBundleProducts?: SelectedBundleProduct;
-}
-
 export interface OnlineOrder {
     id: string;
     orderNumber: string;
     customerName: string;
     source: OnlineOrderSource;
     status: OnlineOrderStatus;
-    items: OnlineOrderItem[];
+    items: OrderItem[];
     total: number;
     timestamp: Date;
     cancellationReason?: string;
 }
+
+    

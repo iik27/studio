@@ -131,7 +131,7 @@ export const columns: ColumnDef<Voucher>[] = [
                 icon = <Gift className="h-4 w-4 text-primary" />;
                 break;
             case 'bogo':
-                detail = `Beli ${voucher.bogoBuy} Gratis ${voucher.bogoGet}`;
+                detail = `Beli X Gratis Y`;
                 icon = <ShoppingBag className="h-4 w-4 text-primary" />;
                 break;
         }

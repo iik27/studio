@@ -171,7 +171,7 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
         });
     }, [products, updateProduct]);
     
-    const restoreStock = useCallback((items: (OrderItem | OnlineOrderItem)[]) => {
+    const restoreStock = useCallback((items: OrderItem[]) => {
       let restoredItems: { name: string; quantity: number }[] = [];
         
         items.forEach(orderItem => {
@@ -320,3 +320,5 @@ export function useData() {
     }
     return context;
 }
+
+    
