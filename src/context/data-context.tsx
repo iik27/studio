@@ -226,40 +226,33 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
     const updateOnlineOrderStatus = useCallback((orderId: string, newStatus: OnlineOrderStatus) => {
         const order = onlineOrders.find(o => o.id === orderId);
         if (!order || order.status === newStatus) return;
-
-        // Decrease stock only when moving to "Disiapkan" from "Baru"
-        if (newStatus === 'Disiapkan' && order.status === 'Baru') {
-             setProducts(currentProducts => {
-                const newProducts = [...currentProducts];
-                for (const onlineItem of order.items) {
-                    if (onlineItem.item.type === 'product') {
-                        const productIndex = newProducts.findIndex(p => p.id === onlineItem.item.id);
-                        if (productIndex !== -1) {
-                            newProducts[productIndex] = {
-                                ...newProducts[productIndex],
-                                stock: newProducts[productIndex].stock - onlineItem.quantity,
-                            };
-                        }
-                    } else if (onlineItem.item.type === 'bundle' && onlineItem.selectedBundleProducts) {
-                         Object.values(onlineItem.selectedBundleProducts).forEach(category => {
-                            Object.values(category).forEach(({ product: bundledProduct, quantity }) => {
-                                const productIndex = newProducts.findIndex(p => p.id === bundledProduct.id);
-                                if (productIndex !== -1) {
-                                    newProducts[productIndex] = {
-                                        ...newProducts[productIndex],
-                                        stock: newProducts[productIndex].stock - (quantity * onlineItem.quantity),
-                                    };
-                                }
-                            });
-                        });
-                    }
-                }
-                return newProducts;
-            });
+        
+        // If order is completed, create a corresponding sale record
+        if (newStatus === 'Selesai' && order.status !== 'Selesai') {
+            const newSale: Sale = {
+                id: order.id,
+                timestamp: order.timestamp,
+                items: order.items,
+                subtotal: order.total, // Assuming online order total is pre-tax and pre-discount from platform
+                tax: 0, // Assuming tax is handled by platform
+                discount: 0, // Assuming discounts are handled by platform
+                total: order.total,
+                paymentMethod: 'E-Wallet', // Default for online orders
+                cashierId: 'online',
+                cashierName: order.source,
+                status: 'Completed',
+            };
+            addSale(newSale);
         }
         
+        // Restore stock if order is cancelled after being prepared
+        if (newStatus === 'Dibatalkan' && order.status === 'Disiapkan') {
+            restoreStock(order.items);
+        }
+
+        // Update the status of the online order
         setOnlineOrders(prev => prev.map(o => o.id === orderId ? { ...o, status: newStatus } : o));
-    }, [onlineOrders]);
+    }, [onlineOrders, addSale, restoreStock]);
     
     const cancelOnlineOrder = useCallback((orderId: string, reason: string) => {
         const orderToCancel = onlineOrders.find(o => o.id === orderId);
@@ -267,18 +260,16 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
             return false;
         }
 
-        // Restore stock if the order was already in 'Disiapkan' status
-        if (orderToCancel.status === 'Disiapkan') {
-            restoreStock(orderToCancel.items);
-        }
-
         // Mark the order as cancelled
+        updateOnlineOrderStatus(orderId, 'Dibatalkan');
+        
+        // Add cancellation reason separately as updateOnlineOrderStatus doesn't handle it
         setOnlineOrders(prev => prev.map(o => 
-            o.id === orderId ? { ...o, status: 'Dibatalkan', cancellationReason: reason } : o
+            o.id === orderId ? { ...o, cancellationReason: reason } : o
         ));
         
         return true;
-    }, [onlineOrders, restoreStock]);
+    }, [onlineOrders, updateOnlineOrderStatus]);
 
     const updateOrderItemNotes = (orderItemId: string, notes: string) => {
         // This function will be implemented on the page level
@@ -330,5 +321,3 @@ export function useData() {
     }
     return context;
 }
-
-    
