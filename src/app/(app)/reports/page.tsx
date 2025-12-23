@@ -1,20 +1,59 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useData } from '@/context/data-context';
 import { Product, ProductBundle } from '@/lib/types';
 import { DataTable } from '@/components/products/data-table';
 import { columns, ProductPerformance } from '@/components/reports/product-performance-columns';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { subDays, startOfDay, endOfDay, isWithinInterval } from 'date-fns';
+import ReportStatsCards from '@/components/reports/report-stats-cards';
+
+type DateRangeOption = 'today' | '7d' | '30d' | 'all';
+
+const dateRangeOptions: { value: DateRangeOption, label: string }[] = [
+    { value: 'today', label: 'Hari Ini' },
+    { value: '7d', label: '7 Hari' },
+    { value: '30d', label: '30 Hari' },
+    { value: 'all', label: 'Semua' },
+];
 
 export default function ReportsPage() {
   const { sales, products, bundles } = useData();
+  const [dateRange, setDateRange] = useState<DateRangeOption>('30d');
+
+  const filteredSales = useMemo(() => {
+    if (dateRange === 'all') return sales.filter(s => s.status !== 'Refunded');
+
+    const now = new Date();
+    let startDate: Date;
+
+    switch (dateRange) {
+        case 'today':
+            startDate = startOfDay(now);
+            break;
+        case '7d':
+            startDate = startOfDay(subDays(now, 6));
+            break;
+        case '30d':
+            startDate = startOfDay(subDays(now, 29));
+            break;
+        default:
+            startDate = startOfDay(subDays(now, 29));
+    }
+    
+    const interval = { start: startDate, end: endOfDay(now) };
+
+    return sales.filter(sale => 
+        sale.status !== 'Refunded' && isWithinInterval(new Date(sale.timestamp), interval)
+    );
+  }, [sales, dateRange]);
 
   const productPerformanceData: ProductPerformance[] = useMemo(() => {
     const performanceMap: { [id: string]: ProductPerformance } = {};
     const allItems: (Product | ProductBundle)[] = [...products, ...bundles];
 
-    // Initialize map with all products and bundles
     allItems.forEach(item => {
       performanceMap[item.id] = {
         id: item.id,
@@ -27,12 +66,12 @@ export default function ReportsPage() {
       };
     });
 
-    sales.forEach(sale => {
-      if (sale.status === 'Refunded') return;
-
+    filteredSales.forEach(sale => {
       const productsInSale = new Set<string>();
 
       sale.items.forEach(orderItem => {
+        if (orderItem.isFreebie) return;
+
         const processProduct = (productId: string, quantity: number, price: number) => {
             if (!performanceMap[productId]) return;
 
@@ -44,47 +83,65 @@ export default function ReportsPage() {
                 productsInSale.add(productId);
             }
         };
-
-        if (orderItem.item.type === 'product' || !orderItem.item.type) {
+        
+        if (orderItem.item.type === 'bundle') {
+            // Track the sale of the bundle itself
             processProduct(orderItem.item.id, orderItem.quantity, orderItem.finalPrice);
-        } else if (orderItem.item.type === 'bundle' && orderItem.selectedBundleProducts) {
-             Object.values(orderItem.selectedBundleProducts).forEach(category => {
-                Object.values(category).forEach(({ product: bundledProduct, quantity }) => {
-                    // For bundles, we track the individual items sold within them
-                    // Revenue contribution is tricky, so for simplicity, we don't add to revenue here to avoid double counting
-                    if (performanceMap[bundledProduct.id]) {
-                        performanceMap[bundledProduct.id].quantitySold += quantity * orderItem.quantity;
-                        if (!productsInSale.has(bundledProduct.id)) {
-                             performanceMap[bundledProduct.id].transactionCount += 1;
-                             productsInSale.add(bundledProduct.id);
+
+            // Track individual products within the bundle for quantity, but not revenue (to avoid double counting)
+            if (orderItem.selectedBundleProducts) {
+                Object.values(orderItem.selectedBundleProducts).forEach(category => {
+                    Object.values(category).forEach(({ product: bundledProduct, quantity }) => {
+                        if (performanceMap[bundledProduct.id]) {
+                            performanceMap[bundledProduct.id].quantitySold += quantity * orderItem.quantity;
+                            if (!productsInSale.has(bundledProduct.id)) {
+                                 performanceMap[bundledProduct.id].transactionCount += 1;
+                                 productsInSale.add(bundledProduct.id);
+                            }
                         }
-                    }
+                    });
                 });
-            });
-            // Also track the sale of the bundle itself
-            if(performanceMap[orderItem.item.id]) {
-                 performanceMap[orderItem.item.id].quantitySold += orderItem.quantity;
-                 performanceMap[orderItem.item.id].revenue += orderItem.finalPrice * orderItem.quantity;
-                 if (!productsInSale.has(orderItem.item.id)) {
-                    performanceMap[orderItem.item.id].transactionCount += 1;
-                    productsInSale.add(orderItem.item.id);
-                }
             }
+        } else {
+             // For regular products
+            processProduct(orderItem.item.id, orderItem.quantity, orderItem.finalPrice);
         }
       });
     });
-
-    return Object.values(performanceMap);
-  }, [sales, products, bundles]);
+    
+    return Object.values(performanceMap).filter(p => p.quantitySold > 0 || p.revenue > 0);
+  }, [filteredSales, products, bundles]);
 
   return (
     <div className="space-y-6">
-        <h1 className="text-3xl font-bold tracking-tight">Laporan Performa Produk</h1>
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+            <div>
+                <h1 className="text-3xl font-bold tracking-tight">Laporan Performa Produk</h1>
+                 <p className="text-muted-foreground">
+                    Analisis penjualan mendalam berdasarkan rentang waktu yang dipilih.
+                </p>
+            </div>
+            <div className="flex items-center gap-2">
+                {dateRangeOptions.map(option => (
+                    <Button 
+                        key={option.value}
+                        variant={dateRange === option.value ? 'default' : 'outline'}
+                        size="sm"
+                        onClick={() => setDateRange(option.value)}
+                    >
+                        {option.label}
+                    </Button>
+                ))}
+            </div>
+        </div>
+
+        <ReportStatsCards sales={filteredSales} />
+
         <Card>
             <CardHeader>
-                <CardTitle>Analisis Penjualan Produk</CardTitle>
+                <CardTitle>Rincian Performa Item</CardTitle>
                 <CardDescription>
-                    Rincian performa untuk setiap produk dan paket yang dijual.
+                    Detail performa untuk setiap produk dan paket yang dijual dalam periode terpilih.
                 </CardDescription>
             </CardHeader>
             <CardContent>
