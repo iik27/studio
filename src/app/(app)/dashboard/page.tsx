@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useMemo, useState } from 'react';
@@ -50,7 +51,6 @@ export default function DashboardPage() {
     return sales.filter(sale => isWithinInterval(new Date(sale.timestamp), interval));
   }, [sales, dateRange]);
 
-  const allTimeSales = sales;
   const allItems = useMemo(() => [...products, ...bundles], [products, bundles]);
 
   return (
@@ -76,7 +76,7 @@ export default function DashboardPage() {
       <div className="grid gap-6 grid-cols-1 xl:grid-cols-5">
         <div className="xl:col-span-3 space-y-6">
             <SalesChart sales={filteredSales} range={dateRange} />
-            <RecentSales sales={allTimeSales} />
+            <RecentSales sales={filteredSales} />
         </div>
         <div className="xl:col-span-2 space-y-6">
             <TopProducts sales={filteredSales} allItems={allItems} />

@@ -1,3 +1,4 @@
+
 'use client';
 
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
@@ -76,8 +77,17 @@ export default function OrderSummary({
           ) : (
             <div className="space-y-4">
               {regularItems.map((orderItem) => {
-                const appliedBogoVoucher = vouchers.find(v => v.id === appliedVoucher?.id && v.type === 'bogo' && v.bogoBuyProductId === orderItem.item.id);
-                const relatedFreebies = appliedBogoVoucher ? freeItems.filter(freeItem => freeItem.triggeredByVoucherId === appliedBogoVoucher.id) : [];
+                if (!orderItem.item) {
+                  console.error("Order item is missing 'item' property:", orderItem);
+                  return null; // Safeguard against broken data
+                }
+
+                const relatedFreebies = appliedVoucher?.type === 'bogo' 
+                  ? freeItems.filter(freeItem => 
+                      freeItem.triggeredByVoucherId === appliedVoucher.id && 
+                      appliedVoucher.bogoBuyProductId === orderItem.item.id
+                    ) 
+                  : [];
 
                 return (
                   <React.Fragment key={orderItem.id}>
