@@ -1,0 +1,90 @@
+'use client';
+
+import { useMemo } from 'react';
+import Image from 'next/image';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Sale, Product, ProductBundle } from '@/lib/types';
+import { Badge } from '../ui/badge';
+
+interface TopProductsProps {
+  sales: Sale[];
+  allItems: (Product | ProductBundle)[];
+}
+
+export default function TopProducts({ sales, allItems }: TopProductsProps) {
+  const topProducts = useMemo(() => {
+    const productCount: { [key: string]: number } = {};
+
+    sales.forEach(sale => {
+        if (sale.status === 'Refunded') return;
+        
+        sale.items.forEach(orderItem => {
+            const itemId = orderItem.item.id;
+            
+            // For individual products
+            if (orderItem.item.type === 'product' || !orderItem.item.type) {
+                productCount[itemId] = (productCount[itemId] || 0) + orderItem.quantity;
+            } 
+            // For products inside a bundle
+            else if (orderItem.item.type === 'bundle' && orderItem.selectedBundleProducts) {
+                Object.values(orderItem.selectedBundleProducts).forEach(category => {
+                    Object.values(category).forEach(({ product, quantity }) => {
+                        productCount[product.id] = (productCount[product.id] || 0) + (quantity * orderItem.quantity);
+                    });
+                });
+            }
+        });
+    });
+
+    const sortedProducts = Object.entries(productCount)
+      .map(([id, quantity]) => {
+        const product = allItems.find(p => p.id === id);
+        return { ...product, quantity };
+      })
+      .filter(p => p.id) // Filter out any unfound products
+      .sort((a, b) => b.quantity - a.quantity)
+      .slice(0, 5);
+
+    return sortedProducts;
+
+  }, [sales, allItems]);
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Produk Terlaris</CardTitle>
+        <CardDescription>
+          Produk yang paling banyak terjual dalam rentang waktu yang dipilih.
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        {topProducts.length === 0 ? (
+          <div className="flex items-center justify-center h-24">
+            <p className="text-sm text-muted-foreground">Data tidak tersedia.</p>
+          </div>
+        ) : (
+          <div className="space-y-4">
+            {topProducts.map((product, index) => (
+              <div key={product.id || index} className="flex items-center gap-4">
+                <Image
+                  src={product.image || ''}
+                  alt={product.name || 'Produk'}
+                  width={48}
+                  height={48}
+                  className="rounded-md object-cover h-12 w-12"
+                />
+                <div className="flex-1">
+                  <p className="font-medium truncate">{product.name}</p>
+                  <p className="text-sm text-muted-foreground">{product.category}</p>
+                </div>
+                <Badge variant="secondary" className="text-base">
+                  {product.quantity}x
+                </Badge>
+              </div>
+            ))}
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  );
+}

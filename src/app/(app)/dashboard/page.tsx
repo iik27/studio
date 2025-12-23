@@ -10,6 +10,7 @@ import { useData } from '@/context/data-context';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Sale } from '@/lib/types';
+import TopProducts from '@/components/dashboard/top-products';
 
 type DateRangeOption = 'today' | '7d' | '30d' | 'all';
 
@@ -21,7 +22,7 @@ const dateRangeOptions: { value: DateRangeOption, label: string }[] = [
 ];
 
 export default function DashboardPage() {
-  const { sales } = useData();
+  const { sales, products, bundles } = useData();
   const [dateRange, setDateRange] = useState<DateRangeOption>('30d');
 
   const filteredSales = useMemo(() => {
@@ -50,6 +51,7 @@ export default function DashboardPage() {
   }, [sales, dateRange]);
 
   const allTimeSales = sales;
+  const allItems = useMemo(() => [...products, ...bundles], [products, bundles]);
 
   return (
     <div className="space-y-6">
@@ -71,9 +73,14 @@ export default function DashboardPage() {
       
       <StatsCards sales={filteredSales} />
 
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-7">
-        <SalesChart sales={filteredSales} range={dateRange} />
-        <RecentSales sales={allTimeSales} />
+      <div className="grid gap-6 grid-cols-1 xl:grid-cols-5">
+        <div className="xl:col-span-3 space-y-6">
+            <SalesChart sales={filteredSales} range={dateRange} />
+            <RecentSales sales={allTimeSales} />
+        </div>
+        <div className="xl:col-span-2 space-y-6">
+            <TopProducts sales={filteredSales} allItems={allItems} />
+        </div>
       </div>
     </div>
   );
