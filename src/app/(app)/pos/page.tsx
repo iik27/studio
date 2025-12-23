@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect, useMemo, useCallback } from 'react';
@@ -389,7 +390,7 @@ export default function POSPage() {
 
   return (
     <>
-      <div className="grid lg:grid-cols-[1fr_420px] lg:gap-6 h-[calc(100vh-8rem)]">
+      <div className="grid lg:grid-cols-[1fr_380px] lg:gap-6 h-[calc(100vh-8rem)]">
         <div className="lg:col-span-1 flex flex-col min-h-0">
           <div className='flex items-center gap-4 mb-4'>
             <div className="relative flex-grow">
