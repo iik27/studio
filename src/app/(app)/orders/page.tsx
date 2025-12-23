@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useData } from "@/context/data-context";
@@ -200,10 +201,10 @@ const OrderCard = ({ order, onStatusChange }: { order: OnlineOrder, onStatusChan
 
 const OrderColumn = ({ title, orders, onStatusChange }: { title: string, orders: OnlineOrder[], onStatusChange: (id: string, status: OnlineOrderStatus) => void }) => {
     return (
-        <div className="flex flex-col w-[320px] flex-shrink-0 h-full">
+        <div className="flex flex-col min-w-0">
             <h2 className="text-lg font-semibold tracking-tight px-1 pb-2">{title} ({orders.length})</h2>
-            <div className="flex-1 rounded-lg bg-muted/50 p-2 overflow-hidden">
-                <ScrollArea className="h-full">
+            <div className="flex-1 rounded-lg bg-muted/50 p-2">
+                <ScrollArea className="h-[calc(100vh-16rem)]">
                      <div className="space-y-3 pr-3">
                         {orders.length > 0 ? (
                             orders.map(order => <OrderCard key={order.id} order={order} onStatusChange={onStatusChange} />)
@@ -223,15 +224,15 @@ export default function OnlineOrdersPage() {
     const { onlineOrders, updateOnlineOrderStatus } = useData();
 
     return (
-        <div className="h-full flex flex-col">
+        <div className="flex flex-col">
             <div>
                 <h1 className="text-3xl font-bold tracking-tight">Pesanan Online</h1>
                 <p className="text-muted-foreground">
                     Kelola pesanan masuk dari semua platform pengiriman Anda.
                 </p>
             </div>
-            <div className="flex-1 mt-4 overflow-x-auto pb-4">
-                <div className="flex gap-6 h-full">
+            <div className="mt-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6">
                     {statusColumns.map(col => (
                         <OrderColumn 
                             key={col.status}
