@@ -106,7 +106,7 @@ export default function PeakHoursReport({ sales }: { sales: Sale[] }) {
             </CardHeader>
             <CardContent className="pl-2">
                 <ChartContainer config={chartConfig} className="h-[400px] w-full">
-                <BarChart data={chartData} accessibilityLayer onClick={handleBarClick}>
+                <BarChart data={chartData} accessibilityLayer onClick={(e) => handleBarClick(e.activePayload?.[0]?.payload)}>
                     <CartesianGrid vertical={false} />
                     <XAxis
                     dataKey="hour"
@@ -136,7 +136,7 @@ export default function PeakHoursReport({ sales }: { sales: Sale[] }) {
                     />
                     <Bar dataKey="revenue" radius={4}>
                          {chartData.map((entry, index) => (
-                            <Cell key={`cell-${index}`} fill={selectedHour === entry.hour ? 'hsl(var(--primary))' : 'hsl(var(--chart-1))'} />
+                            <Cell key={`cell-${index}`} cursor="pointer" fill={selectedHour === entry.hour ? 'hsl(var(--primary))' : 'hsl(var(--chart-1))'} />
                         ))}
                     </Bar>
                 </BarChart>
