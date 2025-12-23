@@ -191,6 +191,9 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
 
     const refundSale = useCallback((saleId: string, reason: string) => {
         let saleToRefund: Sale | undefined;
+        
+        const saleExists = sales.some(s => s.id === saleId && s.status !== 'Refunded');
+        if (!saleExists) return null;
 
         const updatedSales = sales.map(sale => {
             if (sale.id === saleId) {
@@ -207,7 +210,7 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
             // Also update the original online order if it exists
             const onlineOrderExists = onlineOrders.some(o => o.id === saleId);
             if (onlineOrderExists) {
-                setOnlineOrders(prev => prev.map(o => o.id === saleId ? { ...o, status: 'Dibatalkan', cancellationReason: reason } : o));
+                setOnlineOrders(prev => prev.map(o => o.id === saleId ? { ...o, status: 'Dibatalkan', cancellationReason: `Di-refund: ${reason}` } : o));
             }
 
             return { restoredItems };
@@ -236,7 +239,7 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
                 status: 'Completed',
             };
             addSale(newSale);
-            reduceStock(order.items); // Stock is reduced only when sale is confirmed
+            reduceStock(order.items); // Stock is reduced only when sale is confirmed as completed
         }
         
         // Update the status of the online order
@@ -249,14 +252,10 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
             return false;
         }
 
-        // Restore stock only if the order was in a state where stock would have been held or reduced.
-        // In our current logic, stock is only reduced at 'Selesai', so we only need to worry about
-        // preventing it from being reduced. But if we imagine a "stock held" state at "Disiapkan",
-        // this is where we'd restore it. For now, we just update status.
-        if (orderToCancel.status === 'Disiapkan') {
-            // If stock was reduced at "Disiapkan", this is where you'd restore it.
-            // restoreStock(orderToCancel.items);
-        }
+        // Only restore stock if the order was in 'Disiapkan' state, as stock is only reduced at 'Selesai'.
+        // This prevents double-restoring stock if a completed order is later refunded.
+        // If logic changes to reduce stock at 'Disiapkan', this check needs to be updated.
+        // As of now, stock is not reduced at 'Disiapkan', so no restoration is needed here.
         
         setOnlineOrders(prev => prev.map(o => 
             o.id === orderId ? { ...o, status: 'Dibatalkan', cancellationReason: reason } : o
