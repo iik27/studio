@@ -158,6 +158,7 @@ export interface OnlineOrder {
     total: number;
     timestamp: Date;
     cancellationReason?: string;
+    estimatedFinishTime?: Date;
 }
 
     

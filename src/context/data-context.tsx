@@ -33,6 +33,7 @@ interface DataContextType {
     addSale: (sale: Sale) => void;
     refundSale: (saleId: string, reason: string) => { restoredItems: { name: string; quantity: number }[] } | null;
     setAppSettings: React.Dispatch<React.SetStateAction<AppSettings>>;
+    addOnlineOrder: (order: Omit<OnlineOrder, 'id'>) => void;
     updateOnlineOrderStatus: (orderId: string, newStatus: OnlineOrderStatus) => void;
     cancelOnlineOrder: (orderId: string, reason: string) => boolean;
     updateOrderItemNotes: (orderItemId: string, notes: string) => void;
@@ -151,6 +152,7 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
 
     const reduceStock = useCallback((items: OrderItem[]) => {
         items.forEach(orderItem => {
+            if (orderItem.isFreebie) return;
             if (orderItem.item.type === 'product') {
                 updateProduct(orderItem.item.id, { stock: products.find(p => p.id === orderItem.item.id)!.stock - orderItem.quantity });
             } else if (orderItem.item.type === 'bundle' && orderItem.selectedBundleProducts) {
@@ -167,6 +169,7 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
       let restoredItems: { name: string; quantity: number }[] = [];
         
         items.forEach(orderItem => {
+            // Restore stock for ALL items, including freebies
             if (orderItem.item.type === 'product') {
                 const product = products.find(p => p.id === orderItem.item.id);
                 if (product) {
@@ -218,6 +221,13 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
         return null;
     }, [sales, onlineOrders, restoreStock]);
 
+    const addOnlineOrder = (order: Omit<OnlineOrder, 'id'>) => {
+        const newOrder: OnlineOrder = {
+            ...order,
+            id: `online-${Date.now()}`
+        };
+        setOnlineOrders(prev => [newOrder, ...prev]);
+    };
 
     const updateOnlineOrderStatus = useCallback((orderId: string, newStatus: OnlineOrderStatus) => {
         const order = onlineOrders.find(o => o.id === orderId);
@@ -252,10 +262,8 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
             return false;
         }
 
-        // Only restore stock if the order was in 'Disiapkan' state, as stock is only reduced at 'Selesai'.
-        // This prevents double-restoring stock if a completed order is later refunded.
-        // If logic changes to reduce stock at 'Disiapkan', this check needs to be updated.
-        // As of now, stock is not reduced at 'Disiapkan', so no restoration is needed here.
+        // Stock is reduced at 'Selesai' state. If an order is cancelled before that,
+        // no stock adjustment is needed. The `refundSale` function handles stock restoration for completed & refunded orders.
         
         setOnlineOrders(prev => prev.map(o => 
             o.id === orderId ? { ...o, status: 'Dibatalkan', cancellationReason: reason } : o
@@ -298,6 +306,7 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
         addSale,
         refundSale,
         setAppSettings,
+        addOnlineOrder,
         updateOnlineOrderStatus,
         cancelOnlineOrder,
         updateOrderItemNotes,

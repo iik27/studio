@@ -9,8 +9,8 @@ import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { formatCurrency } from "@/lib/utils";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Grab, Globe, Utensils, CheckCircle, XCircle, Ban } from "lucide-react";
-import React, { useState } from "react";
+import { Grab, Globe, Utensils, CheckCircle, XCircle, Ban, Bell, Clock, Info, User } from "lucide-react";
+import React, { useState, useRef, useEffect } from "react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -25,7 +25,8 @@ import { useToast } from "@/hooks/use-toast";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-
+import { differenceInMinutes, formatDistanceToNow } from "date-fns";
+import { id as localeID } from "date-fns/locale";
 
 const statusColumns: { status: OnlineOrderStatus, title: string }[] = [
     { status: 'Baru', title: 'Pesanan Baru' },
@@ -108,20 +109,52 @@ const OrderCard = ({ order, onStatusChange }: { order: OnlineOrder, onStatusChan
         setIsCancelDialogOpen(false);
     };
 
+    const getFinishTimeInfo = () => {
+        if (!order.estimatedFinishTime || order.status === 'Selesai' || order.status === 'Dibatalkan') return null;
+
+        const now = new Date();
+        const diff = differenceInMinutes(order.estimatedFinishTime, now);
+
+        if (diff < 0) {
+            return {
+                text: `Terlambat ${formatDistanceToNow(order.estimatedFinishTime, { locale: localeID })}`,
+                color: 'text-destructive'
+            }
+        }
+        if (diff < 5) {
+             return {
+                text: `Selesai dalam ${diff + 1} mnt`,
+                color: 'text-amber-600'
+            }
+        }
+        return {
+            text: `Selesai dalam ${diff + 1} mnt`,
+            color: 'text-muted-foreground'
+        }
+    };
+    
+    const finishTimeInfo = getFinishTimeInfo();
+
     return (
         <>
-            <Card className="flex flex-col flex-shrink-0">
+            <Card className="flex flex-col flex-shrink-0 w-full">
                 <CardHeader className="p-4">
-                    <div className="flex justify-between items-start">
-                        <div>
-                            <CardTitle className="text-base">{order.customerName}</CardTitle>
+                    <div className="flex justify-between items-start gap-2">
+                        <div className="flex-grow min-w-0">
+                            <CardTitle className="text-base truncate">{order.customerName}</CardTitle>
                             <CardDescription>{order.orderNumber}</CardDescription>
                         </div>
-                         <Badge variant="outline" className="flex items-center gap-1.5">
+                         <Badge variant="outline" className="flex items-center gap-1.5 flex-shrink-0">
                             <SourceIcon className="h-3 w-3" />
                             {order.source}
                         </Badge>
                     </div>
+                     {finishTimeInfo && (
+                        <div className={`flex items-center gap-2 text-sm font-medium pt-2 ${finishTimeInfo.color}`}>
+                            <Clock className="h-4 w-4" />
+                            <span>{finishTimeInfo.text}</span>
+                        </div>
+                    )}
                 </CardHeader>
                 <Separator />
                 <CardContent className="p-4 flex-grow">
@@ -201,7 +234,7 @@ const OrderCard = ({ order, onStatusChange }: { order: OnlineOrder, onStatusChan
 
 const OrderColumn = ({ title, orders, onStatusChange }: { title: string, orders: OnlineOrder[], onStatusChange: (id: string, status: OnlineOrderStatus) => void }) => {
     return (
-        <div className="flex flex-col min-w-0">
+        <div className="flex flex-col flex-1 min-w-0">
             <h2 className="text-lg font-semibold tracking-tight px-1 pb-2">{title} ({orders.length})</h2>
             <div className="flex-1 rounded-lg bg-muted/50 p-2">
                 <ScrollArea className="h-[calc(100vh-16rem)]">
@@ -221,18 +254,72 @@ const OrderColumn = ({ title, orders, onStatusChange }: { title: string, orders:
 };
 
 export default function OnlineOrdersPage() {
-    const { onlineOrders, updateOnlineOrderStatus } = useData();
+    const { onlineOrders, updateOnlineOrderStatus, addOnlineOrder } = useData();
+    const { toast } = useToast();
+    const audioRef = useRef<HTMLAudioElement>(null);
+    const [previousOrderCount, setPreviousOrderCount] = useState(onlineOrders.length);
+
+    // Simulate new order for notification testing
+    useEffect(() => {
+        const interval = setInterval(() => {
+            const sources: OnlineOrder['source'][] = ['GoFood', 'GrabFood', 'Web'];
+            const newOrder: Omit<OnlineOrder, 'id'> = {
+                orderNumber: `GF-${Math.floor(Math.random() * 90000) + 10000}`,
+                customerName: 'Pelanggan Baru',
+                source: sources[Math.floor(Math.random() * sources.length)],
+                status: 'Baru',
+                items: [{ id: 'item-new', item: { id: 'prod-1', name: 'Espresso', category: 'Kopi', price: 25000, stock: 100, image: '', type: 'product' }, quantity: 1, finalPrice: 25000 }],
+                total: 25000,
+                timestamp: new Date(),
+                estimatedFinishTime: new Date(Date.now() + 15 * 60 * 1000)
+            };
+            // This would be triggered by a webhook in a real app
+            // addOnlineOrder(newOrder); 
+        }, 30000); // Add a new order every 30 seconds for testing
+        return () => clearInterval(interval);
+    }, [addOnlineOrder]);
+    
+    // Effect to detect and notify about new orders
+    useEffect(() => {
+        if (onlineOrders.length > previousOrderCount) {
+            const newOrdersCount = onlineOrders.length - previousOrderCount;
+            if (newOrdersCount > 0) {
+                const latestOrder = onlineOrders[0];
+                
+                // Play sound
+                audioRef.current?.play().catch(error => console.error("Audio play failed:", error));
+                
+                // Show toast
+                toast({
+                    title: (
+                        <div className="flex items-center gap-2 font-bold">
+                            <Bell className="h-5 w-5 text-primary" />
+                            Pesanan Online Baru!
+                        </div>
+                    ),
+                    description: (
+                        <div className="space-y-1 pt-1">
+                           <p className="flex items-center gap-2"><User className="h-4 w-4" /> {latestOrder.customerName}</p>
+                           <p className="flex items-center gap-2"><Info className="h-4 w-4" /> 1x {latestOrder.items[0].item.name} & lainnya</p>
+                        </div>
+                    ),
+                    duration: 10000,
+                });
+            }
+        }
+        setPreviousOrderCount(onlineOrders.length);
+    }, [onlineOrders, previousOrderCount, toast]);
 
     return (
-        <div className="flex flex-col">
+        <div className="flex flex-col h-full">
             <div>
                 <h1 className="text-3xl font-bold tracking-tight">Pesanan Online</h1>
                 <p className="text-muted-foreground">
                     Kelola pesanan masuk dari semua platform pengiriman Anda.
                 </p>
             </div>
-            <div className="mt-4">
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6">
+            <div className="mt-4 flex-1 min-h-0">
+                <div className="flex h-full gap-6">
                     {statusColumns.map(col => (
                         <OrderColumn 
                             key={col.status}
@@ -246,6 +333,7 @@ export default function OnlineOrdersPage() {
                     ))}
                 </div>
             </div>
+            <audio ref={audioRef} src="/notification.mp3" preload="auto" />
         </div>
     );
 }
