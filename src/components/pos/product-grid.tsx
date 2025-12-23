@@ -75,10 +75,10 @@ export default function ProductGrid({ items, onProductSelect, onToggleFavorite }
               </CardContent>
               <div className="flex-grow flex flex-col p-3">
                 <CardHeader className="p-0 flex-grow">
-                  <CardTitle className="text-sm font-medium leading-tight h-10 flex items-center">{item.name}</CardTitle>
+                  <CardTitle className="text-base font-medium leading-tight h-8 flex items-center">{item.name}</CardTitle>
                 </CardHeader>
                 <CardFooter className="p-0 pt-2">
-                  <p className="text-base sm:text-lg font-semibold text-primary">{formatCurrency(item.price)}</p>
+                  <p className="text-base font-semibold text-primary">{formatCurrency(item.price)}</p>
                 </CardFooter>
               </div>
             </Card>
