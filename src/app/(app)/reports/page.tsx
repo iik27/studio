@@ -8,7 +8,8 @@ import { columns, ProductPerformance } from '@/components/reports/product-perfor
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { subDays, startOfDay, endOfDay, isWithinInterval } from 'date-fns';
-import ReportStatsCards from '@/components/reports/report-stats-cards';
+import { FileDown } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
 
 type DateRangeOption = 'today' | '7d' | '30d' | 'all';
 
@@ -22,6 +23,14 @@ const dateRangeOptions: { value: DateRangeOption, label: string }[] = [
 export default function ReportsPage() {
   const { sales, products, bundles } = useData();
   const [dateRange, setDateRange] = useState<DateRangeOption>('30d');
+  const { toast } = useToast();
+
+  const handleExport = () => {
+    toast({
+      title: "Fitur Segera Hadir",
+      description: "Kemampuan untuk mengekspor data ke format XLSX sedang dalam pengembangan.",
+    })
+  }
 
   const filteredSales = useMemo(() => {
     if (dateRange === 'all') return sales.filter(s => s.status !== 'Refunded');
@@ -116,33 +125,41 @@ export default function ReportsPage() {
     <div className="space-y-6">
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
             <div>
-                <h1 className="text-3xl font-bold tracking-tight">Laporan Performa Produk</h1>
+                <h1 className="text-3xl font-bold tracking-tight">Laporan Penjualan</h1>
                  <p className="text-muted-foreground">
-                    Analisis penjualan mendalam berdasarkan rentang waktu yang dipilih.
+                    Data penjualan mendalam untuk diunduh dan dianalisis.
                 </p>
             </div>
             <div className="flex items-center gap-2">
-                {dateRangeOptions.map(option => (
-                    <Button 
-                        key={option.value}
-                        variant={dateRange === option.value ? 'default' : 'outline'}
-                        size="sm"
-                        onClick={() => setDateRange(option.value)}
-                    >
-                        {option.label}
-                    </Button>
-                ))}
+                 <Button variant="outline" onClick={handleExport}>
+                    <FileDown className="mr-2 h-4 w-4" />
+                    Ekspor XLSX
+                </Button>
             </div>
         </div>
-
-        <ReportStatsCards sales={filteredSales} />
-
+        
         <Card>
             <CardHeader>
-                <CardTitle>Rincian Performa Item</CardTitle>
-                <CardDescription>
-                    Detail performa untuk setiap produk dan paket yang dijual dalam periode terpilih.
-                </CardDescription>
+                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                    <div>
+                        <CardTitle>Rincian Performa Item</CardTitle>
+                        <CardDescription>
+                            Pilih rentang waktu untuk melihat performa setiap produk dan paket.
+                        </CardDescription>
+                    </div>
+                     <div className="flex items-center gap-2">
+                        {dateRangeOptions.map(option => (
+                            <Button 
+                                key={option.value}
+                                variant={dateRange === option.value ? 'default' : 'outline'}
+                                size="sm"
+                                onClick={() => setDateRange(option.value)}
+                            >
+                                {option.label}
+                            </Button>
+                        ))}
+                    </div>
+                </div>
             </CardHeader>
             <CardContent>
                  <DataTable
