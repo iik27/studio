@@ -29,7 +29,7 @@ export default function ProductGrid({ items, onProductSelect, onToggleFavorite }
             Tidak ada item yang cocok.
           </div>
         )}
-        {items.map((item) => {
+        {items.map((item, index) => {
           const isOutOfStock = 'stock' in item && item.stock <= 0;
           return (
             <Card
@@ -46,6 +46,7 @@ export default function ProductGrid({ items, onProductSelect, onToggleFavorite }
                   alt={item.name}
                   width={400}
                   height={300}
+                  priority={index < 8} // Prioritaskan 8 gambar pertama
                   data-ai-hint="product image"
                   className="object-cover aspect-[4/3] w-full group-hover:scale-105 transition-transform duration-300"
                 />
