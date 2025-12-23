@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
 import NoSSR from '@/components/lib/no-ssr';
@@ -6,7 +6,12 @@ import NoSSR from '@/components/lib/no-ssr';
 export const metadata: Metadata = {
   title: 'Kasirin',
   description: 'Modern Point of Sale',
-  viewport: 'width=device-width, initial-scale=1, maximum-scale=1',
+};
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  maximumScale: 1,
 };
 
 export default function RootLayout({
