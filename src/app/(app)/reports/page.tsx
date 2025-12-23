@@ -4,12 +4,16 @@ import { useMemo, useState } from 'react';
 import { useData } from '@/context/data-context';
 import { Product, ProductBundle } from '@/lib/types';
 import { DataTable } from '@/components/products/data-table';
-import { columns, ProductPerformance } from '@/components/reports/product-performance-columns';
+import { columns as productPerformanceColumns, ProductPerformance } from '@/components/reports/product-performance-columns';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { subDays, startOfDay, endOfDay, isWithinInterval } from 'date-fns';
-import { FileDown } from 'lucide-react';
+import { FileDown, LineChart, Clock, Calendar } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import SalesSummaryReport from '@/components/reports/sales-summary-report';
+import PeakHoursReport from '@/components/reports/peak-hours-report';
+
 
 type DateRangeOption = 'today' | '7d' | '30d' | 'all';
 
@@ -94,10 +98,7 @@ export default function ReportsPage() {
         };
         
         if (orderItem.item.type === 'bundle') {
-            // Track the sale of the bundle itself
             processProduct(orderItem.item.id, orderItem.quantity, orderItem.finalPrice);
-
-            // Track individual products within the bundle for quantity, but not revenue (to avoid double counting)
             if (orderItem.selectedBundleProducts) {
                 Object.values(orderItem.selectedBundleProducts).forEach(category => {
                     Object.values(category).forEach(({ product: bundledProduct, quantity }) => {
@@ -112,7 +113,6 @@ export default function ReportsPage() {
                 });
             }
         } else {
-             // For regular products
             processProduct(orderItem.item.id, orderItem.quantity, orderItem.finalPrice);
         }
       });
@@ -130,46 +130,64 @@ export default function ReportsPage() {
                     Data penjualan mendalam untuk diunduh dan dianalisis.
                 </p>
             </div>
-            <div className="flex items-center gap-2">
-                 <Button variant="outline" onClick={handleExport}>
+             <div className="flex items-center gap-2">
+                {dateRangeOptions.map(option => (
+                    <Button 
+                        key={option.value}
+                        variant={dateRange === option.value ? 'default' : 'outline'}
+                        size="sm"
+                        onClick={() => setDateRange(option.value)}
+                    >
+                        {option.label}
+                    </Button>
+                ))}
+                <Button variant="outline" onClick={handleExport} size="sm">
                     <FileDown className="mr-2 h-4 w-4" />
-                    Ekspor XLSX
+                    Ekspor
                 </Button>
             </div>
         </div>
         
-        <Card>
-            <CardHeader>
-                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-                    <div>
+        <Tabs defaultValue="item-performance">
+            <TabsList>
+                <TabsTrigger value="item-performance">
+                    <LineChart className="mr-2 h-4 w-4" />
+                    Performa Item
+                </TabsTrigger>
+                <TabsTrigger value="sales-summary">
+                    <Calendar className="mr-2 h-4 w-4" />
+                    Ringkasan Penjualan
+                </TabsTrigger>
+                <TabsTrigger value="peak-hours">
+                    <Clock className="mr-2 h-4 w-4" />
+                    Jam Sibuk
+                </TabsTrigger>
+            </TabsList>
+            <TabsContent value="item-performance">
+                <Card className='mt-4'>
+                    <CardHeader>
                         <CardTitle>Rincian Performa Item</CardTitle>
                         <CardDescription>
-                            Pilih rentang waktu untuk melihat performa setiap produk dan paket.
+                            Analisis performa setiap produk dan paket dalam rentang waktu yang dipilih.
                         </CardDescription>
-                    </div>
-                     <div className="flex items-center gap-2">
-                        {dateRangeOptions.map(option => (
-                            <Button 
-                                key={option.value}
-                                variant={dateRange === option.value ? 'default' : 'outline'}
-                                size="sm"
-                                onClick={() => setDateRange(option.value)}
-                            >
-                                {option.label}
-                            </Button>
-                        ))}
-                    </div>
-                </div>
-            </CardHeader>
-            <CardContent>
-                 <DataTable
-                    columns={columns}
-                    data={productPerformanceData}
-                    filterColumnId="name"
-                    filterPlaceholder="Cari produk atau paket..."
-                />
-            </CardContent>
-        </Card>
+                    </CardHeader>
+                    <CardContent>
+                        <DataTable
+                            columns={productPerformanceColumns}
+                            data={productPerformanceData}
+                            filterColumnId="name"
+                            filterPlaceholder="Cari produk atau paket..."
+                        />
+                    </CardContent>
+                </Card>
+            </TabsContent>
+            <TabsContent value="sales-summary">
+                 <SalesSummaryReport sales={filteredSales} />
+            </TabsContent>
+            <TabsContent value="peak-hours">
+                <PeakHoursReport sales={filteredSales} />
+            </TabsContent>
+        </Tabs>
     </div>
   );
 }
