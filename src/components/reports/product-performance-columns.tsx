@@ -1,3 +1,4 @@
+
 'use client';
 
 import { ColumnDef } from '@tanstack/react-table';
@@ -6,6 +7,7 @@ import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { formatCurrency } from '@/lib/utils';
 import { Badge } from '../ui/badge';
+import { cn } from '@/lib/utils';
 
 export interface ProductPerformance {
   id: string;
@@ -32,13 +34,14 @@ export const columns: ColumnDef<ProductPerformance>[] = [
       const product = row.original;
       return (
         <div className="flex items-center gap-3">
-          <Image
-            src={product.image}
-            alt={product.name}
-            width={40}
-            height={40}
-            className="rounded-md object-cover"
-          />
+          <div className="h-10 w-10 relative flex-shrink-0">
+             <Image
+                src={product.image}
+                alt={product.name}
+                fill
+                className="rounded-md object-cover"
+            />
+          </div>
           <span className="font-medium">{product.name}</span>
         </div>
       );
