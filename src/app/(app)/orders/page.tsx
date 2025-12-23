@@ -130,7 +130,7 @@ const OrderCard = ({ order, onStatusChange }: { order: OnlineOrder, onStatusChan
                             <div key={item.id}>
                                 <div className="flex justify-between">
                                     <p className="font-medium">{item.quantity}x {item.item.name}</p>
-                                    <p className="font-medium">{formatCurrency(item.price * item.quantity)}</p>
+                                    <p className="font-medium">{formatCurrency(item.finalPrice * item.quantity)}</p>
                                 </div>
                                 {item.item.type === 'bundle' && item.selectedBundleProducts && (
                                     <div className='pl-3 mt-1 space-y-0.5 text-xs text-muted-foreground'>
