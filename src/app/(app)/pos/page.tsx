@@ -222,14 +222,14 @@ export default function POSPage() {
             newDiscount = 0; // BOGO has no cash discount
         } else if (appliedVoucher.type === 'fixed' || appliedVoucher.type === 'percentage') {
             const subtotalForDiscount = currentItems.reduce((acc, item) => acc + (item.item.price * item.quantity), 0);
-            if (appliedVoucher.type === 'fixed') {
-                newDiscount = appliedVoucher.value;
-            } else if (appliedVoucher.type === 'percentage') {
-                newDiscount = subtotalForDiscount * (appliedVoucher.value / 100);
-            }
-
-            // Distribute discount proportionally
             if (subtotalForDiscount > 0) {
+                if (appliedVoucher.type === 'fixed') {
+                    newDiscount = appliedVoucher.value;
+                } else if (appliedVoucher.type === 'percentage') {
+                    newDiscount = subtotalForDiscount * (appliedVoucher.value / 100);
+                }
+
+                // Distribute discount proportionally
                 currentItems = currentItems.map(item => {
                     const proportion = (item.item.price * item.quantity) / subtotalForDiscount;
                     const itemDiscount = newDiscount * proportion;

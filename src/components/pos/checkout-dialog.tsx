@@ -113,11 +113,13 @@ export default function CheckoutDialog({
                 <ScrollArea className="h-48">
                     <div className="space-y-3 pr-4">
                         {items.map(orderItem => {
-                           const isBogoApplied = appliedVoucher?.type === 'bogo' && appliedVoucher?.bogoProductId === orderItem.item.id && orderItem.finalPrice < orderItem.item.price;
+                           if (!orderItem.item) return null;
+                           const isBogoApplied = appliedVoucher?.type === 'bogo' && appliedVoucher?.bogoGetProductId === orderItem.item.id && orderItem.finalPrice < orderItem.item.price;
                            return (
                             <div key={orderItem.id} className="flex justify-between items-start text-sm">
                                 <div>
                                     <p>{orderItem.quantity}x {orderItem.item.name}</p>
+                                    {orderItem.isFreebie && <Badge variant="secondary" className="text-green-600">Gratis</Badge>}
                                     {isBogoApplied && (
                                       <p className="text-xs text-green-600">Promo BOGO diterapkan</p>
                                     )}
@@ -134,7 +136,7 @@ export default function CheckoutDialog({
                                 </div>
                                 <div className="text-right">
                                   <p className="font-medium">{formatCurrency(orderItem.finalPrice * orderItem.quantity)}</p>
-                                  {isBogoApplied && (
+                                  {(isBogoApplied || (orderItem.finalPrice < orderItem.item.price)) && !orderItem.isFreebie && (
                                       <p className="text-xs text-muted-foreground line-through">{formatCurrency(orderItem.item.price * orderItem.quantity)}</p>
                                   )}
                                 </div>
@@ -186,7 +188,7 @@ export default function CheckoutDialog({
             <div className="py-4">
                 <div className="flex items-baseline justify-center mb-6">
                     <span className="text-lg sm:text-2xl text-muted-foreground mr-1">Total:</span>
-                    <span className="text-3xl sm:text-5xl font-bold tracking-tight text-primary">{formatCurrency(total)}</span>
+                    <span className="text-3xl sm:text-4xl font-bold tracking-tight text-primary">{formatCurrency(total)}</span>
                 </div>
                 
                 <RadioGroup value={selectedPaymentMethod} onValueChange={(v) => setSelectedPaymentMethod(v as PaymentMethod)} className="grid grid-cols-3 gap-2 sm:gap-4 mb-6">
