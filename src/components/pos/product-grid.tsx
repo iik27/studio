@@ -23,7 +23,7 @@ export default function ProductGrid({ items, onProductSelect, onToggleFavorite }
 
   return (
     <ScrollArea className="h-full">
-      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7 gap-4 pr-4 pb-4">
+      <div className="grid grid-cols-2 @[28rem]:grid-cols-3 @[48rem]:grid-cols-4 @[64rem]:grid-cols-5 @[80rem]:grid-cols-6 @[96rem]:grid-cols-7 gap-4 pr-4 pb-4">
         {items.length === 0 && (
           <div className="col-span-full text-center text-muted-foreground py-10">
             Tidak ada item yang cocok.

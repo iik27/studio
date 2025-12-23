@@ -418,7 +418,7 @@ export default function POSPage() {
               ))}
             </TabsList>
           </Tabs>
-          <div className="flex-1 mt-4 min-h-0">
+          <div className="flex-1 mt-4 min-h-0 @container">
             <ProductGrid 
               items={filteredProducts} 
               onProductSelect={handleProductSelect}
