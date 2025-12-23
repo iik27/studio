@@ -36,6 +36,7 @@ interface DataContextType {
     updateOnlineOrderStatus: (orderId: string, newStatus: OnlineOrderStatus) => void;
     cancelOnlineOrder: (orderId: string, reason: string) => boolean;
     updateOrderItemNotes: (orderItemId: string, notes: string) => void;
+    syncData: () => void;
 }
 
 const DataContext = createContext<DataContextType | undefined>(undefined);
@@ -284,6 +285,14 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
         // since the order items are managed by the POS page's local state.
     };
 
+    const syncData = useCallback(() => {
+        // In a real app, this would fetch from an API.
+        // For this demo, we just reset to the initial state.
+        setProducts(initialProducts);
+        setBundles(initialBundles);
+        setVouchers(initialVouchers);
+      }, []);
+
     const value = {
         products,
         bundles,
@@ -308,6 +317,7 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
         updateOnlineOrderStatus,
         cancelOnlineOrder,
         updateOrderItemNotes,
+        syncData,
     };
 
     return <DataContext.Provider value={value}>{children}</DataContext.Provider>;

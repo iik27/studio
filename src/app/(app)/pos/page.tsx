@@ -5,7 +5,7 @@ import type { OrderItem, Product, Sale, Voucher, ProductBundle } from '@/lib/typ
 import ProductGrid from '@/components/pos/product-grid';
 import OrderSummary from '@/components/pos/order-summary';
 import { Input } from '@/components/ui/input';
-import { Power, Search } from 'lucide-react';
+import { Power, RefreshCw, Search } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import CheckoutDialog from '@/components/pos/checkout-dialog';
 import PaymentSuccessDialog from '@/components/pos/payment-success-dialog';
@@ -23,7 +23,8 @@ export default function POSPage() {
     vouchers,
     addSale,
     appSettings,
-    toggleFavorite
+    toggleFavorite,
+    syncData
   } = useData();
 
   const [orderItems, setOrderItems] = useState<OrderItem[]>([]);
@@ -367,6 +368,14 @@ export default function POSPage() {
     setEditingNotesFor(null);
   };
 
+  const handleSyncData = () => {
+    syncData();
+    toast({
+        title: "Sinkronisasi Berhasil",
+        description: "Data produk dan voucher telah diperbarui.",
+    });
+  };
+
   const filteredProducts = allDisplayItems.filter(item => {
     const nameMatch = item.name.toLowerCase().includes(searchTerm.toLowerCase());
     if (!nameMatch) return false;
@@ -392,11 +401,10 @@ export default function POSPage() {
                     onChange={(e) => setSearchTerm(e.target.value)}
                 />
             </div>
-            {/* 
-              This is where the more professional shift management logic would be implemented.
-              For now, it's a placeholder. It would trigger a dialog to either start a shift 
-              (entering a starting float) or end a shift (reconciling cash).
-            */}
+            <Button variant="outline" className='shrink-0' onClick={handleSyncData}>
+              <RefreshCw className="mr-2 h-4 w-4" />
+              Sinkronisasi Data
+            </Button>
             <Button variant="outline" className='shrink-0' onClick={() => toast({ title: 'Fitur Segera Hadir', description: 'Logika buka/tutup shift sedang dalam pengembangan.'})}>
               <Power className="mr-2 h-4 w-4" />
               Manajemen Shift
