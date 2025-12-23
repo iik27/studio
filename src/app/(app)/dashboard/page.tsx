@@ -8,10 +8,10 @@ import StatsCards from '@/components/dashboard/stats-cards';
 import SalesChart from '@/components/dashboard/sales-chart';
 import RecentSales from '@/components/dashboard/recent-sales';
 import { useData } from '@/context/data-context';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Sale } from '@/lib/types';
 import TopProducts from '@/components/dashboard/top-products';
+import CategoryPerformance from '@/components/dashboard/category-performance';
+import PaymentMethods from '@/components/dashboard/payment-methods';
 
 type DateRangeOption = 'today' | '7d' | '30d' | 'all';
 
@@ -26,29 +26,40 @@ export default function DashboardPage() {
   const { sales, products, bundles } = useData();
   const [dateRange, setDateRange] = useState<DateRangeOption>('30d');
 
-  const filteredSales = useMemo(() => {
+  const { currentSales, previousSales } = useMemo(() => {
     const now = new Date();
     let startDate: Date;
+    let daysToSubtract = 0;
 
     switch (dateRange) {
         case 'today':
             startDate = startOfDay(now);
+            daysToSubtract = 1;
             break;
         case '7d':
             startDate = startOfDay(subDays(now, 6));
+            daysToSubtract = 7;
             break;
         case '30d':
             startDate = startOfDay(subDays(now, 29));
+            daysToSubtract = 30;
             break;
         case 'all':
-            return sales;
+            return { currentSales: sales, previousSales: [] }; // No comparison for 'all'
         default:
             startDate = startOfDay(subDays(now, 29));
+            daysToSubtract = 30;
     }
     
-    const interval = { start: startDate, end: endOfDay(now) };
+    const currentInterval = { start: startDate, end: endOfDay(now) };
+    const currentPeriodSales = sales.filter(sale => isWithinInterval(new Date(sale.timestamp), currentInterval));
 
-    return sales.filter(sale => isWithinInterval(new Date(sale.timestamp), interval));
+    const previousStartDate = subDays(startDate, daysToSubtract);
+    const previousEndDate = subDays(endOfDay(now), daysToSubtract);
+    const previousInterval = { start: previousStartDate, end: previousEndDate };
+    const previousPeriodSales = sales.filter(sale => isWithinInterval(new Date(sale.timestamp), previousInterval));
+
+    return { currentSales: currentPeriodSales, previousSales: previousPeriodSales };
   }, [sales, dateRange]);
 
   const allItems = useMemo(() => [...products, ...bundles], [products, bundles]);
@@ -71,15 +82,23 @@ export default function DashboardPage() {
         </div>
       </div>
       
-      <StatsCards sales={filteredSales} />
+      <StatsCards currentSales={currentSales} previousSales={previousSales} />
 
-      <div className="grid gap-6 grid-cols-1 xl:grid-cols-5">
-        <div className="xl:col-span-3 space-y-6">
-            <SalesChart sales={filteredSales} range={dateRange} />
-            <RecentSales sales={filteredSales} />
+      <div className="grid gap-6 grid-cols-1 lg:grid-cols-3">
+        <div className="lg:col-span-2">
+            <SalesChart sales={currentSales} range={dateRange} />
         </div>
-        <div className="xl:col-span-2 space-y-6">
-            <TopProducts sales={filteredSales} allItems={allItems} />
+        <div className="lg:col-span-1 space-y-6">
+            <RecentSales sales={currentSales} />
+        </div>
+      </div>
+      <div className="grid gap-6 grid-cols-1 lg:grid-cols-2 xl:grid-cols-3">
+        <div className="lg:col-span-1 xl:col-span-2">
+            <TopProducts sales={currentSales} allItems={allItems} />
+        </div>
+        <div className="lg:col-span-1 space-y-6">
+            <CategoryPerformance sales={currentSales} allItems={allItems} />
+            <PaymentMethods sales={currentSales} />
         </div>
       </div>
     </div>

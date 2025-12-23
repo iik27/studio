@@ -5,6 +5,7 @@ import Image from 'next/image';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Sale, Product, ProductBundle } from '@/lib/types';
 import { Badge } from '../ui/badge';
+import { ScrollArea } from '../ui/scroll-area';
 
 interface TopProductsProps {
   sales: Sale[];
@@ -43,14 +44,14 @@ export default function TopProducts({ sales, allItems }: TopProductsProps) {
       })
       .filter(p => p.id) // Filter out any unfound products
       .sort((a, b) => b.quantity - a.quantity)
-      .slice(0, 5);
+      .slice(0, 10); // Show more products
 
     return sortedProducts;
 
   }, [sales, allItems]);
 
   return (
-    <Card>
+    <Card className="h-full">
       <CardHeader>
         <CardTitle>Produk Terlaris</CardTitle>
         <CardDescription>
@@ -63,26 +64,28 @@ export default function TopProducts({ sales, allItems }: TopProductsProps) {
             <p className="text-sm text-muted-foreground">Data tidak tersedia.</p>
           </div>
         ) : (
-          <div className="space-y-4">
-            {topProducts.map((product, index) => (
-              <div key={product.id || index} className="flex items-center gap-4">
-                <Image
-                  src={product.image || ''}
-                  alt={product.name || 'Produk'}
-                  width={48}
-                  height={48}
-                  className="rounded-md object-cover h-12 w-12"
-                />
-                <div className="flex-1">
-                  <p className="font-medium truncate">{product.name}</p>
-                  <p className="text-sm text-muted-foreground">{product.category}</p>
+          <ScrollArea className="h-[350px]">
+            <div className="space-y-4 pr-4">
+              {topProducts.map((product, index) => (
+                <div key={product.id || index} className="flex items-center gap-4">
+                  <Image
+                    src={product.image || ''}
+                    alt={product.name || 'Produk'}
+                    width={48}
+                    height={48}
+                    className="rounded-md object-cover h-12 w-12"
+                  />
+                  <div className="flex-1">
+                    <p className="font-medium truncate">{product.name}</p>
+                    <p className="text-sm text-muted-foreground">{product.type === 'bundle' ? 'Paket' : (product as Product).category}</p>
+                  </div>
+                  <Badge variant="secondary" className="text-base">
+                    {product.quantity}x
+                  </Badge>
                 </div>
-                <Badge variant="secondary" className="text-base">
-                  {product.quantity}x
-                </Badge>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          </ScrollArea>
         )}
       </CardContent>
     </Card>
