@@ -236,7 +236,7 @@ const OrderCard = ({ order, onStatusChange }: { order: OnlineOrder, onStatusChan
 
 const OrderColumn = ({ title, orders, onStatusChange }: { title: string, orders: OnlineOrder[], onStatusChange: (id: string, status: OnlineOrderStatus) => void }) => {
     return (
-        <div className="flex flex-col flex-shrink-0 w-[300px]">
+        <div className="flex flex-col">
             <h2 className="text-lg font-semibold tracking-tight px-1 pb-2">{title} ({orders.length})</h2>
             <div className="flex-1 rounded-lg bg-muted/50 p-2">
                 <ScrollArea className="h-[calc(100vh-16rem)]">
@@ -320,8 +320,8 @@ export default function OnlineOrdersPage() {
                     Kelola pesanan masuk dari semua platform pengiriman Anda.
                 </p>
             </div>
-            <div className="mt-4 flex-1 min-h-0 overflow-x-auto">
-                <div className="flex h-full gap-4">
+            <div className="mt-4 flex-1 min-h-0">
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 h-full">
                     {statusColumns.map(col => (
                         <OrderColumn 
                             key={col.status}
