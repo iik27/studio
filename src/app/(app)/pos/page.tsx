@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useState, useEffect, useMemo, useCallback } from 'react';
@@ -249,8 +250,11 @@ export default function POSPage() {
 
 
   useEffect(() => {
+    const nonFreebieItems = orderItems.filter(i => !i.isFreebie);
+    const nonFreebieSignature = nonFreebieItems.map(i => `${i.id}-${i.quantity}`).join(',');
+
     validateAndApplyVoucher(appliedVoucher, orderItems);
-  }, [appliedVoucher, JSON.stringify(orderItems.filter(i => !i.isFreebie).map(i => `${i.id}-${i.quantity}`)), validateAndApplyVoucher]);
+}, [appliedVoucher, orderItems.filter(i => !i.isFreebie).map(i => `${i.id}-${i.quantity}`).join(','), validateAndApplyVoucher]);
 
 
   const handleProductSelect = (item: Product | ProductBundle) => {
