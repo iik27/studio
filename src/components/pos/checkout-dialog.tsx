@@ -116,7 +116,7 @@ export default function CheckoutDialog({
 
   return (
     <Dialog open={isOpen} onOpenChange={handleClose}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="sm:max-w-lg">
         {step === "checkout" && (
           <>
             <DialogHeader>
@@ -211,7 +211,7 @@ export default function CheckoutDialog({
                             <RadioGroupItem value={method.id} id={method.id} className="peer sr-only" />
                             <Label
                                 htmlFor={method.id}
-                                className="flex flex-col items-center justify-between rounded-md border-2 border-muted bg-popover p-2 sm:p-4 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary"
+                                className="flex flex-col items-center justify-center rounded-md border-2 border-muted bg-popover p-2 sm:p-4 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary"
                             >
                                 <method.icon className="mb-2 h-6 w-6" />
                                 <span className="text-xs sm:text-sm text-center">{method.label}</span>
