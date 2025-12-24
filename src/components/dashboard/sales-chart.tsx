@@ -1,3 +1,4 @@
+
 "use client"
 
 import { useMemo } from "react";
@@ -21,7 +22,7 @@ const chartConfig = {
 
 interface SalesChartProps {
     sales: Sale[];
-    range: 'today' | '7d' | '30d' | 'all';
+    range: 'today' | '7d' | '30d';
 }
 
 export default function SalesChart({ sales, range }: SalesChartProps) {
@@ -38,11 +39,6 @@ export default function SalesChart({ sales, range }: SalesChartProps) {
                 break;
             case '30d':
                 fromDate = startOfDay(subDays(now, 29));
-                break;
-            case 'all':
-                // For 'all', we might need a different strategy, e.g., group by month
-                // For simplicity, let's default to last 365 days if 'all' is chosen
-                fromDate = startOfDay(subDays(now, 364));
                 break;
             default:
                 fromDate = startOfDay(subDays(now, 29));
@@ -88,7 +84,6 @@ export default function SalesChart({ sales, range }: SalesChartProps) {
             case 'today': return `Total pendapatan hari ini: `;
             case '7d': return `Total pendapatan untuk 7 hari terakhir: `;
             case '30d': return `Total pendapatan untuk 30 hari terakhir: `;
-            case 'all': return `Total pendapatan sepanjang waktu (ditampilkan 1 tahun terakhir): `;
             default: return `Total pendapatan: `;
         }
     }

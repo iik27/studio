@@ -13,13 +13,12 @@ import TopProducts from '@/components/dashboard/top-products';
 import CategoryPerformance from '@/components/dashboard/category-performance';
 import PaymentMethods from '@/components/dashboard/payment-methods';
 
-type DateRangeOption = 'today' | '7d' | '30d' | 'all';
+type DateRangeOption = 'today' | '7d' | '30d';
 
 const dateRangeOptions: { value: DateRangeOption, label: string }[] = [
     { value: 'today', label: 'Hari Ini' },
     { value: '7d', label: '7 Hari' },
     { value: '30d', label: '30 Hari' },
-    { value: 'all', label: 'Semua' },
 ];
 
 export default function DashboardPage() {
@@ -44,8 +43,6 @@ export default function DashboardPage() {
             startDate = startOfDay(subDays(now, 29));
             daysToSubtract = 30;
             break;
-        case 'all':
-            return { currentSales: sales, previousSales: [] }; // No comparison for 'all'
         default:
             startDate = startOfDay(subDays(now, 29));
             daysToSubtract = 30;

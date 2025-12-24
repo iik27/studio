@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useMemo, useState } from 'react';
@@ -21,7 +22,7 @@ const dateRangeOptions: { value: DateRangeOption, label: string }[] = [
     { value: 'today', label: 'Hari Ini' },
     { value: '7d', label: '7 Hari' },
     { value: '30d', label: '30 Hari' },
-    { value: 'all', label: 'Semua' },
+    { value: 'all', label: 'Semua Waktu' },
 ];
 
 export default function ReportsPage() {
