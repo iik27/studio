@@ -320,8 +320,8 @@ export default function OnlineOrdersPage() {
                     Kelola pesanan masuk dari semua platform pengiriman Anda.
                 </p>
             </div>
-            <div className="mt-4 flex-1 min-h-0">
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 h-full">
+            <div className="mt-4 flex-1 min-h-0 @container">
+                <div className="grid grid-cols-1 @lg:grid-cols-2 @2xl:grid-cols-3 @4xl:grid-cols-4 @6xl:grid-cols-5 gap-4 h-full">
                     {statusColumns.map(col => (
                         <OrderColumn 
                             key={col.status}
@@ -339,5 +339,7 @@ export default function OnlineOrdersPage() {
         </div>
     );
 }
+
+    
 
     
