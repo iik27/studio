@@ -6,15 +6,16 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Progress } from '@/components/ui/progress';
 import { Sale } from '@/lib/types';
 import { formatCurrency } from '@/lib/utils';
-import { Coins, CreditCard, Wallet } from 'lucide-react';
+import { Coins, CreditCard, Wallet, Scan } from 'lucide-react';
 import React from 'react';
 
-type PaymentMethod = 'Cash' | 'Credit Card' | 'E-Wallet';
+type PaymentMethod = 'Cash' | 'Credit Card' | 'E-Wallet' | 'QRIS';
 
 const paymentMethodDetails: { [key in PaymentMethod]: { icon: React.ElementType } } = {
     'Cash': { icon: Coins },
     'Credit Card': { icon: CreditCard },
     'E-Wallet': { icon: Wallet },
+    'QRIS': { icon: Scan },
 };
 
 interface PaymentMethodsProps {
@@ -27,15 +28,18 @@ export default function PaymentMethods({ sales }: PaymentMethodsProps) {
             'Cash': { count: 0, revenue: 0 },
             'Credit Card': { count: 0, revenue: 0 },
             'E-Wallet': { count: 0, revenue: 0 },
+            'QRIS': { count: 0, revenue: 0 },
         };
         
         let totalRevenue = 0;
 
         sales.forEach(sale => {
             if (sale.status !== 'Refunded') {
-                data[sale.paymentMethod].count += 1;
-                data[sale.paymentMethod].revenue += sale.total;
-                totalRevenue += sale.total;
+                if (data[sale.paymentMethod]) {
+                    data[sale.paymentMethod].count += 1;
+                    data[sale.paymentMethod].revenue += sale.total;
+                    totalRevenue += sale.total;
+                }
             }
         });
 
@@ -65,6 +69,7 @@ export default function PaymentMethods({ sales }: PaymentMethodsProps) {
                 ) : (
                     <div className="space-y-4">
                         {paymentData.map(item => {
+                            if (item.count === 0) return null;
                             const Icon = paymentMethodDetails[item.method].icon;
                             return (
                                 <div key={item.method}>

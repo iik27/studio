@@ -90,7 +90,7 @@ export const sales: Sale[] = Array.from({ length: 50 }, (_, i) => {
   const subtotal = saleItems.reduce((acc, item) => acc + item.finalPrice * item.quantity, 0);
   const tax = subtotal * 0.11;
   const total = subtotal + tax;
-  const paymentMethods: Sale['paymentMethod'][] = ['Cash', 'Credit Card', 'E-Wallet'];
+  const paymentMethods: Sale['paymentMethod'][] = ['Cash', 'Credit Card', 'E-Wallet', 'QRIS'];
   const paidAmount = total + (Math.random() > 0.5 ? [0, 5000, 10000][Math.floor(Math.random()*3)] : 0)
 
   return {

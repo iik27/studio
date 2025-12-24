@@ -99,7 +99,7 @@ export type Sale = {
   discount: number;
   tax: number;
   total: number;
-  paymentMethod: 'Cash' | 'Credit Card' | 'E-Wallet';
+  paymentMethod: 'Cash' | 'Credit Card' | 'E-Wallet' | 'QRIS';
   cashierId: string;
   cashierName: string;
   paidAmount?: number;

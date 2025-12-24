@@ -80,7 +80,7 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
     const [users, setUsers] = useState<User[]>(initialUsers); // Users are static for now
     const [appSettings, setAppSettings] = useState<AppSettings>(() => getFromLocalStorage('appSettings', {
         isTaxEnabled: true,
-        autoPrintReceipt: true,
+        autoPrintReceipt: false,
         receipt: {
             storeName: 'Nama Toko Anda',
             storeAddress: 'Jalan Contoh No. 123, Kota Contoh',
@@ -307,7 +307,7 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
                 tax: 0, 
                 discount: 0,
                 total: order.total,
-                paymentMethod: 'E-Wallet',
+                paymentMethod: 'QRIS', // Defaulting online orders to QRIS/E-Wallet
                 cashierId: 'online',
                 cashierName: order.source,
                 status: 'Completed',

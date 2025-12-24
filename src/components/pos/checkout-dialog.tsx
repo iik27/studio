@@ -32,16 +32,17 @@ interface CheckoutDialogProps {
   discount: number;
   total: number;
   isTaxEnabled: boolean;
-  onConfirmPayment: (paymentMethod: 'Cash' | 'Credit Card' | 'E-Wallet', paidAmount: number) => void;
+  onConfirmPayment: (paymentMethod: 'Cash' | 'Credit Card' | 'E-Wallet' | 'QRIS', paidAmount: number) => void;
   appliedVoucher: Voucher | null;
 }
 
-type PaymentMethod = 'Cash' | 'Credit Card' | 'E-Wallet';
+type PaymentMethod = 'Cash' | 'Credit Card' | 'E-Wallet' | 'QRIS';
 
 const paymentMethods: { id: PaymentMethod; label: string; icon: React.ElementType }[] = [
     { id: 'Cash', label: 'Tunai', icon: Coins },
     { id: 'Credit Card', label: 'Kartu', icon: CreditCard },
     { id: 'E-Wallet', label: 'E-Wallet', icon: Smartphone },
+    { id: 'QRIS', label: 'QRIS', icon: Scan },
 ];
 
 export default function CheckoutDialog({
@@ -204,7 +205,7 @@ export default function CheckoutDialog({
                     <span className="text-3xl sm:text-4xl font-bold tracking-tight text-primary">{formatCurrency(total)}</span>
                 </div>
                 
-                <RadioGroup value={selectedPaymentMethod} onValueChange={(v) => setSelectedPaymentMethod(v as PaymentMethod)} className="grid grid-cols-3 gap-2 sm:gap-4 mb-6">
+                <RadioGroup value={selectedPaymentMethod} onValueChange={(v) => setSelectedPaymentMethod(v as PaymentMethod)} className="grid grid-cols-4 gap-2 sm:gap-4 mb-6">
                     {paymentMethods.map(method => (
                         <div key={method.id}>
                             <RadioGroupItem value={method.id} id={method.id} className="peer sr-only" />
@@ -213,7 +214,7 @@ export default function CheckoutDialog({
                                 className="flex flex-col items-center justify-between rounded-md border-2 border-muted bg-popover p-2 sm:p-4 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary"
                             >
                                 <method.icon className="mb-2 h-6 w-6" />
-                                <span className="text-xs sm:text-sm">{method.label}</span>
+                                <span className="text-xs sm:text-sm text-center">{method.label}</span>
                             </Label>
                         </div>
                     ))}
@@ -239,7 +240,7 @@ export default function CheckoutDialog({
                         </div>
                     </div>
                 )}
-                 {selectedPaymentMethod === 'E-Wallet' && (
+                 {(selectedPaymentMethod === 'E-Wallet' || selectedPaymentMethod === 'QRIS') && (
                     <div className="flex flex-col items-center justify-center space-y-4 p-4 border-2 border-dashed rounded-lg">
                         <p className="text-muted-foreground">Pindai untuk membayar</p>
                         <Scan className="w-32 h-32 text-primary"/>

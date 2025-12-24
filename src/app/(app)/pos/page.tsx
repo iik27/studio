@@ -356,7 +356,7 @@ export default function POSPage() {
     handleSilentRemoveVoucher();
   };
 
-  const handleConfirmPayment = (paymentMethod: 'Cash' | 'Credit Card' | 'E-Wallet', paidAmount: number) => {
+  const handleConfirmPayment = (paymentMethod: 'Cash' | 'Credit Card' | 'E-Wallet' | 'QRIS', paidAmount: number) => {
     const finalSubtotal = orderItems.reduce((acc, item) => item.isFreebie ? acc : acc + (item.item.price * item.quantity), 0);
     const finalTotal = total; // Use the already calculated total state
     const finalDiscount = discount; // Use the already calculated discount state
