@@ -9,11 +9,13 @@ import {
   ToastTitle,
   ToastViewport,
 } from "@/components/ui/toast"
+import NoSSR from "../lib/no-ssr"
 
 export function Toaster() {
   const { toasts } = useToast()
 
   return (
+    <NoSSR>
     <ToastProvider>
       {toasts.map(function ({ id, title, description, action, ...props }) {
         return (
@@ -31,5 +33,6 @@ export function Toaster() {
       })}
       <ToastViewport />
     </ToastProvider>
+    </NoSSR>
   )
 }
