@@ -118,9 +118,25 @@ export default function POSPage() {
     });
   }, [vouchers, orderItems]);
 
+  const handleSilentRemoveVoucher = useCallback(() => {
+    setAppliedVoucher(null);
+    setDiscount(0);
+    setVoucherCode('');
+    // Important: this function should NOT have a toast
+    setOrderItems(currentItems =>
+      currentItems
+        .filter(item => !item.isFreebie)
+        .map(item => ({ ...item, finalPrice: item.item.price }))
+    );
+  }, []);
+
   const validateAndApplyVoucher = useCallback((voucher: Voucher | null, currentItems: OrderItem[]) => {
     if (!voucher) {
-      handleRemoveVoucher();
+      // If there's no voucher, just ensure no discounts are applied.
+      // We don't call handleSilentRemoveVoucher here to avoid infinite loops.
+      const itemsWithoutDiscount = currentItems.map(item => ({...item, finalPrice: item.item.price}));
+      setOrderItems(itemsWithoutDiscount);
+      setDiscount(0);
       return;
     }
 
@@ -132,7 +148,7 @@ export default function POSPage() {
         !(voucher.type === 'bogo' && voucher.bogoBuyProductId && !currentItems.some(item => item.item.id === voucher.bogoBuyProductId && !item.isFreebie));
 
     if (!isStillValid) {
-        handleRemoveVoucher();
+        handleSilentRemoveVoucher();
         toast({ variant: 'destructive', title: 'Voucher tidak lagi valid', description: 'Kondisi voucher tidak terpenuhi setelah perubahan pesanan.' });
         return;
     }
@@ -180,7 +196,7 @@ export default function POSPage() {
     }
     setDiscount(newDiscount);
     setOrderItems([...itemsWithDiscounts, ...freebies]);
-  }, [products, toast]);
+  }, [products, toast, handleSilentRemoveVoucher]);
 
 
   const handleApplyVoucher = useCallback(() => {
@@ -237,21 +253,17 @@ export default function POSPage() {
   }, [voucherCode, orderItems, toast, vouchers]);
 
   const handleRemoveVoucher = useCallback(() => {
-    setAppliedVoucher(null);
-    setDiscount(0);
-    setVoucherCode('');
-    setOrderItems(currentItems => 
-        currentItems
-            .filter(item => !item.isFreebie) // Remove old freebies
-            .map(item => ({ ...item, finalPrice: item.item.price }))
-    );
+    handleSilentRemoveVoucher();
     toast({ title: 'Voucher dihapus', variant: 'default' });
-  }, [toast]);
+  }, [handleSilentRemoveVoucher, toast]);
 
 
   useEffect(() => {
-    const nonFreebieItems = orderItems.filter(i => !i.isFreebie);
-    const nonFreebieSignature = nonFreebieItems.map(i => `${i.id}-${i.quantity}`).join(',');
+    // This effect is responsible for re-validating the applied voucher whenever the order items change.
+    const nonFreebieItemsSignature = orderItems
+        .filter(i => !i.isFreebie)
+        .map(i => `${i.id}-${i.quantity}`)
+        .join(',');
 
     validateAndApplyVoucher(appliedVoucher, orderItems);
 }, [appliedVoucher, orderItems.filter(i => !i.isFreebie).map(i => `${i.id}-${i.quantity}`).join(','), validateAndApplyVoucher]);
@@ -341,7 +353,7 @@ export default function POSPage() {
 
   const handleClearOrder = () => {
     setOrderItems([]);
-    handleRemoveVoucher();
+    handleSilentRemoveVoucher();
   };
 
   const handleConfirmPayment = (paymentMethod: 'Cash' | 'Credit Card' | 'E-Wallet', paidAmount: number) => {
