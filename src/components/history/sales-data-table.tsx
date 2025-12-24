@@ -5,6 +5,7 @@ import {
   ColumnDef,
   ColumnFiltersState,
   SortingState,
+  VisibilityState,
   flexRender,
   getCoreRowModel,
   getFilteredRowModel,
@@ -35,22 +36,44 @@ export function SalesDataTable<TData, TValue>({
 }: DataTableProps<TData, TValue>) {
     const [sorting, setSorting] = useState<SortingState>([])
     const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([])
+    const [globalFilter, setGlobalFilter] = useState('')
 
     const table = useReactTable({
         data,
         columns,
+        onSortingChange: setSorting,
+        onColumnFiltersChange: setColumnFilters,
+        onGlobalFilterChange: setGlobalFilter,
         getCoreRowModel: getCoreRowModel(),
         getPaginationRowModel: getPaginationRowModel(),
-        onSortingChange: setSorting,
         getSortedRowModel: getSortedRowModel(),
-        onColumnFiltersChange: setColumnFilters,
         getFilteredRowModel: getFilteredRowModel(),
+        globalFilterFn: (row, columnId, filterValue) => {
+            const sale = row.original as any;
+            const searchTerm = (filterValue as string).toLowerCase();
+
+            // Search in top-level fields
+            if (sale.id?.toLowerCase().includes(searchTerm)) return true;
+            if (sale.cashierName?.toLowerCase().includes(searchTerm)) return true;
+            if (sale.paymentMethod?.toLowerCase().includes(searchTerm)) return true;
+            if (sale.status?.toLowerCase().includes(searchTerm)) return true;
+            
+            // Search in nested item names
+            if (sale.items) {
+                return sale.items.some((orderItem: any) => 
+                    orderItem.item?.name?.toLowerCase().includes(searchTerm)
+                );
+            }
+
+            return false;
+        },
         initialState: {
             sorting: [{ id: 'timestamp', desc: true }]
         },
         state: {
           sorting,
           columnFilters,
+          globalFilter,
         },
     })
 
@@ -58,10 +81,9 @@ export function SalesDataTable<TData, TValue>({
         <div className="rounded-lg border bg-card text-card-foreground shadow-sm">
             <div className="flex flex-col sm:flex-row items-center p-4 gap-4">
                 <Input
-                    placeholder="Filter berdasarkan kasir..."
-                    value={(table.getColumn("cashierName")?.getFilterValue() as string) ?? ""}
-                    onChange={(event) =>
-                        table.getColumn("cashierName")?.setFilterValue(event.target.value)
+                    placeholder="Cari berdasarkan ID, kasir, item, status..."
+                    value={globalFilter ?? ""}
+                    onChange={(event) => setGlobalFilter(event.target.value)
                     }
                     className="w-full sm:max-w-sm"
                 />
