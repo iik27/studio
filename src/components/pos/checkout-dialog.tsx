@@ -68,10 +68,13 @@ export default function CheckoutDialog({
     allPaymentMethods.filter(method => appSettings.paymentMethods[method.key]), 
   [appSettings.paymentMethods]);
 
-  // Set default payment method to the first enabled one
+  // Set default payment method to the first enabled one only if the current selection is no longer valid
   useEffect(() => {
-    if (isOpen && enabledPaymentMethods.length > 0 && !enabledPaymentMethods.find(m => m.id === selectedPaymentMethod)) {
-      setSelectedPaymentMethod(enabledPaymentMethods[0].id);
+    if (isOpen && enabledPaymentMethods.length > 0) {
+        const isSelectedMethodEnabled = enabledPaymentMethods.some(m => m.id === selectedPaymentMethod);
+        if (!isSelectedMethodEnabled) {
+            setSelectedPaymentMethod(enabledPaymentMethods[0].id);
+        }
     }
   }, [isOpen, enabledPaymentMethods, selectedPaymentMethod]);
   
@@ -111,7 +114,7 @@ export default function CheckoutDialog({
 
   const handleClose = (open: boolean) => {
     if (!open) {
-      resetState();
+      // Don't reset state here, only on successful payment or explicit cancel action
     }
     onOpenChange(open);
   }
@@ -129,6 +132,11 @@ export default function CheckoutDialog({
     if (!cashAmount) return '';
     return new Intl.NumberFormat('id-ID').format(Number(cashAmount));
   }, [cashAmount]);
+  
+  const handleCancelAndReset = () => {
+    resetState();
+    onOpenChange(false);
+  }
 
   return (
     <Dialog open={isOpen} onOpenChange={handleClose}>
@@ -204,7 +212,7 @@ export default function CheckoutDialog({
                 </div>
             </div>
             <DialogFooter className="flex-col-reverse sm:flex-row sm:justify-end gap-2">
-              <Button variant="outline" onClick={() => handleClose(false)}>Batal</Button>
+              <Button variant="outline" onClick={handleCancelAndReset}>Batal</Button>
               <Button onClick={handleNext}>Lanjut</Button>
             </DialogFooter>
           </>
@@ -222,7 +230,7 @@ export default function CheckoutDialog({
                 </div>
                 
                 {enabledPaymentMethods.length > 0 ? (
-                    <RadioGroup value={selectedPaymentMethod} onValueChange={(v) => setSelectedPaymentMethod(v as PaymentMethod)} className="grid grid-cols-4 gap-4 mb-6">
+                    <RadioGroup value={selectedPaymentMethod} onValueChange={(v) => setSelectedPaymentMethod(v as PaymentMethod)} className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
                         {enabledPaymentMethods.map(method => (
                             <div key={method.id}>
                                 <RadioGroupItem value={method.id} id={method.id} className="peer sr-only" />
@@ -245,15 +253,19 @@ export default function CheckoutDialog({
                 {selectedPaymentMethod === 'Cash' && (
                     <div className="space-y-3">
                         <Label htmlFor="cash-amount">Jumlah Uang</Label>
-                        <Input
-                            id="cash-amount"
-                            placeholder="Masukkan jumlah uang tunai"
-                            value={formattedCashAmount}
-                            onChange={handleCashAmountChange}
-                            type="text"
-                            inputMode="numeric"
-                            autoComplete="off"
-                        />
+                         <div className="relative">
+                            <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-muted-foreground">Rp</span>
+                            <Input
+                                id="cash-amount"
+                                placeholder="0"
+                                value={formattedCashAmount}
+                                onChange={handleCashAmountChange}
+                                type="text"
+                                inputMode="numeric"
+                                autoComplete="off"
+                                className="pl-9 text-right"
+                            />
+                        </div>
                         <div className="flex flex-wrap gap-2">
                             {suggestedAmounts.map(amount => (
                                 <Button key={amount} variant="outline" size="sm" onClick={() => setCashAmountFromSuggestion(amount)}>
