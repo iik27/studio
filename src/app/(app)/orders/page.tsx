@@ -157,25 +157,27 @@ const OrderCard = ({ order, onStatusChange }: { order: OnlineOrder, onStatusChan
                     )}
                 </CardHeader>
                 <Separator />
-                <CardContent className="p-4 flex-grow">
-                     <div className="space-y-3 text-sm">
-                        {order.items.map(item => (
-                            <div key={item.id}>
-                                <div className="flex justify-between">
-                                    <p className="font-medium">{item.quantity}x {item.item.name}</p>
-                                    <p className="font-medium">{formatCurrency(item.finalPrice * item.quantity)}</p>
-                                </div>
-                                {item.item.type === 'bundle' && item.selectedBundleProducts && (
-                                    <div className='pl-3 mt-1 space-y-0.5 text-xs text-muted-foreground'>
-                                        {Object.values(item.selectedBundleProducts).flatMap(category => Object.values(category)).map(({ product, quantity }) => (
-                                            <p key={product.id}>{quantity}x {product.name}</p>
-                                        ))}
+                <CardContent className="p-4 flex-grow min-h-0">
+                    <ScrollArea className="h-32">
+                        <div className="space-y-3 text-sm pr-4">
+                            {order.items.map(item => (
+                                <div key={item.id}>
+                                    <div className="flex justify-between">
+                                        <p className="font-medium">{item.quantity}x {item.item.name}</p>
+                                        <p className="font-medium">{formatCurrency(item.finalPrice * item.quantity)}</p>
                                     </div>
-                                )}
-                                {item.notes && <p className="text-xs text-muted-foreground italic">Catatan: {item.notes}</p>}
-                            </div>
-                        ))}
-                     </div>
+                                    {item.item.type === 'bundle' && item.selectedBundleProducts && (
+                                        <div className='pl-3 mt-1 space-y-0.5 text-xs text-muted-foreground'>
+                                            {Object.values(item.selectedBundleProducts).flatMap(category => Object.values(category)).map(({ product, quantity }) => (
+                                                <p key={product.id}>{quantity}x {product.name}</p>
+                                            ))}
+                                        </div>
+                                    )}
+                                    {item.notes && <p className="text-xs text-muted-foreground italic">Catatan: {item.notes}</p>}
+                                </div>
+                            ))}
+                        </div>
+                    </ScrollArea>
                 </CardContent>
                 <Separator />
                 <CardFooter className="p-4 flex flex-col items-stretch gap-2">
