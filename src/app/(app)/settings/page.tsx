@@ -9,7 +9,7 @@ import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
 import { useData } from "@/context/data-context";
-import { Coins, CreditCard, Percent, Printer, Wallet, Receipt, Webhook, KeyRound, Users } from "lucide-react";
+import { Coins, CreditCard, Percent, Printer, Wallet, Receipt, Webhook, KeyRound, Users, Scan } from "lucide-react";
 import ReceiptSettings from "@/components/settings/receipt-settings";
 import IntegrationSettings from "@/components/settings/integration-settings";
 import PaymentGatewaySettings from "@/components/settings/payment-gateway-settings";
@@ -85,6 +85,13 @@ export default function SettingsPage() {
                         <Label htmlFor="ewallet-payment" className="font-medium">E-Wallet</Label>
                         </div>
                         <Switch id="ewallet-payment" defaultChecked />
+                    </div>
+                     <div className="flex items-center justify-between rounded-lg border p-4">
+                        <div className="flex items-center space-x-3">
+                        <Scan className="h-5 w-5 text-muted-foreground"/>
+                        <Label htmlFor="qris-payment" className="font-medium">QRIS</Label>
+                        </div>
+                        <Switch id="qris-payment" defaultChecked />
                     </div>
                     </CardContent>
                 </Card>
