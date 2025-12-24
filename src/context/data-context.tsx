@@ -1,7 +1,7 @@
 
 'use client';
 
-import React, { createContext, useContext, useState, useCallback } from 'react';
+import React, { createContext, useContext, useState, useCallback, useEffect } from 'react';
 import { Product, ProductBundle, Voucher, Sale, AppSettings, OnlineOrder, OnlineOrderStatus, OrderItem, User } from '@/lib/types';
 import { 
     products as initialProducts, 
@@ -42,14 +42,43 @@ interface DataContextType {
 
 const DataContext = createContext<DataContextType | undefined>(undefined);
 
+// Helper function to get data from localStorage
+const getFromLocalStorage = <T,>(key: string, defaultValue: T): T => {
+    if (typeof window === 'undefined') {
+        return defaultValue;
+    }
+    const storedValue = localStorage.getItem(key);
+    if (storedValue) {
+        try {
+            const parsed = JSON.parse(storedValue);
+            // Handle date revival for sales and online orders
+            if ((key === 'sales' || key === 'onlineOrders') && Array.isArray(parsed)) {
+                return parsed.map(item => ({...item, timestamp: new Date(item.timestamp)})) as T;
+            }
+            return parsed;
+        } catch (error) {
+            console.error(`Error parsing localStorage key "${key}":`, error);
+            return defaultValue;
+        }
+    }
+    return defaultValue;
+};
+
+// Helper function to set data to localStorage
+const setToLocalStorage = <T,>(key: string, value: T) => {
+    if (typeof window !== 'undefined') {
+        localStorage.setItem(key, JSON.stringify(value));
+    }
+};
+
 export function DataProvider({ children }: { children: React.ReactNode }) {
-    const [products, setProducts] = useState<Product[]>(initialProducts);
-    const [bundles, setBundles] = useState<ProductBundle[]>(initialBundles);
-    const [vouchers, setVouchers] = useState<Voucher[]>(initialVouchers);
-    const [sales, setSales] = useState<Sale[]>(initialSales);
-    const [onlineOrders, setOnlineOrders] = useState<OnlineOrder[]>(initialOnlineOrders);
-    const [users, setUsers] = useState<User[]>(initialUsers);
-    const [appSettings, setAppSettings] = useState<AppSettings>({ 
+    const [products, setProducts] = useState<Product[]>(() => getFromLocalStorage('products', initialProducts));
+    const [bundles, setBundles] = useState<ProductBundle[]>(() => getFromLocalStorage('bundles', initialBundles));
+    const [vouchers, setVouchers] = useState<Voucher[]>(() => getFromLocalStorage('vouchers', initialVouchers));
+    const [sales, setSales] = useState<Sale[]>(() => getFromLocalStorage('sales', initialSales));
+    const [onlineOrders, setOnlineOrders] = useState<OnlineOrder[]>(() => getFromLocalStorage('onlineOrders', initialOnlineOrders));
+    const [users, setUsers] = useState<User[]>(initialUsers); // Users are static for now
+    const [appSettings, setAppSettings] = useState<AppSettings>(() => getFromLocalStorage('appSettings', {
         isTaxEnabled: true,
         autoPrintReceipt: true,
         receipt: {
@@ -87,7 +116,16 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
             publicKey: '',
             secretKey: '',
         }
-    });
+    }));
+
+    // Effects to save state to localStorage
+    useEffect(() => { setToLocalStorage('products', products); }, [products]);
+    useEffect(() => { setToLocalStorage('bundles', bundles); }, [bundles]);
+    useEffect(() => { setToLocalStorage('vouchers', vouchers); }, [vouchers]);
+    useEffect(() => { setToLocalStorage('sales', sales); }, [sales]);
+    useEffect(() => { setToLocalStorage('onlineOrders', onlineOrders); }, [onlineOrders]);
+    useEffect(() => { setToLocalStorage('appSettings', appSettings); }, [appSettings]);
+
 
     const addProduct = (product: Product) => {
         setProducts(prev => [product, ...prev]);
@@ -98,7 +136,6 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
     }, []);
 
     const deleteProduct = (id: string) => {
-        // First, update bundles that might contain this product
         setBundles(prevBundles => 
             prevBundles.map(bundle => {
                 const newChoiceCategories = bundle.choiceCategories.map(category => ({
@@ -108,7 +145,6 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
                 return { ...bundle, choiceCategories: newChoiceCategories };
             })
         );
-        // Then, remove the product itself
         setProducts(prev => prev.filter(p => p.id !== id));
     };
 
@@ -146,49 +182,78 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
         }
     };
     
-    const addSale = useCallback((sale: Sale) => {
-        setSales(prev => [sale, ...prev]);
+    const reduceStock = useCallback((items: OrderItem[]) => {
+        setProducts(currentProducts => {
+            const productsToUpdate = new Map<string, number>();
+
+            items.forEach(orderItem => {
+                if (orderItem.isFreebie) return;
+                
+                const processItem = (productId: string, quantity: number) => {
+                    productsToUpdate.set(productId, (productsToUpdate.get(productId) || 0) + quantity);
+                };
+
+                if (orderItem.item.type === 'product') {
+                    processItem(orderItem.item.id, orderItem.quantity);
+                } else if (orderItem.item.type === 'bundle' && orderItem.selectedBundleProducts) {
+                    Object.values(orderItem.selectedBundleProducts).forEach(category => {
+                        Object.values(category).forEach(({ product: bundledProduct, quantity }) => {
+                            processItem(bundledProduct.id, quantity * orderItem.quantity);
+                        });
+                    });
+                }
+            });
+
+            return currentProducts.map(p => {
+                if (productsToUpdate.has(p.id)) {
+                    return { ...p, stock: p.stock - productsToUpdate.get(p.id)! };
+                }
+                return p;
+            });
+        });
     }, []);
 
-    const reduceStock = useCallback((items: OrderItem[]) => {
-        items.forEach(orderItem => {
-            if (orderItem.isFreebie) return;
-            if (orderItem.item.type === 'product') {
-                updateProduct(orderItem.item.id, { stock: products.find(p => p.id === orderItem.item.id)!.stock - orderItem.quantity });
-            } else if (orderItem.item.type === 'bundle' && orderItem.selectedBundleProducts) {
-                Object.values(orderItem.selectedBundleProducts).forEach(category => {
-                    Object.values(category).forEach(({ product: bundledProduct, quantity }) => {
-                        updateProduct(bundledProduct.id, { stock: products.find(p => p.id === bundledProduct.id)!.stock - (quantity * orderItem.quantity) });
-                    });
-                });
-            }
-        });
-    }, [products, updateProduct]);
+    const addSale = useCallback((sale: Sale) => {
+        setSales(prev => [sale, ...prev]);
+        reduceStock(sale.items);
+    }, [reduceStock]);
     
     const restoreStock = useCallback((items: OrderItem[]) => {
         let restoredItems: { name: string; quantity: number }[] = [];
-        items.forEach(orderItem => {
-            if (orderItem.item.type === 'product') {
-                const product = products.find(p => p.id === orderItem.item.id);
-                if (product) {
-                    updateProduct(orderItem.item.id, { stock: product.stock + orderItem.quantity });
-                    restoredItems.push({ name: product.name, quantity: orderItem.quantity });
-                }
-            } else if (orderItem.item.type === 'bundle' && orderItem.selectedBundleProducts) {
-                Object.values(orderItem.selectedBundleProducts).forEach(category => {
-                    Object.values(category).forEach(({ product: bundledProduct, quantity }) => {
-                         const originalProduct = products.find(p => p.id === bundledProduct.id);
-                         if (originalProduct) {
-                            const restoredQuantity = quantity * orderItem.quantity;
-                            updateProduct(originalProduct.id, { stock: originalProduct.stock + restoredQuantity });
-                            restoredItems.push({ name: originalProduct.name, quantity: restoredQuantity });
-                         }
+        setProducts(currentProducts => {
+            const productsToUpdate = new Map<string, number>();
+
+             items.forEach(orderItem => {
+                const processItem = (productId: string, quantity: number, productName: string) => {
+                    productsToUpdate.set(productId, (productsToUpdate.get(productId) || 0) + quantity);
+                    const existingRestored = restoredItems.find(i => i.name === productName);
+                    if (existingRestored) {
+                        existingRestored.quantity += quantity;
+                    } else {
+                        restoredItems.push({ name: productName, quantity: quantity });
+                    }
+                };
+
+                if (orderItem.item.type === 'product') {
+                    processItem(orderItem.item.id, orderItem.quantity, orderItem.item.name);
+                } else if (orderItem.item.type === 'bundle' && orderItem.selectedBundleProducts) {
+                    Object.values(orderItem.selectedBundleProducts).forEach(category => {
+                        Object.values(category).forEach(({ product: bundledProduct, quantity }) => {
+                            processItem(bundledProduct.id, quantity * orderItem.quantity, bundledProduct.name);
+                        });
                     });
-                });
-            }
+                }
+            });
+            
+             return currentProducts.map(p => {
+                if (productsToUpdate.has(p.id)) {
+                    return { ...p, stock: p.stock + productsToUpdate.get(p.id)! };
+                }
+                return p;
+            });
         });
         return restoredItems;
-    }, [products, updateProduct]);
+    }, []);
 
 
     const refundSale = useCallback((saleId: string, reason: string) => {
@@ -197,9 +262,12 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
         const saleExists = sales.some(s => s.id === saleId && s.status !== 'Refunded');
         if (!saleExists) return null;
 
+        let restoredItems: { name: string; quantity: number }[] = [];
+
         const updatedSales = sales.map(sale => {
             if (sale.id === saleId) {
                 saleToRefund = sale;
+                restoredItems = restoreStock(sale.items);
                 return { ...sale, status: 'Refunded' as const, refundReason: reason };
             }
             return sale;
@@ -207,7 +275,6 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
 
         if (saleToRefund) {
             setSales(updatedSales);
-            const restoredItems = restoreStock(saleToRefund.items);
             
             const onlineOrderExists = onlineOrders.some(o => o.id === saleId);
             if (onlineOrderExists) {
@@ -244,13 +311,14 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
                 cashierId: 'online',
                 cashierName: order.source,
                 status: 'Completed',
+                shiftId: 'SHIFT-ONLINE',
+                shiftLabel: 'Online',
             };
             addSale(newSale);
-            reduceStock(order.items);
         }
         
         setOnlineOrders(prev => prev.map(o => o.id === orderId ? { ...o, status: newStatus } : o));
-    }, [onlineOrders, addSale, reduceStock]);
+    }, [onlineOrders, addSale]);
     
     const cancelOnlineOrder = useCallback((orderId: string, reason: string) => {
         const orderToCancel = onlineOrders.find(o => o.id === orderId);
@@ -258,6 +326,7 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
             return false;
         }
 
+        // Only restore stock if it has been prepared
         if (orderToCancel.status === 'Disiapkan') {
             restoreStock(orderToCancel.items);
         }
@@ -280,6 +349,8 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
         setProducts(initialProducts);
         setBundles(initialBundles);
         setVouchers(initialVouchers);
+        // We don't reset sales or online orders to simulate persistence
+        console.log("Data Sync Requested - For demo, only products, bundles, and vouchers are reset.");
       }, []);
 
     const value = {
