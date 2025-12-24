@@ -1,5 +1,4 @@
 
-
 "use client"
 
 import { useState } from "react";
@@ -82,7 +81,7 @@ const CellActions = ({ row }: { row: any }) => {
             title: "Transaksi Dibatalkan",
             description: (
                 <div>
-                    <p className="mb-2">Penjualan {sale.id} berhasil dibatalkan.</p>
+                    <p className="mb-2">Penjualan ${sale.id} berhasil dibatalkan.</p>
                     {restoredItemsDescription && (
                       <p><strong>Stok dikembalikan:</strong> {restoredItemsDescription}.</p>
                     )}
@@ -189,6 +188,14 @@ export const columns: ColumnDef<Sale>[] = [
     cell: ({ row }) => {
         const date = new Date(row.getValue("timestamp"))
         return <div className={cn(row.original.status === 'Refunded' && 'line-through text-muted-foreground')}>{format(date, 'PPpp')}</div>
+    }
+  },
+  {
+    accessorKey: "shiftLabel",
+    header: "Shift",
+    cell: ({ row }) => {
+        const { shiftLabel, status } = row.original;
+        return <Badge variant="outline" className={cn(status === 'Refunded' && 'line-through text-muted-foreground')}>{shiftLabel}</Badge>
     }
   },
   {

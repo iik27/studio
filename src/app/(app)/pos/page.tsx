@@ -363,6 +363,8 @@ export default function POSPage() {
       paidAmount: paidAmount,
       change: paidAmount > total ? paidAmount - total : 0,
       status: 'Completed',
+      shiftId: 'SHIFT-SIMULATED', // Will be replaced by actual shift management
+      shiftLabel: 'Shift Saat Ini', // Will be replaced by actual shift management
     };
     
     addSale(newSale);
@@ -508,5 +510,3 @@ export default function POSPage() {
     </>
   );
 }
-
-    

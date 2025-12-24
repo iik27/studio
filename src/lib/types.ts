@@ -9,6 +9,16 @@ export type User = {
   avatar: string;
 };
 
+export type Shift = {
+    id: string;
+    startTime: Date;
+    endTime?: Date;
+    startingCash: number;
+    endingCash?: number;
+    cashierId: string;
+    status: 'open' | 'closed';
+};
+
 export type Product = {
   id: string;
   name: string;
@@ -96,6 +106,8 @@ export type Sale = {
   change?: number;
   status: 'Completed' | 'Refunded';
   refundReason?: string;
+  shiftId: string;
+  shiftLabel: string;
 };
 
 export type NavItem = {
@@ -160,5 +172,3 @@ export interface OnlineOrder {
     cancellationReason?: string;
     estimatedFinishTime?: Date;
 }
-
-    

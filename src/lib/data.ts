@@ -106,7 +106,9 @@ export const sales: Sale[] = Array.from({ length: 50 }, (_, i) => {
     cashierName: 'Jane Doe',
     paidAmount,
     change: paidAmount - total,
-    status: 'Completed'
+    status: 'Completed',
+    shiftId: `SHIFT-${Math.floor(Math.random() * 3) + 1}`,
+    shiftLabel: `Shift ${['Pagi', 'Siang', 'Malam'][Math.floor(Math.random() * 3)]}`,
   };
 }).sort((a, b) => b.timestamp.getTime() - a.timestamp.getTime());
 
@@ -227,5 +229,3 @@ export const onlineOrders: OnlineOrder[] = [
         timestamp: new Date(Date.now() - 35 * 60 * 1000),
     },
 ];
-
-    
