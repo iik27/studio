@@ -1,7 +1,8 @@
+
 "use client"
 
 import { ColumnDef } from "@tanstack/react-table"
-import { MoreHorizontal, ArrowUpDown, Pencil, Trash2 } from "lucide-react"
+import { MoreHorizontal, ArrowUpDown, Pencil, Trash2, Info } from "lucide-react"
 import Link from "next/link"
 
 import { Button } from "@/components/ui/button"
@@ -13,7 +14,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { Product } from "@/lib/types"
+import { Product, Voucher } from "@/lib/types"
 import { Badge } from "../ui/badge"
 import Image from "next/image"
 import { formatCurrency } from "@/lib/utils"
@@ -31,12 +32,19 @@ import {
 } from "@/components/ui/alert-dialog"
 import { useData } from "@/context/data-context"
 import { useToast } from "@/hooks/use-toast"
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "../ui/tooltip"
 
 
 const CellActions = ({ row }: { row: any }) => {
     const product = row.original as Product;
-    const { deleteProduct } = useData();
+    const { deleteProduct, vouchers } = useData();
     const { toast } = useToast();
+
+    const activeVoucherUsingProduct = vouchers.find(v => 
+        v.isActive && 
+        v.type === 'bogo' && 
+        (v.bogoBuyProductId === product.id || v.bogoGetProductId === product.id)
+    );
 
     const handleDelete = () => {
         deleteProduct(product.id);
@@ -45,6 +53,23 @@ const CellActions = ({ row }: { row: any }) => {
             description: `Produk "${product.name}" telah dihapus.`,
         });
     };
+
+    const DeleteTrigger = (
+      <AlertDialogTrigger asChild>
+          <DropdownMenuItem 
+              className="text-destructive focus:bg-destructive/10 focus:text-destructive"
+              disabled={!!activeVoucherUsingProduct}
+              onSelect={(e) => {
+                  if (activeVoucherUsingProduct) {
+                      e.preventDefault();
+                  }
+              }}
+          >
+              <Trash2 className="mr-2 h-4 w-4" />
+              Hapus
+          </DropdownMenuItem>
+      </AlertDialogTrigger>
+    );
 
     return (
         <div className="text-right">
@@ -65,12 +90,26 @@ const CellActions = ({ row }: { row: any }) => {
                             </Link>
                         </DropdownMenuItem>
                         <DropdownMenuSeparator />
-                        <AlertDialogTrigger asChild>
-                            <DropdownMenuItem className="text-destructive focus:bg-destructive/10 focus:text-destructive">
-                                <Trash2 className="mr-2 h-4 w-4" />
-                                Hapus
-                            </DropdownMenuItem>
-                        </AlertDialogTrigger>
+                        {activeVoucherUsingProduct ? (
+                            <TooltipProvider>
+                                <Tooltip>
+                                    <TooltipTrigger asChild>
+                                        {/* This div is necessary for the tooltip to work on a disabled item */}
+                                        <div> 
+                                            {DeleteTrigger}
+                                        </div>
+                                    </TooltipTrigger>
+                                    <TooltipContent>
+                                        <div className="flex items-center gap-2">
+                                          <Info className="h-4 w-4" />
+                                          <p>Produk ini digunakan di voucher <span className="font-semibold">{activeVoucherUsingProduct.code}</span></p>
+                                        </div>
+                                    </TooltipContent>
+                                </Tooltip>
+                            </TooltipProvider>
+                        ) : (
+                            DeleteTrigger
+                        )}
                     </DropdownMenuContent>
                 </DropdownMenu>
                 <AlertDialogContent>
