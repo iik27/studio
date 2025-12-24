@@ -2,7 +2,7 @@
 
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import {
   Dialog,
   DialogContent,
@@ -70,10 +70,10 @@ export default function CheckoutDialog({
 
   // Set default payment method to the first enabled one
   useEffect(() => {
-    if (enabledPaymentMethods.length > 0) {
+    if (isOpen && enabledPaymentMethods.length > 0 && !enabledPaymentMethods.find(m => m.id === selectedPaymentMethod)) {
       setSelectedPaymentMethod(enabledPaymentMethods[0].id);
     }
-  }, [enabledPaymentMethods]);
+  }, [isOpen, enabledPaymentMethods, selectedPaymentMethod]);
   
   const suggestedAmounts = [
     total,
@@ -118,20 +118,21 @@ export default function CheckoutDialog({
   
   const handleCashAmountChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const numericValue = e.target.value.replace(/[^0-9]/g, '');
-    if (numericValue) {
-        setCashAmount(new Intl.NumberFormat('id-ID').format(parseInt(numericValue, 10)));
-    } else {
-        setCashAmount('');
-    }
+    setCashAmount(numericValue);
   };
   
   const setCashAmountFromSuggestion = (amount: number) => {
-    setCashAmount(new Intl.NumberFormat('id-ID').format(amount));
+    setCashAmount(String(amount));
   };
+  
+  const formattedCashAmount = useMemo(() => {
+    if (!cashAmount) return '';
+    return new Intl.NumberFormat('id-ID').format(Number(cashAmount));
+  }, [cashAmount]);
 
   return (
     <Dialog open={isOpen} onOpenChange={handleClose}>
-      <DialogContent className="sm:max-w-lg">
+      <DialogContent className="sm:max-w-xl">
         {step === "checkout" && (
           <>
             <DialogHeader>
@@ -221,7 +222,7 @@ export default function CheckoutDialog({
                 </div>
                 
                 {enabledPaymentMethods.length > 0 ? (
-                    <RadioGroup value={selectedPaymentMethod} onValueChange={(v) => setSelectedPaymentMethod(v as PaymentMethod)} className="grid grid-cols-4 gap-2 sm:gap-4 mb-6">
+                    <RadioGroup value={selectedPaymentMethod} onValueChange={(v) => setSelectedPaymentMethod(v as PaymentMethod)} className="grid grid-cols-4 gap-4 mb-6">
                         {enabledPaymentMethods.map(method => (
                             <div key={method.id}>
                                 <RadioGroupItem value={method.id} id={method.id} className="peer sr-only" />
@@ -247,9 +248,10 @@ export default function CheckoutDialog({
                         <Input
                             id="cash-amount"
                             placeholder="Masukkan jumlah uang tunai"
-                            value={cashAmount}
+                            value={formattedCashAmount}
                             onChange={handleCashAmountChange}
                             type="text"
+                            inputMode="numeric"
                             autoComplete="off"
                         />
                         <div className="flex flex-wrap gap-2">
