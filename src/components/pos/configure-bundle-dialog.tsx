@@ -159,14 +159,18 @@ export default function ConfigureBundleDialog({
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     {category.products.map(product => {
                       const isOutOfStock = product.stock <= 0;
+                      const isLowStock = product.stock > 0 && product.stock <= 10;
                       const selectedQuantity = selections[category.id]?.[product.id]?.quantity || 0;
                       return (
                         <div key={product.id} className={cn("flex items-center space-x-3 rounded-md border p-3", isOutOfStock && "bg-muted/50 opacity-60")}>
                             <div className="flex-grow">
                                 <Label htmlFor={`item-${category.id}-${product.id}`} className={cn("cursor-pointer", isOutOfStock && "cursor-not-allowed")}>
                                     <div className="flex justify-between items-center">
-                                    <span>{product.name}</span>
-                                    {isOutOfStock && <Badge variant="destructive" className="text-xs">Habis</Badge>}
+                                      <span>{product.name}</span>
+                                      <div className='flex gap-1'>
+                                        {isOutOfStock && <Badge variant="destructive" className="text-xs">Habis</Badge>}
+                                        {isLowStock && <Badge variant="secondary" className="text-xs bg-amber-200 text-amber-900">Stok Tipis</Badge>}
+                                      </div>
                                     </div>
                                     <p className="text-sm text-muted-foreground">{formatCurrency(product.price)}</p>
                                 </Label>
@@ -221,4 +225,3 @@ export default function ConfigureBundleDialog({
     </Dialog>
   );
 }
-
