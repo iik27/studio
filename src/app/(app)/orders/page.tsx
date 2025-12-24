@@ -123,12 +123,12 @@ const OrderCard = ({ order, onStatusChange }: { order: OnlineOrder, onStatusChan
         }
         if (diff < 5) {
              return {
-                text: `Selesai dalam ${diff + 1} mnt`,
+                text: `Selesai dlm ${diff + 1} mnt`,
                 color: 'text-amber-600'
             }
         }
         return {
-            text: `Selesai dalam ${diff + 1} mnt`,
+            text: `Selesai dlm ${diff + 1} mnt`,
             color: 'text-muted-foreground'
         }
     };
@@ -138,7 +138,7 @@ const OrderCard = ({ order, onStatusChange }: { order: OnlineOrder, onStatusChan
     return (
         <>
             <Card className="flex flex-col flex-shrink-0 w-full">
-                <CardHeader className="p-4">
+                <CardHeader className="p-3">
                     <div className="flex justify-between items-start gap-2">
                         <div className="flex-grow min-w-0">
                             <CardTitle className="text-base truncate">{order.customerName}</CardTitle>
@@ -150,16 +150,16 @@ const OrderCard = ({ order, onStatusChange }: { order: OnlineOrder, onStatusChan
                         </Badge>
                     </div>
                      {finishTimeInfo && (
-                        <div className={`flex items-center gap-2 text-sm font-medium pt-2 ${finishTimeInfo.color}`}>
-                            <Clock className="h-4 w-4" />
+                        <div className={`flex items-center gap-1.5 text-xs font-medium pt-1.5 ${finishTimeInfo.color}`}>
+                            <Clock className="h-3.5 w-3.5" />
                             <span>{finishTimeInfo.text}</span>
                         </div>
                     )}
                 </CardHeader>
                 <Separator />
-                <CardContent className="p-4 flex-grow min-h-0">
-                    <ScrollArea className="h-32">
-                        <div className="space-y-3 text-sm pr-4">
+                <CardContent className="p-3 flex-grow min-h-0">
+                    <ScrollArea className="h-28">
+                        <div className="space-y-2 text-sm pr-3">
                             {order.items.map(item => (
                                 <div key={item.id}>
                                     <div className="flex justify-between">
@@ -180,27 +180,27 @@ const OrderCard = ({ order, onStatusChange }: { order: OnlineOrder, onStatusChan
                     </ScrollArea>
                 </CardContent>
                 <Separator />
-                <CardFooter className="p-4 flex flex-col items-stretch gap-2">
+                <CardFooter className="p-3 flex flex-col items-stretch gap-2">
                     <div className="flex justify-between font-bold">
                         <span>Total</span>
                         <span>{formatCurrency(order.total)}</span>
                     </div>
                     {nextStatus && (
                         <div className="flex items-center gap-2">
-                            <Button className="flex-grow" onClick={() => onStatusChange(order.id, nextStatus)}>
+                            <Button size="sm" className="flex-grow h-9" onClick={() => onStatusChange(order.id, nextStatus)}>
                                 {order.status === 'Baru' && 'Terima & Siapkan'}
-                                {order.status === 'Disiapkan' && 'Tandai Siap Ambil'}
-                                {order.status === 'Siap Diambil' && 'Selesaikan Pesanan'}
+                                {order.status === 'Disiapkan' && 'Siap Ambil'}
+                                {order.status === 'Siap Diambil' && 'Selesaikan'}
                             </Button>
                              {(order.status === 'Baru' || order.status === 'Disiapkan') && (
-                                <Button variant="destructive" size="icon" onClick={() => setIsCancelDialogOpen(true)}>
+                                <Button variant="destructive" size="icon" className="h-9 w-9" onClick={() => setIsCancelDialogOpen(true)}>
                                     <XCircle className="h-4 w-4" />
                                 </Button>
                              )}
                         </div>
                     )}
                     {order.status === 'Selesai' && (
-                        <div className="flex items-center justify-center text-sm text-green-600 gap-2 pt-2">
+                        <div className="flex items-center justify-center text-sm text-green-600 gap-2 pt-1">
                             <CheckCircle className="h-4 w-4" />
                             <span>Pesanan Selesai</span>
                         </div>
@@ -209,9 +209,9 @@ const OrderCard = ({ order, onStatusChange }: { order: OnlineOrder, onStatusChan
                          <TooltipProvider>
                             <Tooltip>
                                 <TooltipTrigger asChild>
-                                    <div className="flex items-center justify-center text-sm text-destructive gap-2 pt-2">
+                                    <div className="flex items-center justify-center text-sm text-destructive gap-2 pt-1">
                                         <Ban className="h-4 w-4" />
-                                        <span>Pesanan Dibatalkan</span>
+                                        <span>Dibatalkan</span>
                                     </div>
                                 </TooltipTrigger>
                                 {order.cancellationReason && (
@@ -236,7 +236,7 @@ const OrderCard = ({ order, onStatusChange }: { order: OnlineOrder, onStatusChan
 
 const OrderColumn = ({ title, orders, onStatusChange }: { title: string, orders: OnlineOrder[], onStatusChange: (id: string, status: OnlineOrderStatus) => void }) => {
     return (
-        <div className="flex flex-col flex-1 min-w-[320px]">
+        <div className="flex flex-col flex-shrink-0 w-[300px]">
             <h2 className="text-lg font-semibold tracking-tight px-1 pb-2">{title} ({orders.length})</h2>
             <div className="flex-1 rounded-lg bg-muted/50 p-2">
                 <ScrollArea className="h-[calc(100vh-16rem)]">
@@ -256,7 +256,7 @@ const OrderColumn = ({ title, orders, onStatusChange }: { title: string, orders:
 };
 
 export default function OnlineOrdersPage() {
-    const { onlineOrders, updateOnlineOrderStatus, addOnlineOrder } = useData();
+    const { onlineOrders, addOnlineOrder, updateOnlineOrderStatus } = useData();
     const { toast } = useToast();
     const audioRef = useRef<HTMLAudioElement>(null);
     const [previousOrderCount, setPreviousOrderCount] = useState(onlineOrders.length);
@@ -321,7 +321,7 @@ export default function OnlineOrdersPage() {
                 </p>
             </div>
             <div className="mt-4 flex-1 min-h-0 overflow-x-auto">
-                <div className="flex h-full gap-6">
+                <div className="flex h-full gap-4">
                     {statusColumns.map(col => (
                         <OrderColumn 
                             key={col.status}
@@ -339,3 +339,5 @@ export default function OnlineOrdersPage() {
         </div>
     );
 }
+
+    
