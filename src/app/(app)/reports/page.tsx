@@ -16,13 +16,12 @@ import SalesSummaryReport from '@/components/reports/sales-summary-report';
 import PeakHoursReport from '@/components/reports/peak-hours-report';
 
 
-type DateRangeOption = 'today' | '7d' | '30d' | 'all';
+type DateRangeOption = 'today' | '7d' | '30d';
 
 const dateRangeOptions: { value: DateRangeOption, label: string }[] = [
     { value: 'today', label: 'Hari Ini' },
     { value: '7d', label: '7 Hari' },
     { value: '30d', label: '30 Hari' },
-    { value: 'all', label: 'Semua Waktu' },
 ];
 
 export default function ReportsPage() {
@@ -38,8 +37,6 @@ export default function ReportsPage() {
   }
 
   const filteredSales = useMemo(() => {
-    if (dateRange === 'all') return sales.filter(s => s.status !== 'Refunded');
-
     const now = new Date();
     let startDate: Date;
 
