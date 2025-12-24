@@ -75,7 +75,20 @@ const formSchema = z.object({
         return data.bogoBuyProductId && data.bogoBuyQuantity && data.bogoGetProductId && data.bogoGetQuantity;
     }
     return true;
-}, { message: "Semua field BOGO harus diisi.", path: ['bogoBuyProductId'] });
+}, { message: "Semua field BOGO harus diisi.", path: ['bogoBuyProductId'] })
+.refine(data => (data.validFromHour === undefined) === (data.validToHour === undefined), {
+    message: "Jam mulai dan selesai harus diisi bersamaan.",
+    path: ['validToHour'],
+})
+.refine(data => {
+    if (data.validFromHour !== undefined && data.validToHour !== undefined) {
+        return data.validToHour > data.validFromHour;
+    }
+    return true;
+}, {
+    message: "Jam selesai harus setelah jam mulai.",
+    path: ['validToHour'],
+});
 
 export default function AddVoucherPage() {
   const router = useRouter();
@@ -347,6 +360,7 @@ export default function AddVoucherPage() {
                                             {Array.from({length: 24}, (_, i) => <SelectItem key={i} value={i.toString()}>{`${i.toString().padStart(2, '0')}:59`}</SelectItem>)}
                                         </SelectContent>
                                     </Select>
+                                    <FormMessage />
                                 </FormItem>
                             )}
                         />
