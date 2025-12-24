@@ -99,6 +99,19 @@ export default function CheckoutDialog({
     }
     onOpenChange(open);
   }
+  
+  const handleCashAmountChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const numericValue = e.target.value.replace(/[^0-9]/g, '');
+    if (numericValue) {
+        setCashAmount(new Intl.NumberFormat('id-ID').format(parseInt(numericValue, 10)));
+    } else {
+        setCashAmount('');
+    }
+  };
+  
+  const setCashAmountFromSuggestion = (amount: number) => {
+    setCashAmount(new Intl.NumberFormat('id-ID').format(amount));
+  };
 
   return (
     <Dialog open={isOpen} onOpenChange={handleClose}>
@@ -213,12 +226,13 @@ export default function CheckoutDialog({
                             id="cash-amount"
                             placeholder="Masukkan jumlah uang tunai"
                             value={cashAmount}
-                            onChange={(e) => setCashAmount(e.target.value)}
+                            onChange={handleCashAmountChange}
                             type="text"
+                            autoComplete="off"
                         />
                         <div className="flex flex-wrap gap-2">
                             {suggestedAmounts.map(amount => (
-                                <Button key={amount} variant="outline" size="sm" onClick={() => setCashAmount(amount.toString())}>
+                                <Button key={amount} variant="outline" size="sm" onClick={() => setCashAmountFromSuggestion(amount)}>
                                     {formatCurrency(amount)}
                                 </Button>
                             ))}
