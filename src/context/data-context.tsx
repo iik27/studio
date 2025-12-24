@@ -71,6 +71,52 @@ const setToLocalStorage = <T,>(key: string, value: T) => {
     }
 };
 
+const defaultAppSettings: AppSettings = {
+    isTaxEnabled: true,
+    autoPrintReceipt: false,
+    receipt: {
+        storeName: 'Nama Toko Anda',
+        storeAddress: 'Jalan Contoh No. 123, Kota Contoh',
+        logoUrl: '',
+        headerText: 'Terima kasih atas kunjungan Anda!',
+        footerText: 'Silakan datang kembali.',
+        showLogo: true,
+        showStoreAddress: true,
+        showCashierName: true,
+        showTimestamp: true,
+        showPaymentMethod: true,
+    },
+    integrations: {
+        gofood: {
+            isActive: false,
+            webhookUrl: 'https://app.kasirin.com/api/webhooks/gofood',
+            secretKey: '',
+        },
+        grabfood: {
+            isActive: false,
+            webhookUrl: 'https://app.kasirin.com/api/webhooks/grabfood',
+            secretKey: '',
+        },
+        web: {
+            isActive: true,
+            webhookUrl: 'https://app.kasirin.com/api/webhooks/web',
+            secretKey: '',
+        }
+    },
+    paymentGateway: {
+        isActive: false,
+        provider: 'midtrans',
+        publicKey: '',
+        secretKey: '',
+    },
+    paymentMethods: {
+        cash: true,
+        creditCard: true,
+        ewallet: true,
+        qris: true,
+    }
+};
+
 export function DataProvider({ children }: { children: React.ReactNode }) {
     const [products, setProducts] = useState<Product[]>(() => getFromLocalStorage('products', initialProducts));
     const [bundles, setBundles] = useState<ProductBundle[]>(() => getFromLocalStorage('bundles', initialBundles));
@@ -78,45 +124,18 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
     const [sales, setSales] = useState<Sale[]>(() => getFromLocalStorage('sales', initialSales));
     const [onlineOrders, setOnlineOrders] = useState<OnlineOrder[]>(() => getFromLocalStorage('onlineOrders', initialOnlineOrders));
     const [users, setUsers] = useState<User[]>(initialUsers); // Users are static for now
-    const [appSettings, setAppSettings] = useState<AppSettings>(() => getFromLocalStorage('appSettings', {
-        isTaxEnabled: true,
-        autoPrintReceipt: false,
-        receipt: {
-            storeName: 'Nama Toko Anda',
-            storeAddress: 'Jalan Contoh No. 123, Kota Contoh',
-            logoUrl: '',
-            headerText: 'Terima kasih atas kunjungan Anda!',
-            footerText: 'Silakan datang kembali.',
-            showLogo: true,
-            showStoreAddress: true,
-            showCashierName: true,
-            showTimestamp: true,
-            showPaymentMethod: true,
-        },
-        integrations: {
-            gofood: {
-                isActive: false,
-                webhookUrl: 'https://app.kasirin.com/api/webhooks/gofood',
-                secretKey: '',
-            },
-            grabfood: {
-                isActive: false,
-                webhookUrl: 'https://app.kasirin.com/api/webhooks/grabfood',
-                secretKey: '',
-            },
-            web: {
-                isActive: true,
-                webhookUrl: 'https://app.kasirin.com/api/webhooks/web',
-                secretKey: '',
-            }
-        },
-        paymentGateway: {
-            isActive: false,
-            provider: 'midtrans',
-            publicKey: '',
-            secretKey: '',
-        }
-    }));
+    const [appSettings, setAppSettings] = useState<AppSettings>(() => {
+        const savedSettings = getFromLocalStorage('appSettings', defaultAppSettings);
+        // Merge saved settings with defaults to ensure new properties are added
+        return {
+            ...defaultAppSettings,
+            ...savedSettings,
+            receipt: { ...defaultAppSettings.receipt, ...savedSettings.receipt },
+            integrations: { ...defaultAppSettings.integrations, ...savedSettings.integrations },
+            paymentGateway: { ...defaultAppSettings.paymentGateway, ...savedSettings.paymentGateway },
+            paymentMethods: { ...defaultAppSettings.paymentMethods, ...savedSettings.paymentMethods },
+        };
+    });
 
     // Effects to save state to localStorage
     useEffect(() => { setToLocalStorage('products', products); }, [products]);

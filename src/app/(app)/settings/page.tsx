@@ -14,6 +14,7 @@ import ReceiptSettings from "@/components/settings/receipt-settings";
 import IntegrationSettings from "@/components/settings/integration-settings";
 import PaymentGatewaySettings from "@/components/settings/payment-gateway-settings";
 import StaffSettings from "@/components/settings/staff-settings";
+import { PaymentMethodStatus } from "@/lib/types";
 
 export default function SettingsPage() {
   const { appSettings, setAppSettings } = useData();
@@ -25,6 +26,16 @@ export default function SettingsPage() {
         description: "Perubahan Anda telah berhasil disimpan.",
     });
   };
+
+  const handlePaymentMethodChange = (method: keyof PaymentMethodStatus, checked: boolean) => {
+    setAppSettings(prev => ({
+        ...prev,
+        paymentMethods: {
+            ...prev.paymentMethods,
+            [method]: checked
+        }
+    }))
+  }
 
   return (
     <div className="space-y-6">
@@ -70,28 +81,28 @@ export default function SettingsPage() {
                         <Coins className="h-5 w-5 text-muted-foreground"/>
                         <Label htmlFor="cash-payment" className="font-medium">Tunai</Label>
                         </div>
-                        <Switch id="cash-payment" defaultChecked />
+                        <Switch id="cash-payment" checked={appSettings.paymentMethods.cash} onCheckedChange={(c) => handlePaymentMethodChange('cash', c)} />
                     </div>
                     <div className="flex items-center justify-between rounded-lg border p-4">
                         <div className="flex items-center space-x-3">
                         <CreditCard className="h-5 w-5 text-muted-foreground"/>
                         <Label htmlFor="card-payment" className="font-medium">Kartu Kredit</Label>
                         </div>
-                        <Switch id="card-payment" defaultChecked />
+                        <Switch id="card-payment" checked={appSettings.paymentMethods.creditCard} onCheckedChange={(c) => handlePaymentMethodChange('creditCard', c)} />
                     </div>
                     <div className="flex items-center justify-between rounded-lg border p-4">
                         <div className="flex items-center space-x-3">
                         <Wallet className="h-5 w-5 text-muted-foreground"/>
                         <Label htmlFor="ewallet-payment" className="font-medium">E-Wallet</Label>
                         </div>
-                        <Switch id="ewallet-payment" defaultChecked />
+                        <Switch id="ewallet-payment" checked={appSettings.paymentMethods.ewallet} onCheckedChange={(c) => handlePaymentMethodChange('ewallet', c)} />
                     </div>
                      <div className="flex items-center justify-between rounded-lg border p-4">
                         <div className="flex items-center space-x-3">
                         <Scan className="h-5 w-5 text-muted-foreground"/>
                         <Label htmlFor="qris-payment" className="font-medium">QRIS</Label>
                         </div>
-                        <Switch id="qris-payment" defaultChecked />
+                        <Switch id="qris-payment" checked={appSettings.paymentMethods.qris} onCheckedChange={(c) => handlePaymentMethodChange('qris', c)} />
                     </div>
                     </CardContent>
                 </Card>

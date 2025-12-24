@@ -145,6 +145,13 @@ export interface PaymentGatewaySettings {
     secretKey: string;
 }
 
+export interface PaymentMethodStatus {
+    cash: boolean;
+    creditCard: boolean;
+    ewallet: boolean;
+    qris: boolean;
+}
+
 export interface AppSettings {
     isTaxEnabled: boolean;
     autoPrintReceipt: boolean;
@@ -153,6 +160,7 @@ export interface AppSettings {
         [key in IntegrationPlatform]: PlatformIntegrationSettings;
     };
     paymentGateway: PaymentGatewaySettings;
+    paymentMethods: PaymentMethodStatus;
 }
 
 

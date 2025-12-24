@@ -2,7 +2,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import {
   Dialog,
   DialogContent,
@@ -22,6 +22,7 @@ import { ScrollArea } from "../ui/scroll-area";
 import { Separator } from "../ui/separator";
 import { useToast } from "@/hooks/use-toast";
 import { Badge } from "../ui/badge";
+import { useData } from "@/context/data-context";
 
 interface CheckoutDialogProps {
   isOpen: boolean;
@@ -38,11 +39,11 @@ interface CheckoutDialogProps {
 
 type PaymentMethod = 'Cash' | 'Credit Card' | 'E-Wallet' | 'QRIS';
 
-const paymentMethods: { id: PaymentMethod; label: string; icon: React.ElementType }[] = [
-    { id: 'Cash', label: 'Tunai', icon: Coins },
-    { id: 'Credit Card', label: 'Kartu', icon: CreditCard },
-    { id: 'E-Wallet', label: 'E-Wallet', icon: Smartphone },
-    { id: 'QRIS', label: 'QRIS', icon: Scan },
+const allPaymentMethods: { id: PaymentMethod; label: string; icon: React.ElementType; key: keyof AppSettings['paymentMethods'] }[] = [
+    { id: 'Cash', label: 'Tunai', icon: Coins, key: 'cash' },
+    { id: 'Credit Card', label: 'Kartu', icon: CreditCard, key: 'creditCard' },
+    { id: 'E-Wallet', label: 'E-Wallet', icon: Smartphone, key: 'ewallet' },
+    { id: 'QRIS', label: 'QRIS', icon: Scan, key: 'qris' },
 ];
 
 export default function CheckoutDialog({
@@ -57,11 +58,23 @@ export default function CheckoutDialog({
   onConfirmPayment,
   appliedVoucher
 }: CheckoutDialogProps) {
+  const { appSettings } = useData();
   const [step, setStep] = useState<"checkout" | "payment">("checkout");
   const [selectedPaymentMethod, setSelectedPaymentMethod] = useState<PaymentMethod>("Cash");
   const [cashAmount, setCashAmount] = useState<string>("");
   const { toast } = useToast();
 
+  const enabledPaymentMethods = useMemo(() => 
+    allPaymentMethods.filter(method => appSettings.paymentMethods[method.key]), 
+  [appSettings.paymentMethods]);
+
+  // Set default payment method to the first enabled one
+  useEffect(() => {
+    if (enabledPaymentMethods.length > 0) {
+      setSelectedPaymentMethod(enabledPaymentMethods[0].id);
+    }
+  }, [enabledPaymentMethods]);
+  
   const suggestedAmounts = [
     total,
     Math.ceil(total / 5000) * 5000,
@@ -91,7 +104,9 @@ export default function CheckoutDialog({
   const resetState = () => {
     setStep("checkout");
     setCashAmount("");
-    setSelectedPaymentMethod("Cash");
+    if (enabledPaymentMethods.length > 0) {
+      setSelectedPaymentMethod(enabledPaymentMethods[0].id);
+    }
   };
 
   const handleClose = (open: boolean) => {
@@ -205,20 +220,26 @@ export default function CheckoutDialog({
                     <span className="text-3xl sm:text-4xl font-bold tracking-tight text-primary">{formatCurrency(total)}</span>
                 </div>
                 
-                <RadioGroup value={selectedPaymentMethod} onValueChange={(v) => setSelectedPaymentMethod(v as PaymentMethod)} className="grid grid-cols-4 gap-2 sm:gap-4 mb-6">
-                    {paymentMethods.map(method => (
-                        <div key={method.id}>
-                            <RadioGroupItem value={method.id} id={method.id} className="peer sr-only" />
-                            <Label
-                                htmlFor={method.id}
-                                className="flex flex-col items-center justify-center rounded-md border-2 border-muted bg-popover p-2 sm:p-4 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary"
-                            >
-                                <method.icon className="mb-2 h-6 w-6" />
-                                <span className="text-xs sm:text-sm text-center">{method.label}</span>
-                            </Label>
-                        </div>
-                    ))}
-                </RadioGroup>
+                {enabledPaymentMethods.length > 0 ? (
+                    <RadioGroup value={selectedPaymentMethod} onValueChange={(v) => setSelectedPaymentMethod(v as PaymentMethod)} className="grid grid-cols-4 gap-2 sm:gap-4 mb-6">
+                        {enabledPaymentMethods.map(method => (
+                            <div key={method.id}>
+                                <RadioGroupItem value={method.id} id={method.id} className="peer sr-only" />
+                                <Label
+                                    htmlFor={method.id}
+                                    className="flex flex-col items-center justify-center rounded-md border-2 border-muted bg-popover p-2 sm:p-4 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary"
+                                >
+                                    <method.icon className="mb-2 h-6 w-6" />
+                                    <span className="text-xs sm:text-sm text-center">{method.label}</span>
+                                </Label>
+                            </div>
+                        ))}
+                    </RadioGroup>
+                ) : (
+                    <div className="text-center text-muted-foreground border-2 border-dashed rounded-lg p-8">
+                        Tidak ada metode pembayaran yang aktif. Aktifkan di Pengaturan.
+                    </div>
+                )}
 
                 {selectedPaymentMethod === 'Cash' && (
                     <div className="space-y-3">
@@ -249,7 +270,7 @@ export default function CheckoutDialog({
             </div>
             <DialogFooter className="flex-col-reverse sm:flex-row sm:justify-end gap-2">
                 <Button variant="outline" onClick={() => setStep("checkout")}>Kembali</Button>
-                <Button onClick={handleConfirm}>Konfirmasi Pembayaran</Button>
+                <Button onClick={handleConfirm} disabled={enabledPaymentMethods.length === 0}>Konfirmasi Pembayaran</Button>
             </DialogFooter>
           </>
         )}
