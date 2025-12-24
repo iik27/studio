@@ -189,7 +189,7 @@ const OrderCard = ({ order, onStatusChange }: { order: OnlineOrder, onStatusChan
                         <div className="flex items-center gap-2">
                             <Button size="sm" className="flex-grow h-9" onClick={() => onStatusChange(order.id, nextStatus)}>
                                 {order.status === 'Baru' && 'Terima & Siapkan'}
-                                {order.status === 'Disiapkan' && 'Siap Ambil'}
+                                {order.status === 'Disiapkan' && 'Siap Diambil'}
                                 {order.status === 'Siap Diambil' && 'Selesaikan'}
                             </Button>
                              {(order.status === 'Baru' || order.status === 'Disiapkan') && (
@@ -283,11 +283,12 @@ export default function OnlineOrdersPage() {
     
     // Effect to detect and notify about new orders
     useEffect(() => {
-        if (onlineOrders.length > previousOrderCount) {
-            const newOrdersCount = onlineOrders.length - previousOrderCount;
-            if (newOrdersCount > 0) {
-                const latestOrder = onlineOrders[0];
-                
+        const newOrders = onlineOrders.filter(o => o.status === 'Baru').length;
+        const previousNewOrders = previousOrderCount;
+
+        if (newOrders > previousNewOrders) {
+            const latestOrder = onlineOrders.find(o => o.status === 'Baru');
+            if (latestOrder) {
                 // Play sound
                 audioRef.current?.play().catch(error => console.error("Audio play failed:", error));
                 
@@ -302,14 +303,14 @@ export default function OnlineOrdersPage() {
                     description: (
                         <div className="space-y-1 pt-1">
                            <p className="flex items-center gap-2"><User className="h-4 w-4" /> {latestOrder.customerName}</p>
-                           <p className="flex items-center gap-2"><Info className="h-4 w-4" /> 1x {latestOrder.items[0].item.name} & lainnya</p>
+                           <p className="flex items-center gap-2"><Info className="h-4 w-4" /> {latestOrder.items.length} item dari {latestOrder.source}</p>
                         </div>
                     ),
                     duration: 10000,
                 });
             }
         }
-        setPreviousOrderCount(onlineOrders.length);
+        setPreviousOrderCount(newOrders);
     }, [onlineOrders, previousOrderCount, toast]);
 
     return (
@@ -339,7 +340,3 @@ export default function OnlineOrdersPage() {
         </div>
     );
 }
-
-    
-
-    
