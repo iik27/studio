@@ -15,6 +15,7 @@ import { LogOut, User as UserIcon, Calendar } from "lucide-react"
 import Link from "next/link"
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
+import { useToast } from "@/hooks/use-toast";
 
 interface User {
   name: string;
@@ -25,6 +26,7 @@ export default function AppHeader({ children }: { children?: React.ReactNode }) 
   const [user, setUser] = useState<User | null>(null);
   const [date, setDate] = useState('');
   const pathname = usePathname();
+  const { toast } = useToast();
 
   useEffect(() => {
     // This runs on the client-side
@@ -35,6 +37,13 @@ export default function AppHeader({ children }: { children?: React.ReactNode }) 
     }
     setDate(new Date().toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }));
   }, []);
+
+  const handleProfileClick = () => {
+    toast({
+        title: "Fitur Dalam Pengembangan",
+        description: "Halaman profil pengguna akan segera tersedia."
+    });
+  };
 
 
   return (
@@ -71,7 +80,7 @@ export default function AppHeader({ children }: { children?: React.ReactNode }) 
                     </DropdownMenuLabel>
                    )}
                     <DropdownMenuSeparator />
-                    <DropdownMenuItem>
+                    <DropdownMenuItem onClick={handleProfileClick}>
                         <UserIcon className="mr-2 h-4 w-4" />
                         <span>Profil</span>
                     </DropdownMenuItem>
