@@ -45,10 +45,10 @@ export default function ProductGrid({ items, onProductSelect, onToggleFavorite }
                   src={item.image}
                   alt={item.name}
                   width={400}
-                  height={400}
+                  height={300}
                   priority={index < 8} // Prioritaskan 8 gambar pertama
                   data-ai-hint="product image"
-                  className="object-cover aspect-square w-full group-hover:scale-105 transition-transform duration-300"
+                  className="object-cover aspect-[4/3] w-full group-hover:scale-105 transition-transform duration-300"
                 />
                  {isOutOfStock && (
                   <div className="absolute inset-0 bg-black/60 flex items-center justify-center">

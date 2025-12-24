@@ -156,7 +156,7 @@ export const columns: ColumnDef<Product>[] = [
                     alt={product.name} 
                     width={40} 
                     height={40}
-                    className="rounded-md object-cover"
+                    className="rounded-md object-cover aspect-square"
                 />
                 <span className="font-medium">{product.name}</span>
             </div>
