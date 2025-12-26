@@ -1,3 +1,4 @@
+
 'use client';
 
 import { usePathname } from 'next/navigation';
@@ -40,7 +41,7 @@ export default function NavMenu({ userRole }: NavMenuProps) {
         <SidebarMenuItem key={item.href}>
           <SidebarMenuButton
             asChild
-            isActive={pathname === item.href || (item.href !== '/' && pathname.startsWith(item.href) && item.href !== '/pos')}
+            isActive={pathname.startsWith(item.href) && (item.href !== '/pos' || pathname === '/pos')}
             tooltip={item.label}
           >
             <a href={item.href}>

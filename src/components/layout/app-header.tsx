@@ -27,7 +27,6 @@ export default function AppHeader({ children }: { children?: React.ReactNode }) 
   const [date, setDate] = useState('');
   const pathname = usePathname();
   const router = useRouter();
-  const { toast } = useToast();
 
   useEffect(() => {
     // This runs on the client-side
@@ -38,13 +37,6 @@ export default function AppHeader({ children }: { children?: React.ReactNode }) 
     }
     setDate(new Date().toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }));
   }, []);
-
-  const handleProfileClick = () => {
-    toast({
-        title: "Fitur Dalam Pengembangan",
-        description: "Halaman profil pengguna akan segera tersedia."
-    });
-  };
   
   const handleLogout = () => {
     // Clear user session from localStorage
@@ -91,9 +83,11 @@ export default function AppHeader({ children }: { children?: React.ReactNode }) 
                     </DropdownMenuLabel>
                    )}
                     <DropdownMenuSeparator />
-                    <DropdownMenuItem onClick={handleProfileClick}>
-                        <UserIcon className="mr-2 h-4 w-4" />
-                        <span>Profil</span>
+                    <DropdownMenuItem asChild>
+                        <Link href="/profile">
+                            <UserIcon className="mr-2 h-4 w-4" />
+                            <span>Profil</span>
+                        </Link>
                     </DropdownMenuItem>
                     <DropdownMenuSeparator />
                     <DropdownMenuItem onClick={handleLogout}>
