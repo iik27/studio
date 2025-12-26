@@ -161,11 +161,16 @@ export default function POSPage() {
 
     const applicableSubtotal = getApplicableSubtotal(currentItems.filter(i => !i.isFreebie));
     const totalOrderSubtotal = currentItems.filter(i => !i.isFreebie).reduce((acc, item) => acc + item.item.price * item.quantity, 0);
+    
+    const bogoBuyItem = voucher.type === 'bogo' && voucher.bogoBuyProductId 
+        ? currentItems.find(item => item.item.id === voucher.bogoBuyProductId && !item.isFreebie)
+        : null;
 
     const isStillValid = 
         voucher.isActive &&
         !(voucher.minPurchase && totalOrderSubtotal < voucher.minPurchase) &&
-        !(voucher.type === 'bogo' && voucher.bogoBuyProductId && !currentItems.some(item => item.item.id === voucher.bogoBuyProductId && !item.isFreebie));
+        !(voucher.type === 'bogo' && (!bogoBuyItem || (bogoBuyItem && voucher.bogoBuyQuantity && bogoBuyItem.quantity < voucher.bogoBuyQuantity)));
+
 
     if (!isStillValid) {
         handleSilentRemoveVoucher();
@@ -179,11 +184,10 @@ export default function POSPage() {
     let freebies: OrderItem[] = [];
 
     if (voucher.type === 'bogo' && voucher.bogoBuyProductId && voucher.bogoBuyQuantity && voucher.bogoGetProductId && voucher.bogoGetQuantity) {
-        const { bogoBuyProductId, bogoBuyQuantity, bogoGetProductId, bogoGetQuantity, id: voucherId } = voucher;
-        const buyItemInCart = itemsWithDiscounts.find(item => item.item.id === bogoBuyProductId);
-
-        if (buyItemInCart) {
-            const numOfPromos = Math.floor(buyItemInCart.quantity / bogoBuyQuantity);
+        const { bogoBuyQuantity, bogoGetProductId, bogoGetQuantity, id: voucherId } = voucher;
+        
+        if (bogoBuyItem) {
+            const numOfPromos = Math.floor(bogoBuyItem.quantity / bogoBuyQuantity);
             if (numOfPromos > 0) {
                 const freeProduct = products.find(p => p.id === bogoGetProductId);
                 if (freeProduct) {
