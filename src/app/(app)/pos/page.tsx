@@ -26,7 +26,8 @@ export default function POSPage() {
     addSale,
     appSettings,
     toggleFavorite,
-    syncData
+    syncData,
+    getNextQueueNumber,
   } = useData();
 
   const [orderItems, setOrderItems] = useState<OrderItem[]>([]);
@@ -133,18 +134,37 @@ export default function POSPage() {
   const validateAndApplyVoucher = useCallback((voucher: Voucher | null, currentItems: OrderItem[]) => {
     if (!voucher) {
       // If there's no voucher, just ensure no discounts are applied.
-      // We don't call handleSilentRemoveVoucher here to avoid infinite loops.
       const itemsWithoutDiscount = currentItems.map(item => ({...item, finalPrice: item.item.price}));
-      setOrderItems(itemsWithoutDiscount);
+      if (JSON.stringify(orderItems) !== JSON.stringify(itemsWithoutDiscount)) {
+        setOrderItems(itemsWithoutDiscount);
+      }
       setDiscount(0);
       return;
     }
 
-    const preDiscountSubtotal = currentItems.filter(i => !i.isFreebie).reduce((acc, item) => acc + item.item.price * item.quantity, 0);
+    // Recalculate applicable subtotal based on voucher rules
+    const getApplicableSubtotal = (items: OrderItem[]) => {
+        if (voucher.applicableTo === 'all') {
+            return items.reduce((acc, item) => acc + item.item.price * item.quantity, 0);
+        }
+        return items.filter(item => {
+            if (item.item.type === 'bundle') return false; // Discounts don't apply to bundles
+            if (voucher.applicableTo === 'products') {
+                return voucher.applicableProductIds?.includes(item.item.id);
+            }
+            if (voucher.applicableTo === 'categories') {
+                return voucher.applicableCategories?.includes((item.item as Product).category);
+            }
+            return false;
+        }).reduce((acc, item) => acc + item.item.price * item.quantity, 0);
+    };
+
+    const applicableSubtotal = getApplicableSubtotal(currentItems.filter(i => !i.isFreebie));
+    const totalOrderSubtotal = currentItems.filter(i => !i.isFreebie).reduce((acc, item) => acc + item.item.price * item.quantity, 0);
 
     const isStillValid = 
         voucher.isActive &&
-        !(voucher.minPurchase && preDiscountSubtotal < voucher.minPurchase) &&
+        !(voucher.minPurchase && totalOrderSubtotal < voucher.minPurchase) &&
         !(voucher.type === 'bogo' && voucher.bogoBuyProductId && !currentItems.some(item => item.item.id === voucher.bogoBuyProductId && !item.isFreebie));
 
     if (!isStillValid) {
@@ -179,24 +199,34 @@ export default function POSPage() {
                 }
             }
         }
-    } else if (voucher.type === 'fixed' || voucher.type === 'percentage') {
-        if (preDiscountSubtotal > 0) {
-            if (voucher.type === 'fixed') {
-                newDiscount = voucher.value;
-            } else if (voucher.type === 'percentage') {
-                newDiscount = preDiscountSubtotal * (voucher.value / 100);
-            }
-            itemsWithDiscounts = itemsWithDiscounts.map(item => {
-                const proportion = (item.item.price * item.quantity) / preDiscountSubtotal;
+    } else if ((voucher.type === 'fixed' || voucher.type === 'percentage') && applicableSubtotal > 0) {
+        if (voucher.type === 'fixed') {
+            newDiscount = voucher.value;
+        } else if (voucher.type === 'percentage') {
+            const calculatedDiscount = applicableSubtotal * (voucher.value / 100);
+            newDiscount = voucher.maxDiscount ? Math.min(calculatedDiscount, voucher.maxDiscount) : calculatedDiscount;
+        }
+
+        itemsWithDiscounts = itemsWithDiscounts.map(item => {
+            const isApplicable = voucher.applicableTo === 'all' ||
+                (item.item.type !== 'bundle' &&
+                    ((voucher.applicableTo === 'products' && voucher.applicableProductIds?.includes(item.item.id)) ||
+                     (voucher.applicableTo === 'categories' && voucher.applicableCategories?.includes((item.item as Product).category)))
+                );
+            
+            if (isApplicable) {
+                const proportion = (item.item.price * item.quantity) / applicableSubtotal;
                 const itemDiscount = newDiscount * proportion;
                 const newFinalPrice = item.item.price - (itemDiscount / item.quantity);
                 return { ...item, finalPrice: newFinalPrice > 0 ? newFinalPrice : 0 };
-            });
-        }
+            }
+            return item;
+        });
     }
+
     setDiscount(newDiscount);
     setOrderItems([...itemsWithDiscounts, ...freebies]);
-  }, [products, toast, handleSilentRemoveVoucher]);
+  }, [products, toast, handleSilentRemoveVoucher, orderItems]);
 
 
   const handleApplyVoucher = useCallback(() => {
@@ -260,13 +290,8 @@ export default function POSPage() {
 
   useEffect(() => {
     // This effect is responsible for re-validating the applied voucher whenever the order items change.
-    const nonFreebieItemsSignature = orderItems
-        .filter(i => !i.isFreebie)
-        .map(i => `${i.id}-${i.quantity}`)
-        .join(',');
-
     validateAndApplyVoucher(appliedVoucher, orderItems);
-}, [appliedVoucher, orderItems.filter(i => !i.isFreebie).map(i => `${i.id}-${i.quantity}`).join(','), validateAndApplyVoucher]);
+}, [appliedVoucher, orderItems.map(i => `${i.id}-${i.quantity}`).join(','), validateAndApplyVoucher]);
 
 
   const handleProductSelect = (item: Product | ProductBundle) => {

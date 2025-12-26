@@ -78,8 +78,14 @@ export type Voucher = {
   type: 'fixed' | 'percentage' | 'bogo';
   value: number; // For fixed and percentage
   minPurchase?: number;
+
+  // New fields for enhanced vouchers
+  maxDiscount?: number; // For percentage type
+  applicableTo: 'all' | 'products' | 'categories';
+  applicableProductIds?: string[];
+  applicableCategories?: string[];
   
-  // New BOGO structure
+  // BOGO structure
   bogoBuyProductId?: string;
   bogoBuyQuantity?: number;
   bogoGetProductId?: string;

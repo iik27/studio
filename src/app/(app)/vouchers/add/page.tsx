@@ -1,11 +1,13 @@
+
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useForm } from 'react-hook-form';
+import { useForm, Controller } from 'react-hook-form';
 import * as z from 'zod';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, GripVertical } from 'lucide-react';
 import { useData } from '@/context/data-context';
+import { useMemo } from 'react';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -36,6 +38,11 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Checkbox } from '@/components/ui/checkbox';
+import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover';
+import { Command, CommandInput, CommandEmpty, CommandGroup, CommandItem } from '@/components/ui/command';
+import { cn } from '@/lib/utils';
+import { Badge } from '@/components/ui/badge';
+
 
 const daysOfWeek = [
   { id: 0, label: 'Min' },
@@ -60,6 +67,11 @@ const formSchema = z.object({
   bogoGetQuantity: z.coerce.number().optional(),
 
   minPurchase: z.coerce.number().min(0).optional(),
+  maxDiscount: z.coerce.number().min(0).optional(),
+  applicableTo: z.enum(['all', 'products', 'categories']).default('all'),
+  applicableProductIds: z.array(z.string()).optional(),
+  applicableCategories: z.array(z.string()).optional(),
+
   isActive: z.boolean().default(true),
   validDays: z.array(z.number()).optional(),
   validFromHour: z.coerce.number().optional(),
@@ -95,6 +107,8 @@ export default function AddVoucherPage() {
   const { toast } = useToast();
   const { products, addVoucher } = useData();
 
+  const productCategories = useMemo(() => Array.from(new Set(products.map(p => p.category))), [products]);
+
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -104,10 +118,14 @@ export default function AddVoucherPage() {
       minPurchase: 0,
       isActive: true,
       validDays: [],
+      applicableTo: 'all',
+      applicableProductIds: [],
+      applicableCategories: [],
     },
   });
 
   const voucherType = form.watch('type');
+  const applicableTo = form.watch('applicableTo');
 
   function onSubmit(values: z.infer<typeof formSchema>) {
     const finalValues = {
@@ -236,6 +254,7 @@ export default function AddVoucherPage() {
                         </CardContent>
                      </Card>
                   ) : (
+                    <>
                     <FormField
                       control={form.control}
                       name="value"
@@ -252,6 +271,25 @@ export default function AddVoucherPage() {
                         </FormItem>
                       )}
                     />
+                     {voucherType === 'percentage' && (
+                        <FormField
+                            control={form.control}
+                            name="maxDiscount"
+                            render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel>Maksimum Diskon (Opsional)</FormLabel>
+                                    <FormControl>
+                                        <Input type="number" placeholder="cth. 20000" {...field} />
+                                    </FormControl>
+                                    <FormDescription>
+                                        Batas atas untuk diskon persentase. Biarkan kosong jika tanpa batas.
+                                    </FormDescription>
+                                    <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                     )}
+                     </>
                   )}
                 </CardContent>
               </Card>
@@ -262,6 +300,129 @@ export default function AddVoucherPage() {
                   <CardDescription>Atur kondisi kapan voucher bisa digunakan.</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-6">
+                    {voucherType !== 'bogo' && (
+                      <FormField
+                        control={form.control}
+                        name="applicableTo"
+                        render={({ field }) => (
+                          <FormItem className="space-y-3">
+                            <FormLabel>Berlaku Untuk</FormLabel>
+                            <FormControl>
+                              <RadioGroup
+                                onValueChange={field.onChange}
+                                defaultValue={field.value}
+                                className="flex flex-col sm:flex-row sm:space-x-4 space-y-2 sm:space-y-0"
+                              >
+                                <FormItem className="flex items-center space-x-3 space-y-0">
+                                  <FormControl><RadioGroupItem value="all" /></FormControl>
+                                  <FormLabel className="font-normal">Semua Item</FormLabel>
+                                </FormItem>
+                                <FormItem className="flex items-center space-x-3 space-y-0">
+                                  <FormControl><RadioGroupItem value="products" /></FormControl>
+                                  <FormLabel className="font-normal">Produk Tertentu</FormLabel>
+                                </FormItem>
+                                <FormItem className="flex items-center space-x-3 space-y-0">
+                                  <FormControl><RadioGroupItem value="categories" /></FormControl>
+                                  <FormLabel className="font-normal">Kategori Tertentu</FormLabel>
+                                </FormItem>
+                              </RadioGroup>
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                    )}
+                    
+                    {applicableTo === 'products' && voucherType !== 'bogo' && (
+                      <FormField
+                          control={form.control}
+                          name="applicableProductIds"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Pilih Produk</FormLabel>
+                               <Controller
+                                  control={form.control}
+                                  name="applicableProductIds"
+                                  render={({ field }) => (
+                                    <Popover>
+                                      <PopoverTrigger asChild>
+                                        <FormControl>
+                                          <Button variant="outline" role="combobox" className={cn("w-full justify-between", !field.value?.length && "text-muted-foreground")}>
+                                             <span className="truncate">
+                                              {field.value?.length ? `${field.value.length} produk terpilih` : "Pilih produk..."}
+                                            </span>
+                                            <GripVertical className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                                          </Button>
+                                        </FormControl>
+                                      </PopoverTrigger>
+                                      <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
+                                        <Command>
+                                          <CommandInput placeholder="Cari produk..." />
+                                          <CommandEmpty>Produk tidak ditemukan.</CommandEmpty>
+                                          <CommandGroup className='max-h-60 overflow-y-auto'>
+                                            {products.map(product => (
+                                              <CommandItem
+                                                value={product.name}
+                                                key={product.id}
+                                                onSelect={() => {
+                                                  const selected = field.value || [];
+                                                  const isSelected = selected.includes(product.id);
+                                                  field.onChange(isSelected ? selected.filter(id => id !== product.id) : [...selected, product.id]);
+                                                }}
+                                              >
+                                                 <Checkbox className="mr-2" checked={field.value?.includes(product.id)} />
+                                                {product.name}
+                                              </CommandItem>
+                                            ))}
+                                          </CommandGroup>
+                                        </Command>
+                                      </PopoverContent>
+                                    </Popover>
+                                  )}
+                                />
+                                <div className="flex flex-wrap gap-1 mt-2">
+                                  {field.value?.map(id => {
+                                    const product = products.find(p => p.id === id);
+                                    return product ? <Badge key={id} variant="secondary">{product.name}</Badge> : null;
+                                  })}
+                                </div>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                    )}
+
+                    {applicableTo === 'categories' && voucherType !== 'bogo' && (
+                       <FormField
+                          control={form.control}
+                          name="applicableCategories"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Pilih Kategori</FormLabel>
+                               <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 rounded-md border p-4">
+                                {productCategories.map((category) => (
+                                  <div key={category} className="flex items-center space-x-2">
+                                    <Checkbox
+                                      id={`category-${category}`}
+                                      checked={field.value?.includes(category)}
+                                      onCheckedChange={(checked) => {
+                                        return checked
+                                          ? field.onChange([...(field.value ?? []), category])
+                                          : field.onChange(field.value?.filter((c) => c !== category));
+                                      }}
+                                    />
+                                    <FormLabel htmlFor={`category-${category}`} className="text-sm font-normal cursor-pointer">
+                                      {category}
+                                    </FormLabel>
+                                  </div>
+                                ))}
+                              </div>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                    )}
+
                     <FormField
                         control={form.control}
                         name="minPurchase"

@@ -110,6 +110,7 @@ export const sales: Sale[] = Array.from({ length: 50 }, (_, i) => {
     status: 'Completed',
     shiftId: `SHIFT-${Math.floor(Math.random() * 3) + 1}`,
     shiftLabel: `Shift ${['Pagi', 'Siang', 'Malam'][Math.floor(Math.random() * 3)]}`,
+    queueNumber: i + 1,
   };
 }).sort((a, b) => b.timestamp.getTime() - a.timestamp.getTime());
 
@@ -121,6 +122,7 @@ export const vouchers: Voucher[] = [
       value: 10, 
       isActive: true,
       minPurchase: 50000,
+      applicableTo: 'all',
       validDays: [0, 6], // Weekend only
     },
     { 
@@ -130,6 +132,7 @@ export const vouchers: Voucher[] = [
       value: 15000, 
       isActive: true,
       minPurchase: 75000,
+      applicableTo: 'all',
       validFromHour: 11,
       validToHour: 14,
     },
@@ -138,7 +141,8 @@ export const vouchers: Voucher[] = [
       code: 'EXPIRED', 
       type: 'fixed', 
       value: 2000, 
-      isActive: false 
+      isActive: false,
+      applicableTo: 'all',
     },
     {
       id: 'vouch-4',
@@ -150,6 +154,7 @@ export const vouchers: Voucher[] = [
       bogoGetProductId: 'prod-5', // Croissant
       bogoGetQuantity: 1,
       isActive: true,
+      applicableTo: 'all',
     },
     {
       id: 'vouch-5',
@@ -161,6 +166,7 @@ export const vouchers: Voucher[] = [
       bogoGetProductId: 'prod-2', // Latte
       bogoGetQuantity: 1,
       isActive: true,
+      applicableTo: 'all',
     }
 ];
 
