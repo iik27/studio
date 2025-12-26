@@ -14,7 +14,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar"
 import { LogOut, User as UserIcon, Calendar } from "lucide-react"
 import Link from "next/link"
 import { useEffect, useState } from "react";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useToast } from "@/hooks/use-toast";
 
 interface User {
@@ -26,6 +26,7 @@ export default function AppHeader({ children }: { children?: React.ReactNode }) 
   const [user, setUser] = useState<User | null>(null);
   const [date, setDate] = useState('');
   const pathname = usePathname();
+  const router = useRouter();
   const { toast } = useToast();
 
   useEffect(() => {
@@ -43,6 +44,16 @@ export default function AppHeader({ children }: { children?: React.ReactNode }) 
         title: "Fitur Dalam Pengembangan",
         description: "Halaman profil pengguna akan segera tersedia."
     });
+  };
+  
+  const handleLogout = () => {
+    // Clear user session from localStorage
+    localStorage.removeItem('userRole');
+    localStorage.removeItem('userName');
+    localStorage.removeItem('userEmail');
+
+    // Redirect to the login page
+    router.push('/');
   };
 
 
@@ -85,12 +96,10 @@ export default function AppHeader({ children }: { children?: React.ReactNode }) 
                         <span>Profil</span>
                     </DropdownMenuItem>
                     <DropdownMenuSeparator />
-                    <Link href="/">
-                        <DropdownMenuItem>
-                            <LogOut className="mr-2 h-4 w-4" />
-                            <span>Keluar</span>
-                        </DropdownMenuItem>
-                    </Link>
+                    <DropdownMenuItem onClick={handleLogout}>
+                        <LogOut className="mr-2 h-4 w-4" />
+                        <span>Keluar</span>
+                    </DropdownMenuItem>
                 </DropdownMenuContent>
             </DropdownMenu>
         </div>
