@@ -1,4 +1,6 @@
 
+'use client';
+
 import Image from 'next/image';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import type { Product, ProductBundle } from '@/lib/types';
@@ -7,6 +9,7 @@ import { Badge } from '../ui/badge';
 import { formatCurrency } from '@/lib/utils';
 import { Package, Star } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import React from 'react';
 
 interface ProductGridProps {
   items: (Product | ProductBundle)[];
@@ -14,7 +17,7 @@ interface ProductGridProps {
   onToggleFavorite: (id: string, type: 'product' | 'bundle') => void;
 }
 
-export default function ProductGrid({ items, onProductSelect, onToggleFavorite }: ProductGridProps) {
+const ProductGrid = React.memo(function ProductGrid({ items, onProductSelect, onToggleFavorite }: ProductGridProps) {
   
   const handleFavoriteClick = (e: React.MouseEvent, id: string, type: 'product' | 'bundle') => {
     e.stopPropagation(); // Prevent card click event from firing
@@ -88,4 +91,6 @@ export default function ProductGrid({ items, onProductSelect, onToggleFavorite }
       </div>
     </ScrollArea>
   );
-}
+});
+
+export default ProductGrid;
