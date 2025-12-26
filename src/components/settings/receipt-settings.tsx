@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useData } from "@/context/data-context";
@@ -53,7 +54,7 @@ export default function ReceiptSettings() {
                         </div>
                         <div className="space-y-2">
                             <Label htmlFor="storeAddress">Alamat Toko</Label>
-                            <Input 
+                            <Textarea 
                                 id="storeAddress"
                                 placeholder="Alamat lengkap toko Anda"
                                 value={receipt.storeAddress}

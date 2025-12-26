@@ -38,8 +38,8 @@ export default function ReceiptPreview() {
             )
         )}
         <h1 className="font-bold text-sm">{receipt.storeName}</h1>
-        {receipt.showStoreAddress && <p>{receipt.storeAddress}</p>}
-        {receipt.headerText && <p className="pt-2">{receipt.headerText}</p>}
+        {receipt.showStoreAddress && <p className="whitespace-pre-wrap">{receipt.storeAddress}</p>}
+        {receipt.headerText && <p className="pt-2 whitespace-pre-wrap">{receipt.headerText}</p>}
       </div>
 
        {receipt.showQueueNumber && (
@@ -107,7 +107,7 @@ export default function ReceiptPreview() {
 
       {receipt.footerText && (
         <div className="text-center mt-4 pt-2 border-t border-black border-dashed">
-          <p>{receipt.footerText}</p>
+          <p className="whitespace-pre-wrap">{receipt.footerText}</p>
         </div>
       )}
     </div>
