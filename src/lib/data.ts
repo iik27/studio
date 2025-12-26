@@ -3,8 +3,9 @@ import { Product, Sale, User, Voucher, OrderItem, ProductBundle, OnlineOrder, On
 import { placeholderImages } from './placeholder-images';
 
 export const users: User[] = [
-  { id: 'user-1', name: 'Admin', email: 'admin@kasirin.com', role: 'admin', avatar: 'https://avatar.vercel.sh/admin.png' },
-  { id: 'user-2', name: 'Kasir', email: 'cashier@kasirin.com', role: 'cashier', avatar: 'https://avatar.vercel.sh/cashier.png' },
+  { id: 'user-1', name: 'Admin', email: 'admin@kasirin.com', role: 'admin', avatar: 'https://raw.githubusercontent.com/shadcn-ui/ui/main/apps/www/public/avatars/01.png' },
+  { id: 'user-2', name: 'Kasir', email: 'cashier@kasirin.com', role: 'cashier', avatar: 'https://raw.githubusercontent.com/shadcn-ui/ui/main/apps/www/public/avatars/02.png' },
+  { id: 'user-3', name: 'Manajer', email: 'manager@kasirin.com', role: 'admin', avatar: 'https://raw.githubusercontent.com/shadcn-ui/ui/main/apps/www/public/avatars/03.png' },
 ];
 
 export const products: Product[] = [
@@ -92,6 +93,7 @@ export const sales: Sale[] = Array.from({ length: 50 }, (_, i) => {
   const total = subtotal + tax;
   const paymentMethods: Sale['paymentMethod'][] = ['Cash', 'Credit Card', 'E-Wallet', 'QRIS'];
   const paidAmount = total + (Math.random() > 0.5 ? [0, 5000, 10000][Math.floor(Math.random()*3)] : 0)
+  const cashier = users[Math.floor(Math.random() * users.length)];
 
   return {
     id: `sale-${i + 1}`,
@@ -102,8 +104,8 @@ export const sales: Sale[] = Array.from({ length: 50 }, (_, i) => {
     tax: tax,
     total: total,
     paymentMethod: paymentMethods[Math.floor(Math.random() * paymentMethods.length)],
-    cashierId: 'user-2',
-    cashierName: 'Jane Doe',
+    cashierId: cashier.id,
+    cashierName: cashier.name,
     paidAmount,
     change: paidAmount - total,
     status: 'Completed',

@@ -33,6 +33,7 @@ interface UserProfile {
     name: string;
     email: string;
     role: string;
+    avatar: string;
 }
 
 const passwordFormSchema = z.object({
@@ -55,9 +56,10 @@ export default function ProfilePage() {
     const name = localStorage.getItem('userName');
     const email = localStorage.getItem('userEmail');
     const role = localStorage.getItem('userRole');
+    const avatar = localStorage.getItem('userAvatar');
 
-    if (name && email && role) {
-      setUser({ name, email, role });
+    if (name && email && role && avatar) {
+      setUser({ name, email, role, avatar });
     } else {
       // Redirect to login if user data is not found
       router.push('/');
@@ -116,7 +118,7 @@ export default function ProfilePage() {
                 </CardHeader>
                 <CardContent className="flex flex-col items-center text-center space-y-4">
                     <Avatar className="h-24 w-24 border-4 border-primary/20">
-                        <AvatarImage src={`https://avatar.vercel.sh/${user.email}.png`} alt={user.name} />
+                        <AvatarImage src={user.avatar} alt={user.name} />
                         <AvatarFallback className="text-3xl">{user.name.charAt(0)}</AvatarFallback>
                     </Avatar>
                     <div className="space-y-1">

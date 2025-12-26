@@ -20,6 +20,7 @@ import { useToast } from "@/hooks/use-toast";
 interface User {
   name: string;
   email: string;
+  avatar: string;
 }
 
 export default function AppHeader({ children }: { children?: React.ReactNode }) {
@@ -27,13 +28,15 @@ export default function AppHeader({ children }: { children?: React.ReactNode }) 
   const [date, setDate] = useState('');
   const pathname = usePathname();
   const router = useRouter();
+  const { toast } = useToast();
 
   useEffect(() => {
     // This runs on the client-side
     const storedName = localStorage.getItem('userName');
     const storedEmail = localStorage.getItem('userEmail');
-    if (storedName && storedEmail) {
-      setUser({ name: storedName, email: storedEmail });
+    const storedAvatar = localStorage.getItem('userAvatar');
+    if (storedName && storedEmail && storedAvatar) {
+      setUser({ name: storedName, email: storedEmail, avatar: storedAvatar });
     }
     setDate(new Date().toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }));
   }, []);
@@ -43,11 +46,11 @@ export default function AppHeader({ children }: { children?: React.ReactNode }) 
     localStorage.removeItem('userRole');
     localStorage.removeItem('userName');
     localStorage.removeItem('userEmail');
+    localStorage.removeItem('userAvatar');
 
     // Redirect to the login page
     router.push('/');
   };
-
 
   return (
     <>
@@ -66,7 +69,7 @@ export default function AppHeader({ children }: { children?: React.ReactNode }) 
                 <DropdownMenuTrigger asChild>
                      <Button variant="ghost" className="relative h-8 w-8 rounded-full">
                         <Avatar className="h-9 w-9">
-                            {user && <AvatarImage src={`https://avatar.vercel.sh/${user.email}.png`} alt={user.name} />}
+                            {user && <AvatarImage src={user.avatar} alt={user.name} />}
                             <AvatarFallback>{user ? user.name.charAt(0) : 'U'}</AvatarFallback>
                         </Avatar>
                     </Button>
@@ -84,10 +87,10 @@ export default function AppHeader({ children }: { children?: React.ReactNode }) 
                    )}
                     <DropdownMenuSeparator />
                     <DropdownMenuItem asChild>
-                        <Link href="/profile">
-                            <UserIcon className="mr-2 h-4 w-4" />
-                            <span>Profil</span>
-                        </Link>
+                      <Link href="/profile">
+                          <UserIcon className="mr-2 h-4 w-4" />
+                          <span>Profil</span>
+                      </Link>
                     </DropdownMenuItem>
                     <DropdownMenuSeparator />
                     <DropdownMenuItem onClick={handleLogout}>

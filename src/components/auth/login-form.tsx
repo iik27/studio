@@ -1,3 +1,4 @@
+
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -18,6 +19,7 @@ import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { useState } from "react";
 import { Loader2 } from "lucide-react";
+import { useData } from "@/context/data-context";
 
 const formSchema = z.object({
   email: z.string().email({
@@ -31,6 +33,7 @@ const formSchema = z.object({
 export default function LoginForm() {
   const router = useRouter();
   const { toast } = useToast();
+  const { users } = useData();
   const [isLoading, setIsLoading] = useState(false);
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -44,40 +47,29 @@ export default function LoginForm() {
   function onSubmit(values: z.infer<typeof formSchema>) {
     setIsLoading(true);
 
-    // Simulate authentication
     setTimeout(() => {
-      let userRole = '';
-      let userName = '';
-      let redirectPath = '';
+      const user = users.find(u => u.email.toLowerCase() === values.email.toLowerCase());
 
-      if (values.email.toLowerCase() === "admin@kasirin.com" && values.password === "password") {
-        userRole = 'admin';
-        userName = 'Admin';
-        redirectPath = '/dashboard';
-      } else if (values.email.toLowerCase() === "cashier@kasirin.com" && values.password === "password") {
-        userRole = 'cashier';
-        userName = 'Kasir';
-        redirectPath = '/pos';
+      if (user && values.password === "password") { // Static password check
+        localStorage.setItem('userRole', user.role);
+        localStorage.setItem('userName', user.name);
+        localStorage.setItem('userEmail', user.email);
+        localStorage.setItem('userAvatar', user.avatar); // Store avatar
+
+        toast({
+          title: "Login Berhasil",
+          description: `Selamat datang kembali, ${user.name}!`,
+        });
+
+        const redirectPath = user.role === 'admin' ? '/dashboard' : '/pos';
+        router.push(redirectPath);
       } else {
         toast({
           variant: "destructive",
           title: "Login Gagal",
           description: "Email atau password salah.",
         });
-        setIsLoading(false);
-        return;
       }
-      
-      // Store user info in localStorage
-      localStorage.setItem('userRole', userRole);
-      localStorage.setItem('userName', userName);
-      localStorage.setItem('userEmail', values.email);
-
-      toast({
-        title: "Login Berhasil",
-        description: `Selamat datang kembali, ${userName}!`,
-      });
-      router.push(redirectPath);
       setIsLoading(false);
     }, 1000);
   }

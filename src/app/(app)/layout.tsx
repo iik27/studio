@@ -4,7 +4,6 @@ import { useEffect, useState } from 'react';
 import AppHeader from '@/components/layout/app-header';
 import AppSidebar from '@/components/layout/app-sidebar';
 import { SidebarProvider, SidebarTrigger, SidebarInset } from '@/components/ui/sidebar';
-import { DataProvider } from '@/context/data-context';
 import { Skeleton } from '@/components/ui/skeleton';
 
 export default function AppLayout({
@@ -36,19 +35,17 @@ export default function AppLayout({
   }
 
   return (
-    <DataProvider>
-      <SidebarProvider defaultOpen={true}>
-        <AppSidebar userRole={userRole} />
-        <SidebarInset>
-            <header className="sticky top-0 z-10 flex h-14 items-center gap-4 border-b bg-background px-4 sm:px-6">
-              <SidebarTrigger />
-              <AppHeader />
-            </header>
-            <main className="flex-1 p-4 md:p-6 lg:p-8 bg-background/95">
-              {children}
-            </main>
-        </SidebarInset>
-      </SidebarProvider>
-    </DataProvider>
+    <SidebarProvider defaultOpen={true}>
+      <AppSidebar userRole={userRole} />
+      <SidebarInset>
+          <header className="sticky top-0 z-10 flex h-14 items-center gap-4 border-b bg-background px-4 sm:px-6">
+            <SidebarTrigger />
+            <AppHeader />
+          </header>
+          <main className="flex-1 p-4 md:p-6 lg:p-8 bg-background/95">
+            {children}
+          </main>
+      </SidebarInset>
+    </SidebarProvider>
   );
 }
