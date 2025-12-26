@@ -38,6 +38,7 @@ interface DataContextType {
     cancelOnlineOrder: (orderId: string, reason: string) => boolean;
     updateOrderItemNotes: (orderItemId: string, notes: string) => void;
     syncData: () => void;
+    addUser: (user: Omit<User, 'id'>) => void;
 }
 
 const DataContext = createContext<DataContextType | undefined>(undefined);
@@ -123,7 +124,7 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
     const [vouchers, setVouchers] = useState<Voucher[]>(() => getFromLocalStorage('vouchers', initialVouchers));
     const [sales, setSales] = useState<Sale[]>(() => getFromLocalStorage('sales', initialSales));
     const [onlineOrders, setOnlineOrders] = useState<OnlineOrder[]>(() => getFromLocalStorage('onlineOrders', initialOnlineOrders));
-    const [users, setUsers] = useState<User[]>(initialUsers); // Users are static for now
+    const [users, setUsers] = useState<User[]>(() => getFromLocalStorage('users', initialUsers));
     const [appSettings, setAppSettings] = useState<AppSettings>(() => {
         const savedSettings = getFromLocalStorage('appSettings', defaultAppSettings);
         // Merge saved settings with defaults to ensure new properties are added
@@ -144,6 +145,7 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
     useEffect(() => { setToLocalStorage('sales', sales); }, [sales]);
     useEffect(() => { setToLocalStorage('onlineOrders', onlineOrders); }, [onlineOrders]);
     useEffect(() => { setToLocalStorage('appSettings', appSettings); }, [appSettings]);
+    useEffect(() => { setToLocalStorage('users', users); }, [users]);
 
 
     const addProduct = (product: Product) => {
@@ -368,9 +370,14 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
         setProducts(initialProducts);
         setBundles(initialBundles);
         setVouchers(initialVouchers);
-        // We don't reset sales or online orders to simulate persistence
-        console.log("Data Sync Requested - For demo, only products, bundles, and vouchers are reset.");
+        setUsers(initialUsers);
+        console.log("Data Sync Requested - For demo, only products, bundles, vouchers, and users are reset.");
       }, []);
+
+    const addUser = (user: Omit<User, 'id'>) => {
+        const newUser = { ...user, id: `user-${Date.now()}` };
+        setUsers(prev => [...prev, newUser]);
+    };
 
     const value = {
         products,
@@ -398,6 +405,7 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
         cancelOnlineOrder,
         updateOrderItemNotes,
         syncData,
+        addUser
     };
 
     return <DataContext.Provider value={value}>{children}</DataContext.Provider>;

@@ -5,7 +5,6 @@ import { placeholderImages } from './placeholder-images';
 export const users: User[] = [
   { id: 'user-1', name: 'Admin', email: 'admin@kasirin.com', role: 'admin', avatar: 'https://raw.githubusercontent.com/shadcn-ui/ui/main/apps/www/public/avatars/01.png' },
   { id: 'user-2', name: 'Kasir', email: 'cashier@kasirin.com', role: 'cashier', avatar: 'https://raw.githubusercontent.com/shadcn-ui/ui/main/apps/www/public/avatars/02.png' },
-  { id: 'user-3', name: 'Manajer', email: 'manager@kasirin.com', role: 'admin', avatar: 'https://raw.githubusercontent.com/shadcn-ui/ui/main/apps/www/public/avatars/03.png' },
 ];
 
 export const products: Product[] = [
@@ -231,3 +230,11 @@ export const onlineOrders: OnlineOrder[] = [
         timestamp: new Date(Date.now() - 35 * 60 * 1000),
     },
 ];
+
+export const initialAvatarOptions = [
+    'https://raw.githubusercontent.com/shadcn-ui/ui/main/apps/www/public/avatars/01.png',
+    'https://raw.githubusercontent.com/shadcn-ui/ui/main/apps/www/public/avatars/02.png',
+    'https://raw.githubusercontent.com/shadcn-ui/ui/main/apps/www/public/avatars/03.png',
+    'https://raw.githubusercontent.com/shadcn-ui/ui/main/apps/www/public/avatars/04.png',
+    'https://raw.githubusercontent.com/shadcn-ui/ui/main/apps/www/public/avatars/05.png',
+]
