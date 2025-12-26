@@ -13,17 +13,20 @@ import { useData } from "@/context/data-context";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 import { Badge } from "../ui/badge";
-import { MoreHorizontal, PlusCircle, Trash2 } from "lucide-react";
+import { MoreHorizontal, PlusCircle, Trash2, Pencil } from "lucide-react";
 import { Button } from "../ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "../ui/dropdown-menu";
 import { useToast } from "@/hooks/use-toast";
 import { useState } from "react";
 import AddUserDialog from "./add-user-dialog";
+import { User } from "@/lib/types";
+import EditUserDialog from "./edit-user-dialog";
 
 export default function StaffSettings() {
-    const { users, addUser } = useData();
+    const { users, addUser, updateUser } = useData();
     const { toast } = useToast();
     const [isAddUserOpen, setIsAddUserOpen] = useState(false);
+    const [editingUser, setEditingUser] = useState<User | null>(null);
 
     const handleDeleteUser = (userName: string) => {
         toast({
@@ -85,6 +88,11 @@ export default function StaffSettings() {
                                             </DropdownMenuTrigger>
                                             <DropdownMenuContent align="end">
                                                 <DropdownMenuLabel>Aksi</DropdownMenuLabel>
+                                                <DropdownMenuItem onClick={() => setEditingUser(user)}>
+                                                    <Pencil className="mr-2 h-4 w-4" />
+                                                    Ubah
+                                                </DropdownMenuItem>
+                                                <DropdownMenuSeparator />
                                                 <DropdownMenuItem
                                                     onClick={() => handleDeleteUser(user.name)}
                                                     className="text-destructive focus:bg-destructive/10 focus:text-destructive"
@@ -113,6 +121,21 @@ export default function StaffSettings() {
                     setIsAddUserOpen(false);
                 }}
             />
+            {editingUser && (
+                <EditUserDialog
+                    isOpen={!!editingUser}
+                    onOpenChange={() => setEditingUser(null)}
+                    user={editingUser}
+                    onUserUpdated={(updatedUser) => {
+                        updateUser(editingUser.id, updatedUser);
+                        toast({
+                            title: "Pengguna Diperbarui",
+                            description: `Data untuk ${updatedUser.name} telah diperbarui.`
+                        });
+                        setEditingUser(null);
+                    }}
+                />
+            )}
         </>
     )
 }

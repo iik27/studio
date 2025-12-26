@@ -39,6 +39,7 @@ interface DataContextType {
     updateOrderItemNotes: (orderItemId: string, notes: string) => void;
     syncData: () => void;
     addUser: (user: Omit<User, 'id'>) => void;
+    updateUser: (id: string, updatedUser: Partial<Omit<User, 'id' | 'avatar'>>) => void;
 }
 
 const DataContext = createContext<DataContextType | undefined>(undefined);
@@ -379,6 +380,10 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
         setUsers(prev => [...prev, newUser]);
     };
 
+    const updateUser = (id: string, updatedUser: Partial<Omit<User, 'id' | 'avatar'>>) => {
+        setUsers(prev => prev.map(u => u.id === id ? { ...u, ...updatedUser } : u));
+    }
+
     const value = {
         products,
         bundles,
@@ -405,7 +410,8 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
         cancelOnlineOrder,
         updateOrderItemNotes,
         syncData,
-        addUser
+        addUser,
+        updateUser
     };
 
     return <DataContext.Provider value={value}>{children}</DataContext.Provider>;
