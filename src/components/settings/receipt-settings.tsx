@@ -134,6 +134,14 @@ export default function ReceiptSettings() {
                                     onCheckedChange={(c) => handleReceiptChange('showPaymentMethod', c)}
                                 />
                             </div>
+                            <div className="flex items-center justify-between">
+                                <Label htmlFor="showQueueNumber" className="font-normal">Tampilkan Nomor Antrian</Label>
+                                <Switch 
+                                    id="showQueueNumber"
+                                    checked={receipt.showQueueNumber}
+                                    onCheckedChange={(c) => handleReceiptChange('showQueueNumber', c)}
+                                />
+                            </div>
                         </div>
                     </div>
                      <div className="flex justify-end">

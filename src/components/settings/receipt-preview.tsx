@@ -4,11 +4,11 @@
 
 import { useData } from "@/context/data-context";
 import { formatCurrency } from "@/lib/utils";
-import { Package } from "lucide-react";
+import { Package, Ticket } from "lucide-react";
 import Image from "next/image";
 
 export default function ReceiptPreview() {
-  const { appSettings } = useData();
+  const { appSettings, lastQueueNumber } = useData();
   const { receipt } = appSettings;
 
   const fakeSale = {
@@ -24,6 +24,7 @@ export default function ReceiptPreview() {
     total: 82150,
     paymentMethod: 'Cash',
     cashierName: 'Admin',
+    queueNumber: lastQueueNumber + 1,
   };
 
   return (
@@ -40,6 +41,14 @@ export default function ReceiptPreview() {
         {receipt.showStoreAddress && <p>{receipt.storeAddress}</p>}
         {receipt.headerText && <p className="pt-2">{receipt.headerText}</p>}
       </div>
+
+       {receipt.showQueueNumber && (
+        <div className="text-center border-t border-b border-dashed border-black py-2 my-2">
+            <p className="text-[10px] tracking-widest">NOMOR ANTRIAN</p>
+            <p className="font-bold text-4xl tracking-tighter">{fakeSale.queueNumber}</p>
+        </div>
+      )}
+
 
       <div className="border-t border-b border-dashed border-black py-2 my-2 space-y-1 text-[11px]">
         {receipt.showTimestamp && (

@@ -361,8 +361,7 @@ export default function POSPage() {
     const finalTotal = total; // Use the already calculated total state
     const finalDiscount = discount; // Use the already calculated discount state
 
-    const newSale: Sale = {
-      id: `sale-${Date.now()}`,
+    const newSaleData: Omit<Sale, 'id' | 'queueNumber'> = {
       timestamp: new Date(),
       items: orderItems,
       subtotal: finalSubtotal,
@@ -379,8 +378,13 @@ export default function POSPage() {
       shiftLabel: 'Shift Saat Ini', // Will be replaced by actual shift management
     };
     
-    addSale(newSale);
-    setLastCompletedSale(newSale);
+    // addSale returns the full sale object including the generated ID and queue number
+    const completedSale = addSale({
+      ...newSaleData,
+      id: `sale-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+    });
+
+    setLastCompletedSale(completedSale);
     handleClearOrder();
     setIsCheckoutOpen(false);
   };

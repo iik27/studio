@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
@@ -9,7 +10,7 @@ import {
   DialogTitle
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Printer, Download } from "lucide-react";
+import { Printer } from "lucide-react";
 import { Sale } from "@/lib/types";
 import { formatCurrency } from "@/lib/utils";
 import { Separator } from "../ui/separator";
@@ -59,6 +60,12 @@ export default function PaymentSuccessDialog({
           <DialogTitle className="text-2xl pt-2">Pembayaran Berhasil</DialogTitle>
         </DialogHeader>
         <div className="py-4 text-center text-sm space-y-4">
+            {appSettings.receipt.showQueueNumber && (
+                 <div className="space-y-1">
+                    <p className="text-muted-foreground">Nomor Antrian</p>
+                    <p className="text-5xl font-bold tracking-tighter">{sale.queueNumber}</p>
+                </div>
+            )}
           <div className="bg-secondary/50 rounded-lg p-4 space-y-2">
              <div className="flex justify-between">
                 <span className="text-muted-foreground">Total Belanja</span>

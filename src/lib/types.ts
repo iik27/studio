@@ -108,6 +108,7 @@ export type Sale = {
   refundReason?: string;
   shiftId: string;
   shiftLabel: string;
+  queueNumber: number;
 };
 
 export type NavItem = {
@@ -128,6 +129,7 @@ export interface ReceiptSettings {
   showCashierName: boolean;
   showTimestamp: boolean;
   showPaymentMethod: boolean;
+  showQueueNumber: boolean;
 }
 
 export type IntegrationPlatform = 'gofood' | 'grabfood' | 'web';

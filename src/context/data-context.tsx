@@ -20,6 +20,7 @@ interface DataContextType {
     onlineOrders: OnlineOrder[];
     users: User[];
     appSettings: AppSettings;
+    lastQueueNumber: number;
     addProduct: (product: Product) => void;
     updateProduct: (id: string, updatedProduct: Partial<Product>) => void;
     deleteProduct: (id: string) => void;
@@ -30,7 +31,7 @@ interface DataContextType {
     updateBundle: (id: string, updatedBundle: Partial<Omit<ProductBundle, 'id' | 'type'>>) => void;
     deleteBundle: (id: string) => void;
     toggleFavorite: (id: string, type: 'product' | 'bundle') => void;
-    addSale: (sale: Sale) => void;
+    addSale: (sale: Omit<Sale, 'queueNumber'>) => Sale;
     refundSale: (saleId: string, reason: string) => { restoredItems: { name: string; quantity: number }[] } | null;
     setAppSettings: React.Dispatch<React.SetStateAction<AppSettings>>;
     addOnlineOrder: (order: Omit<OnlineOrder, 'id'>) => void;
@@ -40,6 +41,7 @@ interface DataContextType {
     syncData: () => void;
     addUser: (user: Omit<User, 'id'>) => void;
     updateUser: (id: string, updatedUser: Partial<Omit<User, 'id' | 'avatar'>>) => void;
+    getNextQueueNumber: () => number;
 }
 
 const DataContext = createContext<DataContextType | undefined>(undefined);
@@ -87,6 +89,7 @@ const defaultAppSettings: AppSettings = {
         showCashierName: true,
         showTimestamp: true,
         showPaymentMethod: true,
+        showQueueNumber: true,
     },
     integrations: {
         gofood: {
@@ -126,6 +129,7 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
     const [sales, setSales] = useState<Sale[]>(() => getFromLocalStorage('sales', initialSales));
     const [onlineOrders, setOnlineOrders] = useState<OnlineOrder[]>(() => getFromLocalStorage('onlineOrders', initialOnlineOrders));
     const [users, setUsers] = useState<User[]>(() => getFromLocalStorage('users', initialUsers));
+    const [lastQueueNumber, setLastQueueNumber] = useState<number>(() => getFromLocalStorage('lastQueueNumber', 0));
     const [appSettings, setAppSettings] = useState<AppSettings>(() => {
         const savedSettings = getFromLocalStorage('appSettings', defaultAppSettings);
         // Merge saved settings with defaults to ensure new properties are added
@@ -147,6 +151,7 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
     useEffect(() => { setToLocalStorage('onlineOrders', onlineOrders); }, [onlineOrders]);
     useEffect(() => { setToLocalStorage('appSettings', appSettings); }, [appSettings]);
     useEffect(() => { setToLocalStorage('users', users); }, [users]);
+    useEffect(() => { setToLocalStorage('lastQueueNumber', lastQueueNumber); }, [lastQueueNumber]);
 
 
     const addProduct = (product: Product) => {
@@ -235,10 +240,18 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
         });
     }, []);
 
-    const addSale = useCallback((sale: Sale) => {
-        setSales(prev => [sale, ...prev]);
-        reduceStock(sale.items);
-    }, [reduceStock]);
+    const getNextQueueNumber = useCallback(() => {
+        const nextNumber = lastQueueNumber >= 999 ? 1 : lastQueueNumber + 1;
+        setLastQueueNumber(nextNumber);
+        return nextNumber;
+    }, [lastQueueNumber]);
+
+    const addSale = useCallback((saleData: Omit<Sale, 'queueNumber'>): Sale => {
+        const newSale: Sale = { ...saleData, queueNumber: getNextQueueNumber() };
+        setSales(prev => [newSale, ...prev]);
+        reduceStock(newSale.items);
+        return newSale;
+    }, [reduceStock, getNextQueueNumber]);
     
     const restoreStock = useCallback((items: OrderItem[]) => {
         let restoredItems: { name: string; quantity: number }[] = [];
@@ -321,7 +334,7 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
         if (!order || order.status === newStatus) return;
         
         if (newStatus === 'Selesai' && order.status !== 'Selesai') {
-            const newSale: Sale = {
+            const newSaleData: Omit<Sale, 'queueNumber'> = {
                 id: order.id,
                 timestamp: order.timestamp,
                 items: order.items,
@@ -336,7 +349,7 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
                 shiftId: 'SHIFT-ONLINE',
                 shiftLabel: 'Online',
             };
-            addSale(newSale);
+            addSale(newSaleData);
         }
         
         setOnlineOrders(prev => prev.map(o => o.id === orderId ? { ...o, status: newStatus } : o));
@@ -392,6 +405,7 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
         onlineOrders,
         users,
         appSettings,
+        lastQueueNumber,
         addProduct,
         updateProduct,
         deleteProduct,
@@ -411,7 +425,8 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
         updateOrderItemNotes,
         syncData,
         addUser,
-        updateUser
+        updateUser,
+        getNextQueueNumber
     };
 
     return <DataContext.Provider value={value}>{children}</DataContext.Provider>;

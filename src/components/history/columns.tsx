@@ -3,7 +3,7 @@
 
 import { useState } from "react";
 import { ColumnDef } from "@tanstack/react-table"
-import { MoreHorizontal, ArrowUpDown, Printer, RefreshCcw, ShieldAlert } from "lucide-react"
+import { MoreHorizontal, ArrowUpDown, Printer, RefreshCcw, ShieldAlert, Ticket } from "lucide-react"
 import { format } from 'date-fns';
 import { cn } from "@/lib/utils";
 
@@ -173,6 +173,19 @@ export const columns: ColumnDef<Sale>[] = [
     }
   },
   {
+    accessorKey: "queueNumber",
+    header: "No. Antrian",
+    cell: ({ row }) => {
+        const { queueNumber, status } = row.original;
+        return (
+            <div className={cn("flex items-center gap-1.5", status === 'Refunded' && 'line-through text-muted-foreground')}>
+                <Ticket className="h-4 w-4" />
+                <span className="font-mono font-bold text-lg">{queueNumber}</span>
+            </div>
+        )
+    }
+  },
+  {
     accessorKey: "timestamp",
     header: ({ column }) => {
         return (
@@ -188,14 +201,6 @@ export const columns: ColumnDef<Sale>[] = [
     cell: ({ row }) => {
         const date = new Date(row.getValue("timestamp"))
         return <div className={cn(row.original.status === 'Refunded' && 'line-through text-muted-foreground')}>{format(date, 'PPpp')}</div>
-    }
-  },
-  {
-    accessorKey: "shiftLabel",
-    header: "Shift",
-    cell: ({ row }) => {
-        const { shiftLabel, status } = row.original;
-        return <Badge variant="outline" className={cn(status === 'Refunded' && 'line-through text-muted-foreground')}>{shiftLabel}</Badge>
     }
   },
   {
@@ -223,14 +228,6 @@ export const columns: ColumnDef<Sale>[] = [
         </div>
       );
     },
-  },
-  {
-    accessorKey: "cashierName",
-    header: "Kasir",
-    cell: ({ row }) => {
-        const { cashierName, status } = row.original;
-        return <span className={cn(status === 'Refunded' && 'line-through text-muted-foreground')}>{cashierName}</span>
-    }
   },
   {
     accessorKey: "total",
