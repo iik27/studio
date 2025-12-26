@@ -10,7 +10,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import { subDays, startOfDay, endOfDay, isWithinInterval } from 'date-fns';
 import { FileDown, LineChart, Clock, Calendar } from 'lucide-react';
-import { useToast } from '@/hooks/use-toast';
+import { exportToExcel } from '@/lib/utils';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import SalesSummaryReport from '@/components/reports/sales-summary-report';
 import PeakHoursReport from '@/components/reports/peak-hours-report';
@@ -27,15 +27,7 @@ const dateRangeOptions: { value: DateRangeOption, label: string }[] = [
 export default function ReportsPage() {
   const { sales, products, bundles } = useData();
   const [dateRange, setDateRange] = useState<DateRangeOption>('30d');
-  const { toast } = useToast();
-
-  const handleExport = () => {
-    toast({
-      title: "Fitur Segera Hadir",
-      description: "Kemampuan untuk mengekspor data ke format XLSX sedang dalam pengembangan.",
-    })
-  }
-
+  
   const filteredSales = useMemo(() => {
     const now = new Date();
     let startDate: Date;
@@ -119,6 +111,19 @@ export default function ReportsPage() {
     return Object.values(performanceMap).filter(p => p.quantitySold > 0 || p.revenue > 0);
   }, [filteredSales, products, bundles]);
 
+  const handleExport = () => {
+    const dataToExport = productPerformanceData.map(p => ({
+        'ID Produk': p.id,
+        'Nama Produk': p.name,
+        'Kategori': p.category,
+        'Jumlah Terjual': p.quantitySold,
+        'Jumlah Transaksi': p.transactionCount,
+        'Total Pendapatan': p.revenue,
+    }));
+    exportToExcel(dataToExport, `Laporan_Performa_Item_${dateRange}`, 'Performa Item');
+  };
+
+
   return (
     <div className="space-y-6">
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
@@ -139,7 +144,7 @@ export default function ReportsPage() {
                         {option.label}
                     </Button>
                 ))}
-                <Button variant="outline" onClick={handleExport} size="sm">
+                <Button variant="outline" onClick={handleExport} size="sm" disabled={productPerformanceData.length === 0}>
                     <FileDown className="mr-2 h-4 w-4" />
                     Ekspor
                 </Button>

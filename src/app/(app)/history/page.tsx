@@ -5,24 +5,45 @@ import { Button } from "@/components/ui/button"
 import { columns } from "@/components/history/columns"
 import { useData } from "@/context/data-context"
 import { FileDown } from "lucide-react"
-import { useToast } from "@/hooks/use-toast";
+import { exportToExcel } from "@/lib/utils";
+import { format } from "date-fns";
 
 export default function SalesHistoryPage() {
   const { sales } = useData();
-  const { toast } = useToast();
 
   const handleExport = () => {
-    toast({
-      title: "Fitur Segera Hadir",
-      description: "Kemampuan untuk mengekspor data ke format XLSX sedang dalam pengembangan.",
-    })
+    const flattenedData = sales.flatMap(sale => 
+        sale.items.map(item => ({
+            'ID Penjualan': sale.id,
+            'Tanggal': format(new Date(sale.timestamp), 'yyyy-MM-dd HH:mm:ss'),
+            'Kasir': sale.cashierName,
+            'Shift': sale.shiftLabel,
+            'Item ID': item.item.id,
+            'Nama Item': item.item.name,
+            'Kategori': item.item.type === 'bundle' ? 'Paket' : item.item.category,
+            'Jumlah': item.quantity,
+            'Harga Satuan': item.item.price,
+            'Harga Final Satuan': item.finalPrice,
+            'Total Item': item.quantity * item.finalPrice,
+            'Catatan Item': item.notes || '-',
+            'Metode Pembayaran': sale.paymentMethod,
+            'Status': sale.status,
+            'Alasan Refund': sale.refundReason || '-',
+            'Subtotal Penjualan': sale.subtotal,
+            'Diskon Penjualan': sale.discount,
+            'Pajak Penjualan': sale.tax,
+            'Total Penjualan': sale.total,
+        }))
+    );
+
+    exportToExcel(flattenedData, 'Riwayat_Penjualan', 'Penjualan');
   }
 
   return (
     <div className="space-y-6">
         <div className="flex items-center justify-between">
             <h1 className="text-3xl font-bold tracking-tight">Riwayat Penjualan</h1>
-            <Button variant="outline" onClick={handleExport}>
+            <Button variant="outline" onClick={handleExport} disabled={sales.length === 0}>
                 <FileDown className="mr-2 h-4 w-4" />
                 Ekspor XLSX
             </Button>
