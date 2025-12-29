@@ -79,8 +79,8 @@ const formSchema = z.object({
 
   isActive: z.boolean().default(true),
   validDays: z.array(z.number()).optional(),
-  validFromHour: z.coerce.number().optional().or(emptyStringToUndefined),
-  validToHour: z.coerce.number().optional().or(emptyStringToUndefined),
+  validFromHour: z.preprocess((val) => (val === "" ? undefined : val), z.coerce.number().optional()),
+  validToHour: z.preprocess((val) => (val === "" ? undefined : val), z.coerce.number().optional()),
   usageLimit: z.preprocess(
     (val) => (val === '' ? undefined : val),
     z.coerce.number().min(0).optional()
@@ -521,11 +521,15 @@ export default function AddVoucherPage() {
                             render={({ field }) => (
                                 <FormItem>
                                     <FormLabel>Jam Berlaku Dari (Opsional)</FormLabel>
-                                    <Select onValueChange={field.onChange} defaultValue={field.value?.toString()}>
+                                    <Select 
+                                        onValueChange={(value) => field.onChange(value === "kosong" ? "" : value)} 
+                                        defaultValue={field.value?.toString()}
+                                    >
                                         <FormControl>
                                             <SelectTrigger><SelectValue placeholder="Pilih jam mulai" /></SelectTrigger>
                                         </FormControl>
                                         <SelectContent>
+                                            <SelectItem value="kosong">Kosong</SelectItem>
                                             {Array.from({length: 24}, (_, i) => <SelectItem key={i} value={String(i)}>{`${String(i).padStart(2, '0')}:00`}</SelectItem>)}
                                         </SelectContent>
                                     </Select>
@@ -538,11 +542,15 @@ export default function AddVoucherPage() {
                             render={({ field }) => (
                                 <FormItem>
                                     <FormLabel>Jam Berlaku Sampai (Opsional)</FormLabel>
-                                     <Select onValueChange={field.onChange} defaultValue={field.value?.toString()}>
+                                     <Select 
+                                        onValueChange={(value) => field.onChange(value === "kosong" ? "" : value)} 
+                                        defaultValue={field.value?.toString()}
+                                     >
                                         <FormControl>
                                             <SelectTrigger><SelectValue placeholder="Pilih jam selesai" /></SelectTrigger>
                                         </FormControl>
                                         <SelectContent>
+                                            <SelectItem value="kosong">Kosong</SelectItem>
                                             {Array.from({length: 24}, (_, i) => <SelectItem key={i} value={String(i)}>{`${String(i).padStart(2, '0')}:59`}</SelectItem>)}
                                         </SelectContent>
                                     </Select>
@@ -598,3 +606,5 @@ export default function AddVoucherPage() {
     </div>
   );
 }
+
+    
