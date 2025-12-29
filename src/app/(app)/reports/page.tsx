@@ -70,40 +70,38 @@ export default function ReportsPage() {
     });
 
     filteredSales.forEach(sale => {
-      const productsInSale = new Set<string>();
+      const uniqueProductsInSale = new Set<string>();
+
+      const processItem = (itemId: string, quantity: number, price: number) => {
+        if (!performanceMap[itemId]) return;
+
+        performanceMap[itemId].quantitySold += quantity;
+        performanceMap[itemId].revenue += price * quantity;
+        uniqueProductsInSale.add(itemId);
+      };
 
       sale.items.forEach(orderItem => {
         if (orderItem.isFreebie) return;
-
-        const processProduct = (productId: string, quantity: number, price: number) => {
-            if (!performanceMap[productId]) return;
-
-            performanceMap[productId].quantitySold += quantity;
-            performanceMap[productId].revenue += price * quantity;
-
-            if (!productsInSale.has(productId)) {
-                performanceMap[productId].transactionCount += 1;
-                productsInSale.add(productId);
-            }
-        };
         
-        if (orderItem.item.type === 'bundle') {
-            processProduct(orderItem.item.id, orderItem.quantity, orderItem.finalPrice);
-            if (orderItem.selectedBundleProducts) {
-                Object.values(orderItem.selectedBundleProducts).forEach(category => {
-                    Object.values(category).forEach(({ product: bundledProduct, quantity }) => {
-                        if (performanceMap[bundledProduct.id]) {
-                            performanceMap[bundledProduct.id].quantitySold += quantity * orderItem.quantity;
-                            if (!productsInSale.has(bundledProduct.id)) {
-                                 performanceMap[bundledProduct.id].transactionCount += 1;
-                                 productsInSale.add(bundledProduct.id);
-                            }
-                        }
-                    });
-                });
-            }
-        } else {
-            processProduct(orderItem.item.id, orderItem.quantity, orderItem.finalPrice);
+        processItem(orderItem.item.id, orderItem.quantity, orderItem.finalPrice);
+
+        if (orderItem.item.type === 'bundle' && orderItem.selectedBundleProducts) {
+          Object.values(orderItem.selectedBundleProducts).forEach(category => {
+            Object.values(category).forEach(({ product: bundledProduct, quantity }) => {
+              // We only update quantity for sub-items, not revenue or transaction count,
+              // as those are attributed to the main bundle item.
+              if (performanceMap[bundledProduct.id]) {
+                performanceMap[bundledProduct.id].quantitySold += quantity * orderItem.quantity;
+                uniqueProductsInSale.add(bundledProduct.id);
+              }
+            });
+          });
+        }
+      });
+      
+      uniqueProductsInSale.forEach(productId => {
+        if (performanceMap[productId]) {
+            performanceMap[productId].transactionCount += 1;
         }
       });
     });
