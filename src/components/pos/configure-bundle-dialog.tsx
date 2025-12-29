@@ -203,7 +203,7 @@ export default function ConfigureBundleDialog({
         </ScrollArea>
         <DialogFooter className="flex-col sm:flex-row sm:justify-between items-center gap-4 pt-4">
              {!isConfigurationValid && (
-                 <Alert variant="default" className="text-left w-full bg-amber-50 border-amber-200 text-amber-800 [&>svg]:text-amber-600">
+                 <Alert variant="default" className="text-left w-full bg-accent/50 border-accent">
                     <AlertCircle className="h-4 w-4" />
                     <AlertTitle className="font-semibold">Konfigurasi Belum Lengkap</AlertTitle>
                     <AlertDescription>
