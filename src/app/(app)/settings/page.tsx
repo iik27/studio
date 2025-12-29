@@ -67,7 +67,7 @@ export default function SettingsPage() {
           </TabsTrigger>
         </TabsList>
         <TabsContent value="payments" className="mt-6">
-            <div className="grid gap-6">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 <Card>
                     <CardHeader>
                     <CardTitle>Metode Pembayaran</CardTitle>
@@ -125,7 +125,7 @@ export default function SettingsPage() {
                         </div>
                     </CardContent>
                 </Card>
-                 <div className="flex justify-end">
+                 <div className="lg:col-span-2 flex justify-end">
                     <Button onClick={handleSave}>Simpan Semua Perubahan</Button>
                 </div>
             </div>

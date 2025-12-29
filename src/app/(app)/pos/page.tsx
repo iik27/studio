@@ -104,8 +104,6 @@ export default function POSPage() {
 
     if (!isStillValid) {
       handleSilentRemoveVoucher();
-      // This toast was removed to prevent render-loop errors.
-      // toast({ variant: 'destructive', title: 'Voucher tidak lagi valid', description: 'Kondisi voucher tidak terpenuhi setelah perubahan pesanan.' });
       return itemsWithoutFreebies.map(item => ({ ...item, finalPrice: item.item.price }));
     }
 
@@ -457,14 +455,16 @@ export default function POSPage() {
                     onChange={(e) => setSearchTerm(e.target.value)}
                 />
             </div>
-            <Button variant="outline" className='shrink-0' onClick={handleSyncData}>
-              <RefreshCw className="mr-2 h-4 w-4" />
-              Sinkronisasi Data
-            </Button>
-            <Button variant="outline" className='shrink-0' onClick={() => toast({ title: 'Fitur Segera Hadir', description: 'Logika buka/tutup shift sedang dalam pengembangan.'})}>
-              <Power className="mr-2 h-4 w-4" />
-              Manajemen Shift
-            </Button>
+            <div className="hidden md:flex items-center gap-2">
+              <Button variant="outline" className='shrink-0' onClick={handleSyncData}>
+                <RefreshCw className="mr-2 h-4 w-4" />
+                Sinkronisasi Data
+              </Button>
+              <Button variant="outline" className='shrink-0' onClick={() => toast({ title: 'Fitur Segera Hadir', description: 'Logika buka/tutup shift sedang dalam pengembangan.'})}>
+                <Power className="mr-2 h-4 w-4" />
+                Manajemen Shift
+              </Button>
+            </div>
           </div>
           <Tabs value={activeCategory} onValueChange={setActiveCategory} className="w-full">
             <TabsList className="h-auto flex-wrap justify-start">

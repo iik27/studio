@@ -27,6 +27,8 @@ import { Input } from "@/components/ui/input";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { differenceInMinutes, formatDistanceToNow } from "date-fns";
 import { id as localeID } from "date-fns/locale";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { cn } from "@/lib/utils";
 
 const statusColumns: { status: OnlineOrderStatus, title: string }[] = [
     { status: 'Baru', title: 'Pesanan Baru' },
@@ -312,6 +314,12 @@ export default function OnlineOrdersPage() {
         }
         setPreviousOrderCount(newOrders);
     }, [onlineOrders, previousOrderCount, toast]);
+    
+    const getOrdersByStatus = (status: OnlineOrderStatus) => {
+        return onlineOrders
+            .filter(o => o.status === status)
+            .sort((a,b) => b.timestamp.getTime() - a.timestamp.getTime())
+    }
 
     return (
         <div className="flex flex-col h-full">
@@ -322,18 +330,41 @@ export default function OnlineOrdersPage() {
                 </p>
             </div>
             <div className="mt-4 flex-1 min-h-0 @container">
-                <div className="grid grid-cols-1 @lg:grid-cols-2 @2xl:grid-cols-3 @4xl:grid-cols-4 @6xl:grid-cols-5 gap-4 h-full">
+                {/* Kanban View for larger screens */}
+                <div className="hidden @lg:grid @lg:grid-cols-2 @2xl:grid-cols-3 @4xl:grid-cols-4 @6xl:grid-cols-5 gap-4 h-full">
                     {statusColumns.map(col => (
                         <OrderColumn 
                             key={col.status}
                             title={col.title}
-                            orders={onlineOrders
-                                .filter(o => o.status === col.status)
-                                .sort((a,b) => b.timestamp.getTime() - a.timestamp.getTime())
-                            }
+                            orders={getOrdersByStatus(col.status)}
                             onStatusChange={updateOnlineOrderStatus}
                         />
                     ))}
+                </div>
+                {/* Tabs View for smaller screens */}
+                <div className="block @lg:hidden">
+                    <Tabs defaultValue={statusColumns[0].status}>
+                        <TabsList className="grid w-full grid-cols-3">
+                           {statusColumns.slice(0,3).map(col => (
+                                <TabsTrigger key={col.status} value={col.status} className="text-xs">
+                                    {col.title} ({getOrdersByStatus(col.status).length})
+                                </TabsTrigger>
+                           ))}
+                        </TabsList>
+                        {statusColumns.slice(0,3).map(col => (
+                            <TabsContent key={col.status} value={col.status}>
+                                <div className="space-y-3 mt-4">
+                                {getOrdersByStatus(col.status).length > 0 ? (
+                                    getOrdersByStatus(col.status).map(order => <OrderCard key={order.id} order={order} onStatusChange={updateOnlineOrderStatus} />)
+                                ) : (
+                                    <div className="flex items-center justify-center h-48 text-sm text-muted-foreground">
+                                        Tidak ada pesanan.
+                                    </div>
+                                )}
+                                </div>
+                            </TabsContent>
+                        ))}
+                    </Tabs>
                 </div>
             </div>
             <audio ref={audioRef} src="/notification.mp3" preload="auto" />
