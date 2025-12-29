@@ -141,6 +141,7 @@ export default function POSPage() {
             return items.reduce((acc, item) => acc + item.item.price * item.quantity, 0);
         }
         return items.filter(item => {
+            if (voucher.applicableTo === 'all') return true;
             if (item.item.type === 'bundle') return false; 
             if (voucher.applicableTo === 'products') {
                 return voucher.applicableProductIds?.includes(item.item.id);
