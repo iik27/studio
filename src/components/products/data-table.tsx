@@ -34,7 +34,7 @@ interface DataTableProps<TData, TValue> {
 export function DataTable<TData, TValue>({
   columns,
   data,
-  filterColumnId = "name",
+  filterColumnId,
   filterPlaceholder = "Filter item...",
 }: DataTableProps<TData, TValue>) {
     const [sorting, setSorting] = useState<SortingState>([])
@@ -57,16 +57,18 @@ export function DataTable<TData, TValue>({
 
   return (
     <div className="rounded-lg border bg-card text-card-foreground shadow-sm">
-        <div className="flex items-center p-4">
-            <Input
-            placeholder={filterPlaceholder}
-            value={(table.getColumn(filterColumnId)?.getFilterValue() as string) ?? ""}
-            onChange={(event) =>
-                table.getColumn(filterColumnId)?.setFilterValue(event.target.value)
-            }
-            className="max-w-sm"
-            />
-        </div>
+        {filterColumnId && (
+            <div className="flex items-center p-4">
+                <Input
+                placeholder={filterPlaceholder}
+                value={(table.getColumn(filterColumnId)?.getFilterValue() as string) ?? ""}
+                onChange={(event) =>
+                    table.getColumn(filterColumnId)?.setFilterValue(event.target.value)
+                }
+                className="max-w-sm"
+                />
+            </div>
+        )}
       <div className="overflow-x-auto">
         <Table>
           <TableHeader>

@@ -72,21 +72,18 @@ export default function SalesSummaryReport({ sales }: { sales: Sale[] }) {
                         <DataTable
                             columns={salesSummaryColumns}
                             data={summaryData}
-                            filterColumnId={undefined}
                         />
                     </TabsContent>
                     <TabsContent value="weekly">
                         <DataTable
                             columns={salesSummaryColumns}
                             data={summaryData}
-                            filterColumnId={undefined}
                         />
                     </TabsContent>
                     <TabsContent value="monthly">
                         <DataTable
                             columns={salesSummaryColumns}
                             data={summaryData}
-                            filterColumnId={undefined}
                         />
                     </TabsContent>
                 </Tabs>
