@@ -139,13 +139,13 @@ export default function EditVoucherPage() {
     if (voucher) {
       form.reset({
         ...voucher,
-        bogoBuyQuantity: voucher.bogoBuyQuantity ?? '',
-        bogoGetQuantity: voucher.bogoGetQuantity ?? '',
-        value: voucher.value ?? '',
-        maxDiscount: voucher.maxDiscount ?? '',
-        usageLimit: voucher.usageLimit ?? '',
-        validFromHour: voucher.validFromHour ?? '',
-        validToHour: voucher.validToHour ?? '',
+        bogoBuyQuantity: voucher.bogoBuyQuantity ?? undefined,
+        bogoGetQuantity: voucher.bogoGetQuantity ?? undefined,
+        value: voucher.value ?? undefined,
+        maxDiscount: voucher.maxDiscount ?? undefined,
+        usageLimit: voucher.usageLimit ?? undefined,
+        validFromHour: voucher.validFromHour ?? undefined,
+        validToHour: voucher.validToHour ?? undefined,
       });
     }
   }, [voucher, form]);
@@ -562,7 +562,7 @@ export default function EditVoucherPage() {
                             render={({ field }) => (
                                 <FormItem>
                                     <FormLabel>Jam Berlaku Dari (Opsional)</FormLabel>
-                                    <Select onValueChange={(value) => field.onChange(value !== '' ? Number(value) : undefined)} value={field.value?.toString()}>
+                                    <Select onValueChange={(value) => field.onChange(value !== '' ? Number(value) : undefined)} value={field.value?.toString() ?? ''}>
                                         <FormControl>
                                             <SelectTrigger><SelectValue placeholder="Pilih jam mulai" /></SelectTrigger>
                                         </FormControl>
@@ -579,7 +579,7 @@ export default function EditVoucherPage() {
                             render={({ field }) => (
                                 <FormItem>
                                     <FormLabel>Jam Berlaku Sampai (Opsional)</FormLabel>
-                                     <Select onValueChange={(value) => field.onChange(value !== '' ? Number(value) : undefined)} value={field.value?.toString()}>
+                                     <Select onValueChange={(value) => field.onChange(value !== '' ? Number(value) : undefined)} value={field.value?.toString() ?? ''}>
                                         <FormControl>
                                             <SelectTrigger><SelectValue placeholder="Pilih jam selesai" /></SelectTrigger>
                                         </FormControl>
@@ -639,5 +639,3 @@ export default function EditVoucherPage() {
     </div>
   );
 }
-
-    
