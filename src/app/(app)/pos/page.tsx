@@ -90,6 +90,8 @@ export default function POSPage() {
     if (orderItems.length === 0) return [];
     
     const currentSubtotal = orderItems.reduce((acc, item) => acc + item.item.price * item.quantity, 0);
+    const orderItemIds = new Set(orderItems.map(item => item.item.id));
+    const orderItemCategories = new Set(orderItems.map(item => (item.item as Product).category).filter(Boolean));
 
     return vouchers.filter(v => {
       if (!v.isActive) return false;
@@ -98,21 +100,21 @@ export default function POSPage() {
       const currentDay = now.getDay();
       const currentHour = now.getHours();
       
-      if (v.validDays && v.validDays.length > 0 && !v.validDays.includes(currentDay)) {
-        return false;
-      }
-      if (v.validFromHour !== undefined && currentHour < v.validFromHour) {
-        return false;
-      }
-      if (v.validToHour !== undefined && currentHour >= v.validToHour) {
-        return false;
-      }
-      if (v.minPurchase && currentSubtotal < v.minPurchase) {
-        return false;
-      }
+      if (v.validDays && v.validDays.length > 0 && !v.validDays.includes(currentDay)) return false;
+      if (v.validFromHour !== undefined && currentHour < v.validFromHour) return false;
+      if (v.validToHour !== undefined && currentHour >= v.validToHour) return false;
+      if (v.minPurchase && currentSubtotal < v.minPurchase) return false;
+
       if (v.type === 'bogo' && v.bogoBuyProductId) {
-        const hasBuyItem = orderItems.some(item => item.item.id === v.bogoBuyProductId);
-        if (!hasBuyItem) return false;
+        if (!orderItemIds.has(v.bogoBuyProductId)) return false;
+      }
+      
+      if (v.applicableTo === 'products' && v.applicableProductIds?.length) {
+        if (!v.applicableProductIds.some(id => orderItemIds.has(id))) return false;
+      }
+
+      if (v.applicableTo === 'categories' && v.applicableCategories?.length) {
+          if (!v.applicableCategories.some(cat => orderItemCategories.has(cat))) return false;
       }
 
       return true;
