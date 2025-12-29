@@ -131,107 +131,100 @@ export default function POSPage() {
     );
   }, []);
 
-  const validateAndApplyVoucher = useCallback((voucher: Voucher | null, currentItems: OrderItem[]) => {
+  const validateAndApplyVoucher = useCallback((voucher: Voucher | null, currentItems: OrderItem[]): OrderItem[] => {
     if (!voucher) {
-      // If there's no voucher, just ensure no discounts are applied.
-      const itemsWithoutDiscount = currentItems.map(item => ({...item, finalPrice: item.item.price}));
-      if (JSON.stringify(orderItems) !== JSON.stringify(itemsWithoutDiscount)) {
-        setOrderItems(itemsWithoutDiscount);
-      }
+      const itemsWithoutDiscount = currentItems.map(item => ({ ...item, finalPrice: item.item.price }));
       setDiscount(0);
-      return;
+      return itemsWithoutDiscount;
     }
 
-    // Recalculate applicable subtotal based on voucher rules
     const getApplicableSubtotal = (items: OrderItem[]) => {
-        if (voucher.applicableTo === 'all') {
-            return items.reduce((acc, item) => acc + item.item.price * item.quantity, 0);
+      if (voucher.applicableTo === 'all') {
+        return items.reduce((acc, item) => acc + item.item.price * item.quantity, 0);
+      }
+      return items.filter(item => {
+        if (item.item.type === 'bundle') return false;
+        if (voucher.applicableTo === 'products') {
+          return voucher.applicableProductIds?.includes(item.item.id);
         }
-        return items.filter(item => {
-            if (item.item.type === 'bundle') return false; // Discounts don't apply to bundles
-            if (voucher.applicableTo === 'products') {
-                return voucher.applicableProductIds?.includes(item.item.id);
-            }
-            if (voucher.applicableTo === 'categories') {
-                return voucher.applicableCategories?.includes((item.item as Product).category);
-            }
-            return false;
-        }).reduce((acc, item) => acc + item.item.price * item.quantity, 0);
+        if (voucher.applicableTo === 'categories') {
+          return voucher.applicableCategories?.includes((item.item as Product).category);
+        }
+        return false;
+      }).reduce((acc, item) => acc + item.item.price * item.quantity, 0);
     };
 
-    const applicableSubtotal = getApplicableSubtotal(currentItems.filter(i => !i.isFreebie));
-    const totalOrderSubtotal = currentItems.filter(i => !i.isFreebie).reduce((acc, item) => acc + item.item.price * item.quantity, 0);
+    const itemsWithoutFreebies = currentItems.filter(i => !i.isFreebie);
+    const applicableSubtotal = getApplicableSubtotal(itemsWithoutFreebies);
+    const totalOrderSubtotal = itemsWithoutFreebies.reduce((acc, item) => acc + item.item.price * item.quantity, 0);
     
-    const bogoBuyItem = voucher.type === 'bogo' && voucher.bogoBuyProductId 
-        ? currentItems.find(item => item.item.id === voucher.bogoBuyProductId && !item.isFreebie)
-        : null;
+    const bogoBuyItem = voucher.type === 'bogo' && voucher.bogoBuyProductId
+      ? itemsWithoutFreebies.find(item => item.item.id === voucher.bogoBuyProductId)
+      : null;
 
-    const isStillValid = 
-        voucher.isActive &&
-        !(voucher.minPurchase && totalOrderSubtotal < voucher.minPurchase) &&
-        !(voucher.type === 'bogo' && (!bogoBuyItem || (bogoBuyItem && voucher.bogoBuyQuantity && bogoBuyItem.quantity < voucher.bogoBuyQuantity)));
+    const isStillValid =
+      voucher.isActive &&
+      !(voucher.minPurchase && totalOrderSubtotal < voucher.minPurchase) &&
+      !(voucher.type === 'bogo' && (!bogoBuyItem || (bogoBuyItem.quantity < (voucher.bogoBuyQuantity ?? 1))));
 
 
     if (!isStillValid) {
-        handleSilentRemoveVoucher();
-        toast({ variant: 'destructive', title: 'Voucher tidak lagi valid', description: 'Kondisi voucher tidak terpenuhi setelah perubahan pesanan.' });
-        return;
+      handleSilentRemoveVoucher();
+      toast({ variant: 'destructive', title: 'Voucher tidak lagi valid', description: 'Kondisi voucher tidak terpenuhi setelah perubahan pesanan.' });
+      return itemsWithoutFreebies;
     }
 
-    // Re-apply logic if valid
     let newDiscount = 0;
-    let itemsWithDiscounts = currentItems.filter(item => !item.isFreebie).map(item => ({ ...item, finalPrice: item.item.price }));
+    let itemsWithDiscounts = itemsWithoutFreebies.map(item => ({ ...item, finalPrice: item.item.price }));
     let freebies: OrderItem[] = [];
 
     if (voucher.type === 'bogo' && voucher.bogoBuyProductId && voucher.bogoBuyQuantity && voucher.bogoGetProductId && voucher.bogoGetQuantity) {
-        const { bogoBuyQuantity, bogoGetProductId, bogoGetQuantity, id: voucherId } = voucher;
-        
-        if (bogoBuyItem) {
-            const numOfPromos = Math.floor(bogoBuyItem.quantity / bogoBuyQuantity);
-            if (numOfPromos > 0) {
-                const freeProduct = products.find(p => p.id === bogoGetProductId);
-                if (freeProduct) {
-                    const totalFreebies = numOfPromos * bogoGetQuantity;
-                    freebies.push({
-                        id: `freebie-${voucherId}-${bogoGetProductId}`,
-                        item: freeProduct,
-                        quantity: totalFreebies,
-                        finalPrice: 0,
-                        isFreebie: true,
-                        triggeredByVoucherId: voucherId,
-                    });
-                }
-            }
+      const { bogoBuyQuantity, bogoGetProductId, bogoGetQuantity, id: voucherId } = voucher;
+      if (bogoBuyItem) {
+        const numOfPromos = Math.floor(bogoBuyItem.quantity / bogoBuyQuantity);
+        if (numOfPromos > 0) {
+          const freeProduct = products.find(p => p.id === bogoGetProductId);
+          if (freeProduct) {
+            const totalFreebies = numOfPromos * bogoGetQuantity;
+            freebies.push({
+              id: `freebie-${voucherId}-${bogoGetProductId}`,
+              item: freeProduct,
+              quantity: totalFreebies,
+              finalPrice: 0,
+              isFreebie: true,
+              triggeredByVoucherId: voucherId,
+            });
+          }
         }
+      }
     } else if ((voucher.type === 'fixed' || voucher.type === 'percentage') && applicableSubtotal > 0) {
-        if (voucher.type === 'fixed') {
-            newDiscount = voucher.value;
-        } else if (voucher.type === 'percentage') {
-            const calculatedDiscount = applicableSubtotal * (voucher.value / 100);
-            newDiscount = voucher.maxDiscount ? Math.min(calculatedDiscount, voucher.maxDiscount) : calculatedDiscount;
-        }
+      if (voucher.type === 'fixed') {
+        newDiscount = voucher.value;
+      } else if (voucher.type === 'percentage') {
+        const calculatedDiscount = applicableSubtotal * (voucher.value / 100);
+        newDiscount = voucher.maxDiscount ? Math.min(calculatedDiscount, voucher.maxDiscount) : calculatedDiscount;
+      }
 
-        itemsWithDiscounts = itemsWithDiscounts.map(item => {
-            const isApplicable = voucher.applicableTo === 'all' ||
-                (item.item.type !== 'bundle' &&
-                    ((voucher.applicableTo === 'products' && voucher.applicableProductIds?.includes(item.item.id)) ||
-                     (voucher.applicableTo === 'categories' && voucher.applicableCategories?.includes((item.item as Product).category)))
-                );
-            
-            if (isApplicable) {
-                const proportion = (item.item.price * item.quantity) / applicableSubtotal;
-                const itemDiscount = newDiscount * proportion;
-                const newFinalPrice = item.item.price - (itemDiscount / item.quantity);
-                return { ...item, finalPrice: newFinalPrice > 0 ? newFinalPrice : 0 };
-            }
-            return item;
-        });
+      itemsWithDiscounts = itemsWithDiscounts.map(item => {
+        const isApplicable = voucher.applicableTo === 'all' ||
+          (item.item.type !== 'bundle' &&
+            ((voucher.applicableTo === 'products' && voucher.applicableProductIds?.includes(item.item.id)) ||
+             (voucher.applicableTo === 'categories' && voucher.applicableCategories?.includes((item.item as Product).category)))
+          );
+        
+        if (isApplicable) {
+          const proportion = (item.item.price * item.quantity) / applicableSubtotal;
+          const itemDiscount = newDiscount * proportion;
+          const newFinalPrice = item.item.price - (itemDiscount / item.quantity);
+          return { ...item, finalPrice: newFinalPrice > 0 ? newFinalPrice : 0 };
+        }
+        return item;
+      });
     }
 
     setDiscount(newDiscount);
-    setOrderItems([...itemsWithDiscounts, ...freebies]);
-  }, [products, toast, handleSilentRemoveVoucher, orderItems]);
-
+    return [...itemsWithDiscounts, ...freebies];
+  }, [products, toast, handleSilentRemoveVoucher]);
 
   const handleApplyVoucher = useCallback(() => {
     if (!voucherCode) return;
@@ -282,20 +275,16 @@ export default function POSPage() {
     }
     
     setAppliedVoucher(voucher);
+    const newItems = validateAndApplyVoucher(voucher, orderItems);
+    setOrderItems(newItems);
     toast({ title: 'Voucher berhasil diterapkan!' });
 
-  }, [voucherCode, orderItems, toast, vouchers]);
+  }, [voucherCode, orderItems, toast, vouchers, validateAndApplyVoucher]);
 
   const handleRemoveVoucher = useCallback(() => {
     handleSilentRemoveVoucher();
     toast({ title: 'Voucher dihapus', variant: 'default' });
   }, [handleSilentRemoveVoucher, toast]);
-
-
-  useEffect(() => {
-    // This effect is responsible for re-validating the applied voucher whenever the order items change.
-    validateAndApplyVoucher(appliedVoucher, orderItems);
-}, [appliedVoucher, orderItems.map(i => `${i.id}-${i.quantity}`).join(','), validateAndApplyVoucher]);
 
 
   const handleProductSelect = (item: Product | ProductBundle) => {
@@ -315,6 +304,7 @@ export default function POSPage() {
 
     setOrderItems((prevItems) => {
       const existingItem = prevItems.find((i) => i.item.id === item.id && i.item.type === 'product' && !i.notes && !i.isFreebie);
+      let newItems;
       if (existingItem) {
         if ('stock' in existingItem.item && existingItem.quantity >= existingItem.item.stock) {
           toast({
@@ -324,27 +314,32 @@ export default function POSPage() {
           });
           return prevItems;
         }
-        return prevItems.map((i) =>
+        newItems = prevItems.map((i) =>
           i.id === existingItem.id
             ? { ...i, quantity: i.quantity + 1 }
             : i
         );
+      } else {
+        newItems = [...prevItems, { id: `order-item-${Date.now()}`, item, quantity: 1, finalPrice: item.price }];
       }
-      return [...prevItems, { id: `order-item-${Date.now()}`, item, quantity: 1, finalPrice: item.price }];
+      return validateAndApplyVoucher(appliedVoucher, newItems);
     });
   };
   
   const handleConfirmBundle = (bundle: ProductBundle, selections: OrderItem['selectedBundleProducts']) => {
-    setOrderItems(prevItems => [
-      ...prevItems,
-      {
-        id: `order-item-${Date.now()}`,
-        item: bundle,
-        quantity: 1,
-        selectedBundleProducts: selections,
-        finalPrice: bundle.price,
-      }
-    ]);
+    setOrderItems(prevItems => {
+        const newItems = [
+            ...prevItems,
+            {
+                id: `order-item-${Date.now()}`,
+                item: bundle,
+                quantity: 1,
+                selectedBundleProducts: selections,
+                finalPrice: bundle.price,
+            }
+        ];
+        return validateAndApplyVoucher(appliedVoucher, newItems);
+    });
     setConfiguringBundle(null);
   };
 
@@ -366,18 +361,23 @@ export default function POSPage() {
           }
       }
       
+      let newItems;
       if (newQuantity > 0) {
-          return prevItems.map((item) =>
+          newItems = prevItems.map((item) =>
               item.id === orderItemId ? { ...item, quantity: newQuantity } : item
-          )
+          );
       } else {
-          return prevItems.filter((item) => item.id !== orderItemId);
+          newItems = prevItems.filter((item) => item.id !== orderItemId);
       }
+      return validateAndApplyVoucher(appliedVoucher, newItems);
     });
   };
   
   const handleRemoveItem = (orderItemId: string) => {
-    setOrderItems((prevItems) => prevItems.filter((item) => item.id !== orderItemId));
+    setOrderItems((prevItems) => {
+        const newItems = prevItems.filter((item) => item.id !== orderItemId);
+        return validateAndApplyVoucher(appliedVoucher, newItems);
+    });
   }
 
   const handleClearOrder = () => {
@@ -420,9 +420,13 @@ export default function POSPage() {
   
   const handleUpdateNotes = (notes: string) => {
     if (!editingNotesFor) return;
-    setOrderItems(prev => prev.map(item => 
-        item.id === editingNotesFor.id ? { ...item, notes } : item
-    ));
+    setOrderItems(prev => {
+        const newItems = prev.map(item => 
+            item.id === editingNotesFor.id ? { ...item, notes } : item
+        );
+        // Note validation doesn't need to re-validate voucher
+        return newItems;
+    });
     setEditingNotesFor(null);
   };
 
