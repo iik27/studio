@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useEffect, useMemo, useCallback } from 'react';
+import { useState, useMemo, useCallback } from 'react';
 import type { OrderItem, Product, Sale, Voucher, ProductBundle } from '@/lib/types';
 import ProductGrid from '@/components/pos/product-grid';
 import OrderSummary from '@/components/pos/order-summary';
@@ -39,7 +39,10 @@ export default function POSPage() {
 
   const [voucherCode, setVoucherCode] = useState('');
   const [appliedVoucher, setAppliedVoucher] = useState<Voucher | null>(null);
-  const [discount, setDiscount] = useState(0);
+  
+  const [configuringBundle, setConfiguringBundle] = useState<ProductBundle | null>(null);
+
+  const [editingNotesFor, setEditingNotesFor] = useState<OrderItem | null>(null);
 
   const allDisplayItems = useMemo(() => {
     const productItems = products.map(p => ({ ...p, type: 'product' as const }));
@@ -59,78 +62,13 @@ export default function POSPage() {
   }, [products]);
   const [activeCategory, setActiveCategory] = useState(categories[0]);
   
-  const [configuringBundle, setConfiguringBundle] = useState<ProductBundle | null>(null);
-
-  const [editingNotesFor, setEditingNotesFor] = useState<OrderItem | null>(null);
-
-  useEffect(() => {
-    if (lastCompletedSale) {
-      setIsSuccessOpen(true);
-    }
-  }, [lastCompletedSale]);
-
-  const subtotal = useMemo(() => {
-    return orderItems.reduce((acc, item) => acc + (item.item.price * item.quantity), 0);
-  }, [orderItems]);
-
-  const total = useMemo(() => {
-    const preTaxTotal = orderItems.reduce((acc, item) => acc + (item.finalPrice * item.quantity), 0);
-    const taxAmount = appSettings.isTaxEnabled ? preTaxTotal * 0.11 : 0;
-    return preTaxTotal + taxAmount;
-  }, [orderItems, appSettings.isTaxEnabled]);
-  
-  const tax = useMemo(() => {
-    const preTaxTotal = orderItems.reduce((acc, item) => acc + (item.finalPrice * item.quantity), 0);
-    if (!appSettings.isTaxEnabled) return 0;
-    return preTaxTotal * 0.11;
-  }, [orderItems, appSettings.isTaxEnabled]);
-
-  const suggestedVouchers = useMemo(() => {
-    if (orderItems.length === 0) return [];
-    
-    const currentSubtotal = orderItems.reduce((acc, item) => acc + item.item.price * item.quantity, 0);
-    const orderItemIds = new Set(orderItems.map(item => item.item.id));
-    const orderItemCategories = new Set(orderItems.map(item => (item.item as Product).category).filter(Boolean));
-
-    return vouchers.filter(v => {
-      if (!v.isActive) return false;
-
-      const now = new Date();
-      const currentDay = now.getDay();
-      const currentHour = now.getHours();
-      
-      if (v.validDays && v.validDays.length > 0 && !v.validDays.includes(currentDay)) return false;
-      if (v.validFromHour !== undefined && currentHour < v.validFromHour) return false;
-      if (v.validToHour !== undefined && currentHour >= v.validToHour) return false;
-      if (v.minPurchase && currentSubtotal < v.minPurchase) return false;
-
-      if (v.type === 'bogo' && v.bogoBuyProductId) {
-        if (!orderItemIds.has(v.bogoBuyProductId)) return false;
-      }
-      
-      if (v.applicableTo === 'products' && v.applicableProductIds?.length) {
-        if (!v.applicableProductIds.some(id => orderItemIds.has(id))) return false;
-      }
-
-      if (v.applicableTo === 'categories' && v.applicableCategories?.length) {
-          if (!v.applicableCategories.some(cat => orderItemCategories.has(cat))) return false;
-      }
-
-      return true;
-    });
-  }, [vouchers, orderItems]);
-
   const handleSilentRemoveVoucher = useCallback(() => {
     setAppliedVoucher(null);
-    setDiscount(0);
     setVoucherCode('');
-    // This function now only cleans up voucher-related state.
-    // It does NOT call setOrderItems to avoid race conditions.
   }, []);
 
   const validateAndApplyVoucher = useCallback((voucher: Voucher | null, currentItems: OrderItem[]): OrderItem[] => {
     if (!voucher) {
-      setDiscount(0);
       return currentItems
         .filter(item => !item.isFreebie)
         .map(item => ({ ...item, finalPrice: item.item.price }));
@@ -169,11 +107,10 @@ export default function POSPage() {
 
     if (!isStillValid) {
       handleSilentRemoveVoucher();
-      toast({ variant: 'destructive', title: 'Voucher tidak lagi valid', description: 'Kondisi voucher tidak terpenuhi setelah perubahan pesanan.' });
+      // toast({ variant: 'destructive', title: 'Voucher tidak lagi valid', description: 'Kondisi voucher tidak terpenuhi setelah perubahan pesanan.' });
       return itemsWithoutFreebies.map(item => ({ ...item, finalPrice: item.item.price }));
     }
 
-    let newDiscount = 0;
     let itemsWithDiscounts = itemsWithoutFreebies.map(item => ({ ...item, finalPrice: item.item.price }));
     let freebies: OrderItem[] = [];
 
@@ -197,6 +134,7 @@ export default function POSPage() {
         }
       }
     } else if ((voucher.type === 'fixed' || voucher.type === 'percentage') && applicableSubtotal > 0) {
+      let newDiscount = 0;
       if (voucher.type === 'fixed') {
         newDiscount = voucher.value;
       } else if (voucher.type === 'percentage') {
@@ -221,9 +159,68 @@ export default function POSPage() {
       });
     }
 
-    setDiscount(newDiscount);
     return [...itemsWithDiscounts, ...freebies];
-  }, [products, toast, handleSilentRemoveVoucher]);
+  }, [products, handleSilentRemoveVoucher]);
+
+  const validatedOrderItems = useMemo(() => {
+    return validateAndApplyVoucher(appliedVoucher, orderItems);
+  }, [appliedVoucher, orderItems, validateAndApplyVoucher]);
+
+  const subtotal = useMemo(() => {
+    return validatedOrderItems.reduce((acc, item) => item.isFreebie ? acc : acc + (item.item.price * item.quantity), 0);
+  }, [validatedOrderItems]);
+
+  const discount = useMemo(() => {
+    const finalTotal = validatedOrderItems.reduce((acc, item) => acc + (item.finalPrice * item.quantity), 0);
+    return subtotal - finalTotal;
+  }, [validatedOrderItems, subtotal]);
+
+  const tax = useMemo(() => {
+    if (!appSettings.isTaxEnabled) return 0;
+    const preTaxTotal = validatedOrderItems.reduce((acc, item) => acc + (item.finalPrice * item.quantity), 0);
+    return preTaxTotal * 0.11;
+  }, [validatedOrderItems, appSettings.isTaxEnabled]);
+
+  const total = useMemo(() => {
+    const preTaxTotal = validatedOrderItems.reduce((acc, item) => acc + (item.finalPrice * item.quantity), 0);
+    return preTaxTotal + tax;
+  }, [validatedOrderItems, tax]);
+  
+
+  const suggestedVouchers = useMemo(() => {
+    if (orderItems.length === 0) return [];
+    
+    const currentSubtotal = orderItems.reduce((acc, item) => acc + item.item.price * item.quantity, 0);
+    const orderItemIds = new Set(orderItems.map(item => item.item.id));
+    const orderItemCategories = new Set(orderItems.map(item => (item.item as Product).category).filter(Boolean));
+
+    return vouchers.filter(v => {
+      if (!v.isActive || (v.usageLimit && v.usageCount >= v.usageLimit)) return false;
+
+      const now = new Date();
+      const currentDay = now.getDay();
+      const currentHour = now.getHours();
+      
+      if (v.validDays && v.validDays.length > 0 && !v.validDays.includes(currentDay)) return false;
+      if (v.validFromHour !== undefined && currentHour < v.validFromHour) return false;
+      if (v.validToHour !== undefined && currentHour >= v.validToHour) return false;
+      if (v.minPurchase && currentSubtotal < v.minPurchase) return false;
+
+      if (v.type === 'bogo' && v.bogoBuyProductId) {
+        if (!orderItemIds.has(v.bogoBuyProductId)) return false;
+      }
+      
+      if (v.applicableTo === 'products' && v.applicableProductIds?.length) {
+        if (!v.applicableProductIds.some(id => orderItemIds.has(id))) return false;
+      }
+
+      if (v.applicableTo === 'categories' && v.applicableCategories?.length) {
+          if (!v.applicableCategories.some(cat => orderItemCategories.has(cat))) return false;
+      }
+
+      return true;
+    });
+  }, [vouchers, orderItems]);
 
   const handleApplyVoucher = useCallback(() => {
     if (!voucherCode) return;
@@ -282,16 +279,12 @@ export default function POSPage() {
     const newItems = validateAndApplyVoucher(voucher, orderItems);
     setOrderItems(newItems);
     toast({ title: 'Voucher berhasil diterapkan!' });
+  }, [voucherCode, vouchers, orderItems, toast, validateAndApplyVoucher]);
 
-  }, [voucherCode, orderItems, toast, vouchers, validateAndApplyVoucher]);
 
   const handleRemoveVoucher = useCallback(() => {
     handleSilentRemoveVoucher();
-    const newItems = validateAndApplyVoucher(null, orderItems);
-    setOrderItems(newItems);
-    toast({ title: 'Voucher dihapus', variant: 'default' });
-  }, [handleSilentRemoveVoucher, toast, orderItems, validateAndApplyVoucher]);
-
+  }, [handleSilentRemoveVoucher]);
 
   const handleProductSelect = (item: Product | ProductBundle) => {
     if (item.type !== 'bundle' && item.stock <= 0) {
@@ -310,7 +303,6 @@ export default function POSPage() {
 
     setOrderItems((prevItems) => {
       const existingItem = prevItems.find((i) => i.item.id === item.id && i.item.type === 'product' && !i.notes && !i.isFreebie);
-      let newItems;
       if (existingItem) {
         if ('stock' in existingItem.item && existingItem.quantity >= existingItem.item.stock) {
           toast({
@@ -320,21 +312,20 @@ export default function POSPage() {
           });
           return prevItems;
         }
-        newItems = prevItems.map((i) =>
+        return prevItems.map((i) =>
           i.id === existingItem.id
             ? { ...i, quantity: i.quantity + 1 }
             : i
         );
       } else {
-        newItems = [...prevItems, { id: `order-item-${Date.now()}`, item, quantity: 1, finalPrice: item.price }];
+        return [...prevItems, { id: `order-item-${Date.now()}`, item, quantity: 1, finalPrice: item.price }];
       }
-      return validateAndApplyVoucher(appliedVoucher, newItems);
     });
   };
   
   const handleConfirmBundle = (bundle: ProductBundle, selections: OrderItem['selectedBundleProducts']) => {
     setOrderItems(prevItems => {
-        const newItems = [
+        return [
             ...prevItems,
             {
                 id: `order-item-${Date.now()}`,
@@ -344,7 +335,6 @@ export default function POSPage() {
                 finalPrice: bundle.price,
             }
         ];
-        return validateAndApplyVoucher(appliedVoucher, newItems);
     });
     setConfiguringBundle(null);
   };
@@ -367,22 +357,19 @@ export default function POSPage() {
           }
       }
       
-      let newItems;
       if (newQuantity > 0) {
-          newItems = prevItems.map((item) =>
+          return prevItems.map((item) =>
               item.id === orderItemId ? { ...item, quantity: newQuantity } : item
           );
       } else {
-          newItems = prevItems.filter((item) => item.id !== orderItemId);
+          return prevItems.filter((item) => item.id !== orderItemId);
       }
-      return validateAndApplyVoucher(appliedVoucher, newItems);
     });
   };
   
   const handleRemoveItem = (orderItemId: string) => {
     setOrderItems((prevItems) => {
-        const newItems = prevItems.filter((item) => item.id !== orderItemId);
-        return validateAndApplyVoucher(appliedVoucher, newItems);
+        return prevItems.filter((item) => item.id !== orderItemId);
     });
   }
 
@@ -390,49 +377,47 @@ export default function POSPage() {
     setOrderItems([]);
     handleSilentRemoveVoucher();
   };
+  
+  const handleSuccess = (sale: Sale) => {
+    setLastCompletedSale(sale);
+    setIsSuccessOpen(true);
+    handleClearOrder();
+    setIsCheckoutOpen(false);
+  }
 
   const handleConfirmPayment = (paymentMethod: 'Cash' | 'Credit Card' | 'E-Wallet' | 'QRIS', paidAmount: number) => {
-    const finalSubtotal = orderItems.reduce((acc, item) => item.isFreebie ? acc : acc + (item.item.price * item.quantity), 0);
-    const finalTotal = total; // Use the already calculated total state
-    const finalDiscount = discount; // Use the already calculated discount state
-
     const newSaleData: Omit<Sale, 'id' | 'queueNumber'> = {
       timestamp: new Date(),
-      items: orderItems,
-      subtotal: finalSubtotal,
+      items: validatedOrderItems,
+      subtotal,
       tax,
-      total: finalTotal,
-      discount: finalDiscount,
+      total,
+      discount,
       paymentMethod,
       cashierId: 'user-1',
       cashierName: 'Admin',
       paidAmount: paidAmount,
       change: paidAmount > total ? paidAmount - total : 0,
       status: 'Completed',
-      shiftId: 'SHIFT-SIMULATED', // Will be replaced by actual shift management
-      shiftLabel: 'Shift Saat Ini', // Will be replaced by actual shift management
+      shiftId: 'SHIFT-SIMULATED', 
+      shiftLabel: 'Shift Saat Ini', 
       appliedVoucherCode: appliedVoucher?.code,
     };
     
-    // addSale returns the full sale object including the generated ID and queue number
     const completedSale = addSale({
       ...newSaleData,
       id: `sale-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
     });
 
-    setLastCompletedSale(completedSale);
-    handleClearOrder();
-    setIsCheckoutOpen(false);
+    handleSuccess(completedSale);
   };
   
   const handleUpdateNotes = (notes: string) => {
     if (!editingNotesFor) return;
     setOrderItems(prev => {
-        const newItems = prev.map(item => 
+        return prev.map(item => 
             item.id === editingNotesFor.id ? { ...item, notes } : item
         );
-        // Note validation doesn't need to re-validate voucher
-        return newItems;
     });
     setEditingNotesFor(null);
   };
@@ -496,7 +481,7 @@ export default function POSPage() {
         </div>
         <div className="h-full mt-6 lg:mt-0 flex flex-col min-h-0">
           <OrderSummary 
-              items={orderItems} 
+              items={validatedOrderItems} 
               vouchers={vouchers}
               updateQuantity={updateQuantity} 
               onClear={handleClearOrder}
@@ -543,7 +528,7 @@ export default function POSPage() {
       <CheckoutDialog
         isOpen={isCheckoutOpen}
         onOpenChange={setIsCheckoutOpen}
-        items={orderItems}
+        items={validatedOrderItems}
         subtotal={subtotal}
         tax={tax}
         discount={totalDiscount}
