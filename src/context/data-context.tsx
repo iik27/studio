@@ -254,7 +254,7 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
         // Increment voucher usage count if applicable
         if (newSale.appliedVoucherCode) {
             setVouchers(prev => prev.map(v => 
-                v.code === newSale.appliedVoucherCode 
+                (v.code === newSale.appliedVoucherCode && v.usageLimit)
                 ? { ...v, usageCount: v.usageCount + 1 } 
                 : v
             ));

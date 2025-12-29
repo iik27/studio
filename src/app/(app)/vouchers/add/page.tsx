@@ -54,6 +54,8 @@ const daysOfWeek = [
   { id: 6, label: 'Sab' },
 ];
 
+const emptyStringToUndefined = z.literal('').transform(() => undefined);
+
 const formSchema = z.object({
   code: z.string().min(3, { message: 'Kode voucher minimal 3 karakter.' }).toUpperCase(),
   type: z.enum(['fixed', 'percentage', 'bogo'], {
@@ -67,16 +69,22 @@ const formSchema = z.object({
   bogoGetQuantity: z.coerce.number().optional(),
 
   minPurchase: z.coerce.number().min(0).optional(),
-  maxDiscount: z.coerce.number().min(0).optional(),
+  maxDiscount: z.preprocess(
+    (val) => (val === '' ? undefined : val),
+    z.coerce.number().min(0).optional()
+  ),
   applicableTo: z.enum(['all', 'products', 'categories']).default('all'),
   applicableProductIds: z.array(z.string()).optional(),
   applicableCategories: z.array(z.string()).optional(),
 
   isActive: z.boolean().default(true),
   validDays: z.array(z.number()).optional(),
-  validFromHour: z.coerce.number().optional(),
-  validToHour: z.coerce.number().optional(),
-  usageLimit: z.coerce.number().min(0).optional(),
+  validFromHour: z.coerce.number().optional().or(emptyStringToUndefined),
+  validToHour: z.coerce.number().optional().or(emptyStringToUndefined),
+  usageLimit: z.preprocess(
+    (val) => (val === '' ? undefined : val),
+    z.coerce.number().min(0).optional()
+  ),
 }).refine(data => {
     if (data.type === 'fixed' || data.type === 'percentage') {
         return data.value !== undefined && data.value >= 0;
@@ -513,12 +521,12 @@ export default function AddVoucherPage() {
                             render={({ field }) => (
                                 <FormItem>
                                     <FormLabel>Jam Berlaku Dari (Opsional)</FormLabel>
-                                    <Select onValueChange={(value) => field.onChange(Number(value))} defaultValue={field.value?.toString()}>
+                                    <Select onValueChange={field.onChange} defaultValue={field.value?.toString()}>
                                         <FormControl>
                                             <SelectTrigger><SelectValue placeholder="Pilih jam mulai" /></SelectTrigger>
                                         </FormControl>
                                         <SelectContent>
-                                            {Array.from({length: 24}, (_, i) => <SelectItem key={i} value={i.toString()}>{`${i.toString().padStart(2, '0')}:00`}</SelectItem>)}
+                                            {Array.from({length: 24}, (_, i) => <SelectItem key={i} value={String(i)}>{`${String(i).padStart(2, '0')}:00`}</SelectItem>)}
                                         </SelectContent>
                                     </Select>
                                 </FormItem>
@@ -530,12 +538,12 @@ export default function AddVoucherPage() {
                             render={({ field }) => (
                                 <FormItem>
                                     <FormLabel>Jam Berlaku Sampai (Opsional)</FormLabel>
-                                     <Select onValueChange={(value) => field.onChange(Number(value))} defaultValue={field.value?.toString()}>
+                                     <Select onValueChange={field.onChange} defaultValue={field.value?.toString()}>
                                         <FormControl>
                                             <SelectTrigger><SelectValue placeholder="Pilih jam selesai" /></SelectTrigger>
                                         </FormControl>
                                         <SelectContent>
-                                            {Array.from({length: 24}, (_, i) => <SelectItem key={i} value={i.toString()}>{`${i.toString().padStart(2, '0')}:59`}</SelectItem>)}
+                                            {Array.from({length: 24}, (_, i) => <SelectItem key={i} value={String(i)}>{`${String(i).padStart(2, '0')}:59`}</SelectItem>)}
                                         </SelectContent>
                                     </Select>
                                     <FormMessage />

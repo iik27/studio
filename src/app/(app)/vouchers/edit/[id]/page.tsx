@@ -55,6 +55,8 @@ const daysOfWeek = [
   { id: 6, label: 'Sab' },
 ];
 
+const emptyStringToUndefined = z.literal('').transform(() => undefined);
+
 const formSchema = z.object({
   code: z.string().min(3, { message: 'Kode voucher minimal 3 karakter.' }).toUpperCase(),
   type: z.enum(['fixed', 'percentage', 'bogo'], {
@@ -68,16 +70,22 @@ const formSchema = z.object({
   bogoGetQuantity: z.coerce.number().optional(),
 
   minPurchase: z.coerce.number().min(0).optional(),
-  maxDiscount: z.coerce.number().min(0).optional(),
+  maxDiscount: z.preprocess(
+    (val) => (val === '' ? undefined : val),
+    z.coerce.number().min(0).optional()
+  ),
   applicableTo: z.enum(['all', 'products', 'categories']).default('all'),
   applicableProductIds: z.array(z.string()).optional(),
   applicableCategories: z.array(z.string()).optional(),
 
   isActive: z.boolean().default(true),
   validDays: z.array(z.number()).optional(),
-  validFromHour: z.coerce.number().optional(),
-  validToHour: z.coerce.number().optional(),
-  usageLimit: z.coerce.number().min(0).optional(),
+  validFromHour: z.coerce.number().optional().or(emptyStringToUndefined),
+  validToHour: z.coerce.number().optional().or(emptyStringToUndefined),
+  usageLimit: z.preprocess(
+    (val) => (val === '' ? undefined : val),
+    z.coerce.number().min(0).optional()
+  ),
 }).refine(data => {
     if (data.type === 'fixed' || data.type === 'percentage') {
         return data.value !== undefined && data.value >= 0;
@@ -279,7 +287,7 @@ export default function EditVoucherPage() {
                              <FormField control={form.control} name="bogoBuyQuantity" render={({ field }) => (
                                 <FormItem>
                                     <FormLabel>Jumlah Beli</FormLabel>
-                                    <FormControl><Input type="number" placeholder="cth. 2" {...field} /></FormControl>
+                                    <FormControl><Input type="number" placeholder="cth. 2" {...field} value={field.value ?? ''} /></FormControl>
                                 </FormItem>
                             )} />
                              <FormField control={form.control} name="bogoGetProductId" render={({ field }) => (
@@ -298,7 +306,7 @@ export default function EditVoucherPage() {
                             <FormField control={form.control} name="bogoGetQuantity" render={({ field }) => (
                                 <FormItem>
                                     <FormLabel>Jumlah Gratis</FormLabel>
-                                    <FormControl><Input type="number" placeholder="cth. 1" {...field} /></FormControl>
+                                    <FormControl><Input type="number" placeholder="cth. 1" {...field} value={field.value ?? ''} /></FormControl>
                                 </FormItem>
                             )} />
                         </CardContent>
@@ -312,7 +320,7 @@ export default function EditVoucherPage() {
                         <FormItem>
                           <FormLabel>Nilai Diskon</FormLabel>
                           <FormControl>
-                            <Input type="number" placeholder="cth. 10000 atau 10" {...field} />
+                            <Input type="number" placeholder="cth. 10000 atau 10" {...field} value={field.value ?? ''} />
                           </FormControl>
                           <FormDescription>
                             Jumlah potongan (Rp) atau persentase (%).
@@ -329,7 +337,7 @@ export default function EditVoucherPage() {
                                 <FormItem>
                                     <FormLabel>Maksimum Diskon (Opsional)</FormLabel>
                                     <FormControl>
-                                        <Input type="number" placeholder="cth. 20000" {...field} />
+                                        <Input type="number" placeholder="cth. 20000" {...field} value={field.value ?? ''} />
                                     </FormControl>
                                     <FormDescription>
                                         Batas atas untuk diskon persentase. Biarkan kosong jika tanpa batas.
@@ -480,7 +488,7 @@ export default function EditVoucherPage() {
                         <FormItem>
                             <FormLabel>Minimal Pembelian (Opsional)</FormLabel>
                             <FormControl>
-                            <Input type="number" placeholder="cth. 100000" {...field} />
+                            <Input type="number" placeholder="cth. 100000" {...field} value={field.value ?? ''} />
                             </FormControl>
                             <FormDescription>
                                 Voucher hanya berlaku jika total belanja mencapai nominal ini. Biarkan 0 jika tidak ada.
@@ -496,7 +504,7 @@ export default function EditVoucherPage() {
                         <FormItem>
                             <FormLabel>Batas Penggunaan (Opsional)</FormLabel>
                             <FormControl>
-                            <Input type="number" placeholder="cth. 100" {...field} />
+                            <Input type="number" placeholder="cth. 100" {...field} value={field.value ?? ''} />
                             </FormControl>
                             <FormDescription>
                                 Berapa kali voucher ini dapat digunakan secara total. Biarkan kosong jika tanpa batas.
@@ -562,12 +570,13 @@ export default function EditVoucherPage() {
                             render={({ field }) => (
                                 <FormItem>
                                     <FormLabel>Jam Berlaku Dari (Opsional)</FormLabel>
-                                    <Select onValueChange={(value) => field.onChange(value !== '' ? Number(value) : undefined)} value={field.value?.toString() ?? ''}>
+                                    <Select onValueChange={(value) => field.onChange(value)} value={field.value?.toString() ?? ''}>
                                         <FormControl>
                                             <SelectTrigger><SelectValue placeholder="Pilih jam mulai" /></SelectTrigger>
                                         </FormControl>
                                         <SelectContent>
-                                            {Array.from({length: 24}, (_, i) => <SelectItem key={i} value={i.toString()}>{`${i.toString().padStart(2, '0')}:00`}</SelectItem>)}
+                                            <SelectItem value="">Kosong</SelectItem>
+                                            {Array.from({length: 24}, (_, i) => <SelectItem key={i} value={String(i)}>{`${String(i).padStart(2, '0')}:00`}</SelectItem>)}
                                         </SelectContent>
                                     </Select>
                                 </FormItem>
@@ -579,12 +588,13 @@ export default function EditVoucherPage() {
                             render={({ field }) => (
                                 <FormItem>
                                     <FormLabel>Jam Berlaku Sampai (Opsional)</FormLabel>
-                                     <Select onValueChange={(value) => field.onChange(value !== '' ? Number(value) : undefined)} value={field.value?.toString() ?? ''}>
+                                     <Select onValueChange={(value) => field.onChange(value)} value={field.value?.toString() ?? ''}>
                                         <FormControl>
                                             <SelectTrigger><SelectValue placeholder="Pilih jam selesai" /></SelectTrigger>
                                         </FormControl>
                                         <SelectContent>
-                                            {Array.from({length: 24}, (_, i) => <SelectItem key={i} value={i.toString()}>{`${i.toString().padStart(2, '0')}:59`}</SelectItem>)}
+                                            <SelectItem value="">Kosong</SelectItem>
+                                            {Array.from({length: 24}, (_, i) => <SelectItem key={i} value={String(i)}>{`${String(i).padStart(2, '0')}:59`}</SelectItem>)}
                                         </SelectContent>
                                     </Select>
                                     <FormMessage />
