@@ -125,19 +125,16 @@ export default function POSPage() {
     setAppliedVoucher(null);
     setDiscount(0);
     setVoucherCode('');
-    // Important: this function should NOT have a toast
-    setOrderItems(currentItems =>
-      currentItems
-        .filter(item => !item.isFreebie)
-        .map(item => ({ ...item, finalPrice: item.item.price }))
-    );
+    // This function now only cleans up voucher-related state.
+    // It does NOT call setOrderItems to avoid race conditions.
   }, []);
 
   const validateAndApplyVoucher = useCallback((voucher: Voucher | null, currentItems: OrderItem[]): OrderItem[] => {
     if (!voucher) {
-      const itemsWithoutDiscount = currentItems.map(item => ({ ...item, finalPrice: item.item.price }));
       setDiscount(0);
-      return itemsWithoutDiscount;
+      return currentItems
+        .filter(item => !item.isFreebie)
+        .map(item => ({ ...item, finalPrice: item.item.price }));
     }
 
     const getApplicableSubtotal = (items: OrderItem[]) => {
@@ -145,8 +142,7 @@ export default function POSPage() {
             return items.reduce((acc, item) => acc + item.item.price * item.quantity, 0);
         }
         return items.filter(item => {
-            if (voucher.applicableTo === 'all') return true;
-            if (item.item.type === 'bundle') return false; // Bundles not applicable for specific product/category vouchers
+            if (item.item.type === 'bundle') return false; 
             if (voucher.applicableTo === 'products') {
                 return voucher.applicableProductIds?.includes(item.item.id);
             }
@@ -174,7 +170,7 @@ export default function POSPage() {
     if (!isStillValid) {
       handleSilentRemoveVoucher();
       toast({ variant: 'destructive', title: 'Voucher tidak lagi valid', description: 'Kondisi voucher tidak terpenuhi setelah perubahan pesanan.' });
-      return itemsWithoutFreebies;
+      return itemsWithoutFreebies.map(item => ({ ...item, finalPrice: item.item.price }));
     }
 
     let newDiscount = 0;
@@ -286,8 +282,10 @@ export default function POSPage() {
 
   const handleRemoveVoucher = useCallback(() => {
     handleSilentRemoveVoucher();
+    const newItems = validateAndApplyVoucher(null, orderItems);
+    setOrderItems(newItems);
     toast({ title: 'Voucher dihapus', variant: 'default' });
-  }, [handleSilentRemoveVoucher, toast]);
+  }, [handleSilentRemoveVoucher, toast, orderItems, validateAndApplyVoucher]);
 
 
   const handleProductSelect = (item: Product | ProductBundle) => {
