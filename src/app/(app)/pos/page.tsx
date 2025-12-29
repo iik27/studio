@@ -141,19 +141,20 @@ export default function POSPage() {
     }
 
     const getApplicableSubtotal = (items: OrderItem[]) => {
-      if (voucher.applicableTo === 'all') {
-        return items.reduce((acc, item) => acc + item.item.price * item.quantity, 0);
-      }
-      return items.filter(item => {
-        if (item.item.type === 'bundle') return false;
-        if (voucher.applicableTo === 'products') {
-          return voucher.applicableProductIds?.includes(item.item.id);
+        if (voucher.applicableTo === 'all') {
+            return items.reduce((acc, item) => acc + item.item.price * item.quantity, 0);
         }
-        if (voucher.applicableTo === 'categories') {
-          return voucher.applicableCategories?.includes((item.item as Product).category);
-        }
-        return false;
-      }).reduce((acc, item) => acc + item.item.price * item.quantity, 0);
+        return items.filter(item => {
+            if (voucher.applicableTo === 'all') return true;
+            if (item.item.type === 'bundle') return false; // Bundles not applicable for specific product/category vouchers
+            if (voucher.applicableTo === 'products') {
+                return voucher.applicableProductIds?.includes(item.item.id);
+            }
+            if (voucher.applicableTo === 'categories') {
+                return voucher.applicableCategories?.includes((item.item as Product).category);
+            }
+            return false;
+        }).reduce((acc, item) => acc + item.item.price * item.quantity, 0);
     };
 
     const itemsWithoutFreebies = currentItems.filter(i => !i.isFreebie);
