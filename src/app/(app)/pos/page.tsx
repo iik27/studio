@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { useState, useEffect, useMemo, useCallback } from 'react';
@@ -238,6 +237,11 @@ export default function POSPage() {
         return;
     }
     
+    if (voucher.usageLimit && voucher.usageCount >= voucher.usageLimit) {
+        toast({ variant: 'destructive', title: 'Voucher sudah habis digunakan' });
+        return;
+    }
+
     const preDiscountSubtotal = orderItems.reduce((acc, item) => acc + item.item.price * item.quantity, 0);
 
     if (voucher.minPurchase && preDiscountSubtotal < voucher.minPurchase) {
@@ -406,6 +410,7 @@ export default function POSPage() {
       status: 'Completed',
       shiftId: 'SHIFT-SIMULATED', // Will be replaced by actual shift management
       shiftLabel: 'Shift Saat Ini', // Will be replaced by actual shift management
+      appliedVoucherCode: appliedVoucher?.code,
     };
     
     // addSale returns the full sale object including the generated ID and queue number

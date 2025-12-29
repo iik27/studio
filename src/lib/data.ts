@@ -124,6 +124,7 @@ export const vouchers: Voucher[] = [
       minPurchase: 50000,
       applicableTo: 'all',
       validDays: [0, 6], // Weekend only
+      usageCount: 0,
     },
     { 
       id: 'vouch-2', 
@@ -135,6 +136,7 @@ export const vouchers: Voucher[] = [
       applicableTo: 'all',
       validFromHour: 11,
       validToHour: 14,
+      usageCount: 0,
     },
     { 
       id: 'vouch-3', 
@@ -143,6 +145,7 @@ export const vouchers: Voucher[] = [
       value: 2000, 
       isActive: false,
       applicableTo: 'all',
+      usageCount: 0,
     },
     {
       id: 'vouch-4',
@@ -155,6 +158,7 @@ export const vouchers: Voucher[] = [
       bogoGetQuantity: 1,
       isActive: true,
       applicableTo: 'all',
+      usageCount: 0,
     },
     {
       id: 'vouch-5',
@@ -167,6 +171,7 @@ export const vouchers: Voucher[] = [
       bogoGetQuantity: 1,
       isActive: true,
       applicableTo: 'all',
+      usageCount: 0,
     }
 ];
 

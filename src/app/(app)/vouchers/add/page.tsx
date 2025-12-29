@@ -76,6 +76,7 @@ const formSchema = z.object({
   validDays: z.array(z.number()).optional(),
   validFromHour: z.coerce.number().optional(),
   validToHour: z.coerce.number().optional(),
+  usageLimit: z.coerce.number().min(0).optional(),
 }).refine(data => {
     if (data.type === 'fixed' || data.type === 'percentage') {
         return data.value !== undefined && data.value >= 0;
@@ -434,6 +435,22 @@ export default function AddVoucherPage() {
                             </FormControl>
                             <FormDescription>
                                 Voucher hanya berlaku jika total belanja mencapai nominal ini. Biarkan 0 jika tidak ada.
+                            </FormDescription>
+                            <FormMessage />
+                        </FormItem>
+                        )}
+                    />
+                    <FormField
+                        control={form.control}
+                        name="usageLimit"
+                        render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Batas Penggunaan (Opsional)</FormLabel>
+                            <FormControl>
+                            <Input type="number" placeholder="cth. 100" {...field} />
+                            </FormControl>
+                            <FormDescription>
+                                Berapa kali voucher ini dapat digunakan secara total. Biarkan kosong jika tanpa batas.
                             </FormDescription>
                             <FormMessage />
                         </FormItem>

@@ -1,3 +1,4 @@
+
 "use client"
 
 import { ColumnDef } from "@tanstack/react-table"
@@ -128,6 +129,9 @@ export const columns: ColumnDef<Voucher>[] = [
                 break;
             case 'percentage':
                 detail = `Diskon ${voucher.value}%`;
+                if(voucher.maxDiscount) {
+                    detail += ` (maks. ${formatCurrency(voucher.maxDiscount)})`
+                }
                 icon = <Gift className="h-4 w-4 text-primary" />;
                 break;
             case 'bogo':
@@ -140,6 +144,24 @@ export const columns: ColumnDef<Voucher>[] = [
             {icon}
             <span className="font-medium capitalize">{detail}</span>
         </div>;
+    }
+  },
+  {
+    accessorKey: "usage",
+    header: "Penggunaan",
+    cell: ({ row }) => {
+        const { usageCount, usageLimit } = row.original;
+        if (!usageLimit) {
+            return <div className="text-center">-</div>;
+        }
+        const isLimited = usageCount >= usageLimit;
+        return (
+            <div className="text-center">
+                <Badge variant={isLimited ? "destructive" : "outline"}>
+                    {usageCount} / {usageLimit}
+                </Badge>
+            </div>
+        )
     }
   },
   {

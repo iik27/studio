@@ -95,6 +95,8 @@ export type Voucher = {
   validFromHour?: number; // 0-23
   validToHour?: number; // 0-23
   isActive: boolean;
+  usageLimit?: number;
+  usageCount: number;
 };
 
 export type Sale = {
@@ -115,6 +117,7 @@ export type Sale = {
   shiftId: string;
   shiftLabel: string;
   queueNumber: number;
+  appliedVoucherCode?: string;
 };
 
 export type NavItem = {

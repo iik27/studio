@@ -24,7 +24,7 @@ interface DataContextType {
     addProduct: (product: Product) => void;
     updateProduct: (id: string, updatedProduct: Partial<Product>) => void;
     deleteProduct: (id: string) => void;
-    addVoucher: (voucher: Omit<Voucher, 'id'>) => void;
+    addVoucher: (voucher: Omit<Voucher, 'id' | 'usageCount'>) => void;
     updateVoucher: (id: string, updatedVoucher: Partial<Omit<Voucher, 'id'>>) => void;
     deleteVoucher: (id: string) => void;
     addBundle: (bundle: Omit<ProductBundle, 'id' | 'type'>) => void;
@@ -175,8 +175,8 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
         setProducts(prev => prev.filter(p => p.id !== id));
     };
 
-    const addVoucher = (voucher: Omit<Voucher, 'id'>) => {
-        setVouchers(prev => [{...voucher, id: `vouch-${Date.now()}`}, ...prev]);
+    const addVoucher = (voucher: Omit<Voucher, 'id' | 'usageCount'>) => {
+        setVouchers(prev => [{...voucher, id: `vouch-${Date.now()}`, usageCount: 0}, ...prev]);
     }
     const updateVoucher = (id: string, updatedVoucher: Partial<Omit<Voucher, 'id'>>) => {
         setVouchers(prev => prev.map(v => v.id === id ? { ...v, ...updatedVoucher } : v));
@@ -250,6 +250,16 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
         const newSale: Sale = { ...saleData, queueNumber: getNextQueueNumber() };
         setSales(prev => [newSale, ...prev]);
         reduceStock(newSale.items);
+
+        // Increment voucher usage count if applicable
+        if (newSale.appliedVoucherCode) {
+            setVouchers(prev => prev.map(v => 
+                v.code === newSale.appliedVoucherCode 
+                ? { ...v, usageCount: v.usageCount + 1 } 
+                : v
+            ));
+        }
+
         return newSale;
     }, [reduceStock, getNextQueueNumber]);
     
@@ -303,6 +313,14 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
             if (sale.id === saleId) {
                 saleToRefund = sale;
                 restoredItems = restoreStock(sale.items);
+                // Decrement voucher usage count if applicable
+                if (sale.appliedVoucherCode) {
+                    setVouchers(prev => prev.map(v => 
+                        v.code === sale.appliedVoucherCode && v.usageCount > 0
+                        ? { ...v, usageCount: v.usageCount - 1 } 
+                        : v
+                    ));
+                }
                 return { ...sale, status: 'Refunded' as const, refundReason: reason };
             }
             return sale;
