@@ -75,20 +75,17 @@ export default function POSPage() {
     }
 
     const getApplicableSubtotal = (items: OrderItem[]) => {
-        if (voucher.applicableTo === 'all') {
-            return items.reduce((acc, item) => acc + item.item.price * item.quantity, 0);
+      return items.filter(item => {
+        if (voucher.applicableTo === 'all') return true;
+        if (item.item.type === 'bundle') return false; 
+        if (voucher.applicableTo === 'products') {
+            return voucher.applicableProductIds?.includes(item.item.id);
         }
-        return items.filter(item => {
-            if (voucher.applicableTo === 'all') return true;
-            if (item.item.type === 'bundle') return false; 
-            if (voucher.applicableTo === 'products') {
-                return voucher.applicableProductIds?.includes(item.item.id);
-            }
-            if (voucher.applicableTo === 'categories') {
-                return voucher.applicableCategories?.includes((item.item as Product).category);
-            }
-            return false;
-        }).reduce((acc, item) => acc + item.item.price * item.quantity, 0);
+        if (voucher.applicableTo === 'categories') {
+            return voucher.applicableCategories?.includes((item.item as Product).category);
+        }
+        return false;
+    }).reduce((acc, item) => acc + item.item.price * item.quantity, 0);
     };
 
     const itemsWithoutFreebies = currentItems.filter(i => !i.isFreebie);
@@ -107,6 +104,7 @@ export default function POSPage() {
 
     if (!isStillValid) {
       handleSilentRemoveVoucher();
+      // This toast was removed to prevent render-loop errors.
       // toast({ variant: 'destructive', title: 'Voucher tidak lagi valid', description: 'Kondisi voucher tidak terpenuhi setelah perubahan pesanan.' });
       return itemsWithoutFreebies.map(item => ({ ...item, finalPrice: item.item.price }));
     }
@@ -192,7 +190,7 @@ export default function POSPage() {
     
     const currentSubtotal = orderItems.reduce((acc, item) => acc + item.item.price * item.quantity, 0);
     const orderItemIds = new Set(orderItems.map(item => item.item.id));
-    const orderItemCategories = new Set(orderItems.map(item => (item.item as Product).category).filter(Boolean));
+    const orderItemCategories = new Set(orderItems.filter(item => item.item.type === 'product').map(item => (item.item as Product).category));
 
     return vouchers.filter(v => {
       if (!v.isActive || (v.usageLimit && v.usageCount >= v.usageLimit)) return false;
@@ -215,7 +213,7 @@ export default function POSPage() {
       }
 
       if (v.applicableTo === 'categories' && v.applicableCategories?.length) {
-          if (!v.applicableCategories.some(cat => orderItemCategories.has(cat))) return false;
+          if (!Array.from(orderItemCategories).some(cat => v.applicableCategories?.includes(cat))) return false;
       }
 
       return true;
@@ -283,6 +281,10 @@ export default function POSPage() {
 
 
   const handleRemoveVoucher = useCallback(() => {
+    setOrderItems(currentItems => {
+        const itemsWithoutFreebies = currentItems.filter(item => !item.isFreebie);
+        return itemsWithoutFreebies.map(item => ({ ...item, finalPrice: item.item.price }));
+    });
     handleSilentRemoveVoucher();
   }, [handleSilentRemoveVoucher]);
 
