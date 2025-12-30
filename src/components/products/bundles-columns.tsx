@@ -28,8 +28,8 @@ import {
     AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
 import { ProductBundle } from "@/lib/types"
-import Image from "next/image"
 import { formatCurrency } from "@/lib/utils"
+import ProductImage from "../common/product-image";
 
 const CellActions = ({ row }: { row: any }) => {
     const bundle = row.original as ProductBundle;
@@ -109,12 +109,11 @@ export const bundlesColumns: ColumnDef<ProductBundle>[] = [
         const bundle = row.original
         return (
             <div className="flex items-center gap-3">
-                <Image 
-                    src={bundle.image} 
-                    alt={bundle.name} 
-                    width={40} 
-                    height={40}
-                    className="rounded-md object-cover aspect-square"
+                <ProductImage
+                    src={bundle.image}
+                    alt={bundle.name}
+                    name={bundle.name}
+                    className="w-10 h-10 rounded-md"
                 />
                 <span className="font-medium">{bundle.name}</span>
             </div>

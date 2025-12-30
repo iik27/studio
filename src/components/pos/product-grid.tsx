@@ -1,7 +1,6 @@
 
 'use client';
 
-import Image from 'next/image';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import type { Product, ProductBundle } from '@/lib/types';
 import { ScrollArea } from '../ui/scroll-area';
@@ -10,6 +9,7 @@ import { formatCurrency } from '@/lib/utils';
 import { Package, Star } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import React from 'react';
+import ProductImage from '../common/product-image';
 
 interface ProductGridProps {
   items: (Product | ProductBundle)[];
@@ -24,10 +24,6 @@ const ProductGrid = React.memo(function ProductGrid({ items, onProductSelect, on
     onToggleFavorite(id, type);
   };
 
-  const getInitials = (name: string) => {
-    return name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
-  }
-
   return (
     <ScrollArea className="h-full">
       <div className="grid grid-cols-2 @[28rem]:grid-cols-3 @[48rem]:grid-cols-4 @[64rem]:grid-cols-5 @[80rem]:grid-cols-6 @[96rem]:grid-cols-7 gap-4 pr-4 pb-4">
@@ -36,7 +32,7 @@ const ProductGrid = React.memo(function ProductGrid({ items, onProductSelect, on
             Tidak ada item yang cocok.
           </div>
         )}
-        {items.map((item, index) => {
+        {items.map((item) => {
           const isOutOfStock = 'stock' in item && item.stock <= 0;
           return (
             <Card
@@ -48,23 +44,12 @@ const ProductGrid = React.memo(function ProductGrid({ items, onProductSelect, on
               )}
             >
               <CardContent className="p-0 relative">
-                <div className="aspect-[4/3] overflow-hidden">
-                  {item.image ? (
-                    <Image
-                      src={item.image}
-                      alt={item.name}
-                      width={400}
-                      height={300}
-                      priority={index < 8}
-                      data-ai-hint="product image"
-                      className="object-cover h-full w-full group-hover:scale-105 transition-transform duration-300"
-                    />
-                  ) : (
-                    <div className="h-full w-full bg-muted flex items-center justify-center">
-                      <span className="text-3xl font-bold text-muted-foreground">{getInitials(item.name)}</span>
-                    </div>
-                  )}
-                </div>
+                <ProductImage 
+                    name={item.name}
+                    src={item.image}
+                    alt={item.name}
+                    imageClassName="group-hover:scale-105 transition-transform duration-300"
+                />
                  {isOutOfStock && (
                   <div className="absolute inset-0 bg-black/60 flex items-center justify-center">
                     <Badge variant="destructive" className="text-sm">Habis</Badge>

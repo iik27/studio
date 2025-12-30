@@ -1,11 +1,12 @@
+
 'use client';
 
 import { useMemo } from 'react';
-import Image from 'next/image';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Sale, Product, ProductBundle } from '@/lib/types';
 import { Badge } from '../ui/badge';
 import { ScrollArea } from '../ui/scroll-area';
+import ProductImage from '../common/product-image';
 
 interface TopProductsProps {
   sales: Sale[];
@@ -68,12 +69,11 @@ export default function TopProducts({ sales, allItems }: TopProductsProps) {
             <div className="space-y-4 pr-4">
               {topProducts.map((product, index) => (
                 <div key={product.id || index} className="flex items-center gap-4">
-                  <Image
+                  <ProductImage
                     src={product.image || ''}
                     alt={product.name || 'Produk'}
-                    width={48}
-                    height={48}
-                    className="rounded-md object-cover h-12 w-12"
+                    name={product.name || 'Produk'}
+                    className="h-12 w-12 rounded-md flex-shrink-0"
                   />
                   <div className="flex-1">
                     <p className="font-medium truncate">{product.name}</p>

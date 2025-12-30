@@ -3,11 +3,10 @@
 
 import { ColumnDef } from '@tanstack/react-table';
 import { ArrowUpDown } from 'lucide-react';
-import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { formatCurrency } from '@/lib/utils';
 import { Badge } from '../ui/badge';
-import { cn } from '@/lib/utils';
+import ProductImage from '../common/product-image';
 
 export interface ProductPerformance {
   id: string;
@@ -34,14 +33,12 @@ export const columns: ColumnDef<ProductPerformance>[] = [
       const product = row.original;
       return (
         <div className="flex items-center gap-3">
-          <div className="h-10 w-10 relative flex-shrink-0">
-             <Image
-                src={product.image}
-                alt={product.name}
-                fill
-                className="rounded-md object-cover"
-            />
-          </div>
+          <ProductImage
+              src={product.image}
+              alt={product.name}
+              name={product.name}
+              className="w-10 h-10 rounded-md"
+          />
           <span className="font-medium">{product.name}</span>
         </div>
       );

@@ -16,7 +16,6 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { Product, Voucher } from "@/lib/types"
 import { Badge } from "../ui/badge"
-import Image from "next/image"
 import { formatCurrency } from "@/lib/utils"
 
 import {
@@ -33,6 +32,7 @@ import {
 import { useData } from "@/context/data-context"
 import { useToast } from "@/hooks/use-toast"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "../ui/tooltip"
+import ProductImage from "../common/product-image"
 
 
 const CellActions = ({ row }: { row: any }) => {
@@ -151,12 +151,11 @@ export const columns: ColumnDef<Product>[] = [
         const product = row.original
         return (
             <div className="flex items-center gap-3">
-                <Image 
+                <ProductImage 
                     src={product.image} 
-                    alt={product.name} 
-                    width={40} 
-                    height={40}
-                    className="rounded-md object-cover aspect-square"
+                    alt={product.name}
+                    name={product.name}
+                    className="w-10 h-10 rounded-md"
                 />
                 <span className="font-medium">{product.name}</span>
             </div>
