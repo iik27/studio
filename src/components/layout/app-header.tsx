@@ -8,14 +8,16 @@ import {
     DropdownMenuLabel,
     DropdownMenuSeparator,
     DropdownMenuTrigger,
+    DropdownMenuGroup,
   } from "@/components/ui/dropdown-menu"
 import { Button } from "@/components/ui/button"
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar"
-import { LogOut, User as UserIcon, Calendar } from "lucide-react"
+import { LogOut, User as UserIcon, Calendar, Power, RefreshCw, Loader2 } from "lucide-react"
 import Link from "next/link"
 import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useToast } from "@/hooks/use-toast";
+import { useData } from "@/context/data-context";
 
 interface User {
   name: string;
@@ -29,6 +31,8 @@ export default function AppHeader({ children }: { children?: React.ReactNode }) 
   const pathname = usePathname();
   const router = useRouter();
   const { toast } = useToast();
+  const { syncData } = useData();
+  const [isSyncing, setIsSyncing] = useState(false);
 
   useEffect(() => {
     // This runs on the client-side
@@ -52,6 +56,19 @@ export default function AppHeader({ children }: { children?: React.ReactNode }) 
     router.push('/');
   };
 
+  const handleSyncData = () => {
+    setIsSyncing(true);
+    // Simulate API call
+    setTimeout(() => {
+        syncData();
+        toast({
+            title: "Sinkronisasi Berhasil",
+            description: "Data produk dan voucher telah diperbarui.",
+        });
+        setIsSyncing(false);
+    }, 1000);
+  };
+
   return (
     <>
         <div className="flex w-full items-center justify-end gap-4">
@@ -65,6 +82,18 @@ export default function AppHeader({ children }: { children?: React.ReactNode }) 
                     </div>
                 </div>
             )}
+
+            <div className="hidden md:flex items-center gap-2">
+                <Button variant="outline" className='shrink-0 h-9' onClick={handleSyncData} disabled={isSyncing}>
+                    {isSyncing ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <RefreshCw className="mr-2 h-4 w-4" />}
+                    Sinkronisasi
+                </Button>
+                <Button variant="outline" className='shrink-0 h-9' onClick={() => toast({ title: 'Fitur Segera Hadir', description: 'Logika buka/tutup shift sedang dalam pengembangan.'})}>
+                    <Power className="mr-2 h-4 w-4" />
+                    Shift
+                </Button>
+            </div>
+
             <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                      <Button variant="ghost" className="relative h-8 w-8 rounded-full">
@@ -92,6 +121,20 @@ export default function AppHeader({ children }: { children?: React.ReactNode }) 
                           <span>Profil</span>
                       </Link>
                     </DropdownMenuItem>
+                    
+                    {/* POS Actions for Mobile */}
+                    <DropdownMenuGroup className="md:hidden">
+                       <DropdownMenuSeparator />
+                        <DropdownMenuItem onClick={handleSyncData} disabled={isSyncing}>
+                           {isSyncing ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <RefreshCw className="mr-2 h-4 w-4" />}
+                           <span>Sinkronisasi Data</span>
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => toast({ title: 'Fitur Segera Hadir' })}>
+                           <Power className="mr-2 h-4 w-4" />
+                           <span>Manajemen Shift</span>
+                        </DropdownMenuItem>
+                    </DropdownMenuGroup>
+
                     <DropdownMenuSeparator />
                     <DropdownMenuItem onClick={handleLogout}>
                         <LogOut className="mr-2 h-4 w-4" />
