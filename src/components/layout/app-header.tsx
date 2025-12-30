@@ -7,7 +7,6 @@ import {
     DropdownMenuItem,
     DropdownMenuLabel,
     DropdownMenuSeparator,
-    DropdownMenuTrigger,
     DropdownMenuGroup,
   } from "@/components/ui/dropdown-menu"
 import { Button } from "@/components/ui/button"
@@ -72,17 +71,16 @@ export default function AppHeader({ children }: { children?: React.ReactNode }) 
   return (
     <>
         <div className="flex w-full items-center justify-end gap-4">
-            <div className="flex-1" />
+            <div className="flex-1">
+              {pathname === '/pos' && (
+                  <div className="hidden md:flex items-center gap-2 text-sm font-medium text-muted-foreground">
+                      <Calendar className="h-4 w-4" />
+                      <span>{date}</span>
+                  </div>
+              )}
+            </div>
             {children}
-            {pathname === '/pos' && (
-                <div className="hidden md:flex items-center gap-4">
-                    <div className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
-                        <Calendar className="h-4 w-4" />
-                        <span>{date}</span>
-                    </div>
-                </div>
-            )}
-
+            
             <div className="hidden md:flex items-center gap-2">
                 <Button variant="outline" className='shrink-0 h-9' onClick={handleSyncData} disabled={isSyncing}>
                     {isSyncing ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <RefreshCw className="mr-2 h-4 w-4" />}
@@ -115,25 +113,28 @@ export default function AppHeader({ children }: { children?: React.ReactNode }) 
                     </DropdownMenuLabel>
                    )}
                     <DropdownMenuSeparator />
-                    <DropdownMenuItem asChild>
-                      <Link href="/profile">
-                          <UserIcon className="mr-2 h-4 w-4" />
-                          <span>Profil</span>
-                      </Link>
-                    </DropdownMenuItem>
-                    
-                    {/* POS Actions for Mobile */}
-                    <DropdownMenuGroup className="md:hidden">
-                       <DropdownMenuSeparator />
-                        <DropdownMenuItem onClick={handleSyncData} disabled={isSyncing}>
-                           {isSyncing ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <RefreshCw className="mr-2 h-4 w-4" />}
-                           <span>Sinkronisasi Data</span>
-                        </DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => toast({ title: 'Fitur Segera Hadir' })}>
-                           <Power className="mr-2 h-4 w-4" />
-                           <span>Manajemen Shift</span>
-                        </DropdownMenuItem>
+                    <DropdownMenuGroup>
+                      <DropdownMenuItem asChild>
+                        <Link href="/profile">
+                            <UserIcon className="mr-2 h-4 w-4" />
+                            <span>Profil</span>
+                        </Link>
+                      </DropdownMenuItem>
                     </DropdownMenuGroup>
+                    
+                    <div className="md:hidden">
+                      <DropdownMenuSeparator />
+                      <DropdownMenuGroup>
+                          <DropdownMenuItem onClick={handleSyncData} disabled={isSyncing}>
+                            {isSyncing ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <RefreshCw className="mr-2 h-4 w-4" />}
+                            <span>Sinkronisasi Data</span>
+                          </DropdownMenuItem>
+                          <DropdownMenuItem onClick={() => toast({ title: 'Fitur Segera Hadir' })}>
+                            <Power className="mr-2 h-4 w-4" />
+                            <span>Manajemen Shift</span>
+                          </DropdownMenuItem>
+                      </DropdownMenuGroup>
+                    </div>
 
                     <DropdownMenuSeparator />
                     <DropdownMenuItem onClick={handleLogout}>
