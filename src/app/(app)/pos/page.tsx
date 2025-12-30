@@ -286,6 +286,15 @@ export default function POSPage() {
   
   const handleRemoveItem = (orderItemId: string) => {
     setOrderItems((prevItems) => {
+        const itemToRemove = prevItems.find(item => item.id === orderItemId);
+        if (!itemToRemove) return prevItems;
+        
+        // If the removed item is a BOGO trigger, remove its corresponding freebies.
+        if (appliedVoucher?.type === 'bogo' && itemToRemove.item.id === appliedVoucher.bogoBuyProductId) {
+             handleSilentRemoveAndReset();
+             return prevItems.filter((item) => item.id !== orderItemId);
+        }
+
         return prevItems.filter((item) => item.id !== orderItemId);
     });
   }
