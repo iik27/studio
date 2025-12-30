@@ -68,6 +68,7 @@ export default function EditProductPage() {
     const updatedProduct = {
       ...product,
       ...values,
+      image: values.image || '',
     };
     updateProduct(productId, updatedProduct);
 
@@ -199,7 +200,7 @@ export default function EditProductPage() {
                   name="image"
                   render={({ field }) => (
                     <FormItem className="md:col-span-2">
-                      <FormLabel>URL Gambar</FormLabel>
+                      <FormLabel>URL Gambar (Opsional)</FormLabel>
                       <FormControl>
                         <Input placeholder="https://example.com/image.jpg" {...field} />
                       </FormControl>

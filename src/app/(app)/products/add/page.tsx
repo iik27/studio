@@ -54,8 +54,6 @@ export default function AddProductPage() {
   function onSubmit(values: z.infer<typeof formSchema>) {
     const newProduct = {
       id: `prod-${Date.now()}`,
-      // The fallback is removed here as the grid component now handles it.
-      // The user wants an empty image to be possible.
       image: values.image || '',
       ...values,
     }
