@@ -47,22 +47,24 @@ const ProductGrid = React.memo(function ProductGrid({ items, onProductSelect, on
                 isOutOfStock && "pointer-events-none opacity-50"
               )}
             >
-              <CardContent className="p-0 relative aspect-[4/3]">
-                {item.image ? (
-                  <Image
-                    src={item.image}
-                    alt={item.name}
-                    width={400}
-                    height={300}
-                    priority={index < 8}
-                    data-ai-hint="product image"
-                    className="object-cover h-full w-full group-hover:scale-105 transition-transform duration-300"
-                  />
-                ) : (
-                  <div className="h-full w-full bg-muted flex items-center justify-center">
-                    <span className="text-3xl font-bold text-muted-foreground">{getInitials(item.name)}</span>
-                  </div>
-                )}
+              <CardContent className="p-0 relative">
+                <div className="aspect-[4/3] overflow-hidden">
+                  {item.image ? (
+                    <Image
+                      src={item.image}
+                      alt={item.name}
+                      width={400}
+                      height={300}
+                      priority={index < 8}
+                      data-ai-hint="product image"
+                      className="object-cover h-full w-full group-hover:scale-105 transition-transform duration-300"
+                    />
+                  ) : (
+                    <div className="h-full w-full bg-muted flex items-center justify-center">
+                      <span className="text-3xl font-bold text-muted-foreground">{getInitials(item.name)}</span>
+                    </div>
+                  )}
+                </div>
                  {isOutOfStock && (
                   <div className="absolute inset-0 bg-black/60 flex items-center justify-center">
                     <Badge variant="destructive" className="text-sm">Habis</Badge>
