@@ -489,7 +489,7 @@ export default function POSPage() {
             />
           </div>
         </div>
-        <div className="h-full flex flex-col min-h-0">
+        <div className="h-full flex flex-col min-h-0 lg:h-auto min-h-[35vh]">
           <OrderSummary 
               items={validatedOrderItems} 
               vouchers={vouchers}
@@ -561,4 +561,5 @@ export default function POSPage() {
     </>
   );
 }
+
 
