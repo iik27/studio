@@ -16,7 +16,6 @@ import ConfigureBundleDialog from '@/components/pos/configure-bundle-dialog';
 import { useData } from '@/context/data-context';
 import AddNoteDialog from '@/components/pos/add-note-dialog';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 
 export default function POSPage() {
   const { 
@@ -448,20 +447,18 @@ export default function POSPage() {
   });
   
   const totalDiscount = discount;
-  const orderItemCount = validatedOrderItems.reduce((acc, item) => acc + item.quantity, 0);
 
 
   return (
     <>
-      {/* Desktop Layout */}
-      <div className="hidden lg:grid lg:grid-cols-[1fr_380px] lg:gap-6 h-[calc(100vh-8rem)]">
-        <div className="lg:col-span-1 flex flex-col min-h-0">
+      <div className="grid grid-cols-1 lg:grid-cols-[1fr_380px] gap-6 h-[calc(100vh-8rem)]">
+        <div className="flex flex-col min-h-0">
           <div className='flex items-center gap-4 mb-4'>
             <div className="relative flex-grow">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input
                     placeholder="Cari produk atau paket..."
-                    className="pl-10 text-base md:text-sm"
+                    className="pl-10"
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
                 />
@@ -515,73 +512,6 @@ export default function POSPage() {
           />
         </div>
       </div>
-
-      {/* Mobile Layout */}
-      <div className="lg:hidden flex flex-col h-full">
-        <Tabs defaultValue="products" className="flex flex-col h-full">
-          <TabsList className="grid w-full grid-cols-2">
-            <TabsTrigger value="products">Produk</TabsTrigger>
-            <TabsTrigger value="order" className="relative">
-              Pesanan
-              {orderItemCount > 0 && (
-                <Badge className="absolute -top-2 -right-2 h-5 w-5 justify-center p-0">{orderItemCount}</Badge>
-              )}
-            </TabsTrigger>
-          </TabsList>
-          <TabsContent value="products" className="flex-1 flex flex-col min-h-0">
-            <div className='flex items-center gap-4 my-4'>
-              <div className="relative flex-grow">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                  <Input
-                      placeholder="Cari produk atau paket..."
-                      className="pl-10 text-base md:text-sm"
-                      value={searchTerm}
-                      onChange={(e) => setSearchTerm(e.target.value)}
-                  />
-              </div>
-            </div>
-            <Tabs value={activeCategory} onValueChange={setActiveCategory} className="w-full">
-              <TabsList className="h-auto flex-wrap justify-start">
-                {categories.map(category => (
-                  <TabsTrigger key={category} value={category}>{category}</TabsTrigger>
-                ))}
-              </TabsList>
-            </Tabs>
-            <div className="flex-1 mt-4 min-h-0 @container">
-              <ProductGrid 
-                items={filteredProducts} 
-                onProductSelect={handleProductSelect}
-                onToggleFavorite={toggleFavorite}
-              />
-            </div>
-          </TabsContent>
-          <TabsContent value="order" className="flex-1 min-h-0">
-             <div className="h-full flex flex-col pt-4">
-               <OrderSummary 
-                  items={validatedOrderItems} 
-                  vouchers={vouchers}
-                  updateQuantity={updateQuantity} 
-                  onClear={handleClearOrder}
-                  onRemoveItem={handleRemoveItem}
-                  onCheckout={() => setIsCheckoutOpen(true)}
-                  onEditNotes={(item) => setEditingNotesFor(item)}
-                  subtotal={subtotal}
-                  tax={tax}
-                  discount={totalDiscount}
-                  total={total}
-                  isTaxEnabled={appSettings.isTaxEnabled}
-                  voucherCode={voucherCode}
-                  setVoucherCode={setVoucherCode}
-                  onApplyVoucher={handleApplyVoucher}
-                  appliedVoucher={appliedVoucher}
-                  onRemoveVoucher={handleRemoveVoucher}
-                  suggestedVouchers={suggestedVouchers.filter(v => v.code !== appliedVoucher?.code)}
-              />
-            </div>
-          </TabsContent>
-        </Tabs>
-      </div>
-
 
        {configuringBundle && (
         <ConfigureBundleDialog
