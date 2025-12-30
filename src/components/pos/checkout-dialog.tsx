@@ -132,6 +132,15 @@ export default function CheckoutDialog({
     if (!cashAmount) return '';
     return new Intl.NumberFormat('id-ID').format(Number(cashAmount));
   }, [cashAmount]);
+
+  const changeAmount = useMemo(() => {
+    if (selectedPaymentMethod !== 'Cash' || !cashAmount) return 0;
+    const paid = parseFloat(cashAmount.replace(/[^0-9]/g, ''));
+    if (paid >= total) {
+        return paid - total;
+    }
+    return 0;
+  }, [cashAmount, total, selectedPaymentMethod]);
   
   const handleCancelAndReset = () => {
     resetState();
@@ -251,28 +260,36 @@ export default function CheckoutDialog({
                 )}
 
                 {selectedPaymentMethod === 'Cash' && (
-                    <div className="space-y-3">
-                        <Label htmlFor="cash-amount">Jumlah Uang</Label>
-                         <div className="relative">
-                            <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-muted-foreground">Rp</span>
-                            <Input
-                                id="cash-amount"
-                                placeholder="0"
-                                value={formattedCashAmount}
-                                onChange={handleCashAmountChange}
-                                type="text"
-                                inputMode="numeric"
-                                autoComplete="off"
-                                className="pl-9 text-right"
-                            />
+                    <div className="space-y-4">
+                        <div className="space-y-3">
+                            <Label htmlFor="cash-amount">Jumlah Uang</Label>
+                             <div className="relative">
+                                <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-muted-foreground">Rp</span>
+                                <Input
+                                    id="cash-amount"
+                                    placeholder="0"
+                                    value={formattedCashAmount}
+                                    onChange={handleCashAmountChange}
+                                    type="text"
+                                    inputMode="numeric"
+                                    autoComplete="off"
+                                    className="pl-9 text-right"
+                                />
+                            </div>
+                            <div className="flex flex-wrap gap-2">
+                                {suggestedAmounts.map(amount => (
+                                    <Button key={amount} variant="outline" size="sm" onClick={() => setCashAmountFromSuggestion(amount)}>
+                                        {formatCurrency(amount)}
+                                    </Button>
+                                ))}
+                            </div>
                         </div>
-                        <div className="flex flex-wrap gap-2">
-                            {suggestedAmounts.map(amount => (
-                                <Button key={amount} variant="outline" size="sm" onClick={() => setCashAmountFromSuggestion(amount)}>
-                                    {formatCurrency(amount)}
-                                </Button>
-                            ))}
-                        </div>
+                        {changeAmount > 0 && (
+                            <div className="flex justify-between items-center bg-secondary/50 rounded-lg p-3">
+                                <Label className="text-base">Kembalian</Label>
+                                <span className="text-lg font-bold text-primary">{formatCurrency(changeAmount)}</span>
+                            </div>
+                        )}
                     </div>
                 )}
                  {(selectedPaymentMethod === 'E-Wallet' || selectedPaymentMethod === 'QRIS') && (
