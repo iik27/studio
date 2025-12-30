@@ -6,7 +6,7 @@ import type { OrderItem, Product, Sale, Voucher, ProductBundle } from '@/lib/typ
 import ProductGrid from '@/components/pos/product-grid';
 import OrderSummary from '@/components/pos/order-summary';
 import { Input } from '@/components/ui/input';
-import { Power, RefreshCw, Search } from 'lucide-react';
+import { Power, RefreshCw, Search, Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import CheckoutDialog from '@/components/pos/checkout-dialog';
 import PaymentSuccessDialog from '@/components/pos/payment-success-dialog';
@@ -43,6 +43,8 @@ export default function POSPage() {
   const [configuringBundle, setConfiguringBundle] = useState<ProductBundle | null>(null);
 
   const [editingNotesFor, setEditingNotesFor] = useState<OrderItem | null>(null);
+  
+  const [isSyncing, setIsSyncing] = useState(false);
 
   const allDisplayItems = useMemo(() => {
     const productItems = products.map(p => ({ ...p, type: 'product' as const }));
@@ -104,6 +106,7 @@ export default function POSPage() {
 
     if (!isStillValid) {
       handleSilentRemoveVoucher();
+      // Don't toast here to avoid re-render issues
       return itemsWithoutFreebies.map(item => ({ ...item, finalPrice: item.item.price }));
     }
 
@@ -273,7 +276,7 @@ export default function POSPage() {
     
     setAppliedVoucher(voucher);
     const newItems = validateAndApplyVoucher(voucher, orderItems);
-    setOrderItems(newItems);
+    setOrderItems(newItems); // This line is crucial
     toast({ title: 'Voucher berhasil diterapkan!' });
   }, [voucherCode, vouchers, orderItems, toast, validateAndApplyVoucher]);
 
@@ -423,11 +426,16 @@ export default function POSPage() {
   };
 
   const handleSyncData = () => {
-    syncData();
-    toast({
-        title: "Sinkronisasi Berhasil",
-        description: "Data produk dan voucher telah diperbarui.",
-    });
+    setIsSyncing(true);
+    // Simulate API call
+    setTimeout(() => {
+        syncData();
+        toast({
+            title: "Sinkronisasi Berhasil",
+            description: "Data produk dan voucher telah diperbarui.",
+        });
+        setIsSyncing(false);
+    }, 1000);
   };
 
   const filteredProducts = allDisplayItems.filter(item => {
@@ -456,8 +464,8 @@ export default function POSPage() {
                 />
             </div>
             <div className="hidden md:flex items-center gap-2">
-              <Button variant="outline" className='shrink-0' onClick={handleSyncData}>
-                <RefreshCw className="mr-2 h-4 w-4" />
+              <Button variant="outline" className='shrink-0' onClick={handleSyncData} disabled={isSyncing}>
+                {isSyncing ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <RefreshCw className="mr-2 h-4 w-4" />}
                 Sinkronisasi Data
               </Button>
               <Button variant="outline" className='shrink-0' onClick={() => toast({ title: 'Fitur Segera Hadir', description: 'Logika buka/tutup shift sedang dalam pengembangan.'})}>

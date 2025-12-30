@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useMemo, useState } from "react";
@@ -154,7 +155,7 @@ export default function PeakHoursReport({ sales }: { sales: Sale[] }) {
                     </CardHeader>
                     <CardContent>
                          <DataTable
-                            columns={productPerformanceColumns.filter(c => c.accessorKey !== 'transactionCount' && c.accessorKey !== 'category')}
+                            columns={productPerformanceColumns.filter(c => c.accessorKey !== 'transactionCount')}
                             data={selectedHourDetails}
                             filterColumnId="name"
                             filterPlaceholder="Cari produk..."

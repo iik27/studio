@@ -175,9 +175,9 @@ export default function OrderSummary({
                     </div>
 
                     {relatedFreebies.map(freeItem => (
-                       <div key={freeItem.id} className="flex items-center gap-2 text-sm text-green-600 pl-4 ml-4 mt-2 border-l-2 border-green-500">
+                       <div key={freeItem.id} className="flex items-center gap-2 text-sm text-green-700 dark:text-green-400 bg-green-500/10 p-2 rounded-md border border-dashed border-green-500/30 pl-3 ml-4 mt-2">
                           <Gift className="h-4 w-4" />
-                          <span>{freeItem.quantity}x {freeItem.item.name} (Gratis)</span>
+                          <span className='font-medium'>{freeItem.quantity}x {freeItem.item.name} (Gratis)</span>
                       </div>
                     ))}
                   </React.Fragment>
