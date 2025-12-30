@@ -31,7 +31,7 @@ export default function ProductImage({
   return (
     <div
       className={cn(
-        'aspect-[4/3] relative flex items-center justify-center overflow-hidden',
+        'aspect-square relative flex items-center justify-center overflow-hidden',
         className
       )}
     >
@@ -46,7 +46,7 @@ export default function ProductImage({
         />
       ) : (
         <div className="flex h-full w-full items-center justify-center bg-muted">
-          <span className="text-3xl font-bold text-muted-foreground">
+          <span className="text-xl font-bold text-muted-foreground">
             {getInitials(name)}
           </span>
         </div>

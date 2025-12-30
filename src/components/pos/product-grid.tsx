@@ -1,4 +1,3 @@
-
 'use client';
 
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
@@ -48,6 +47,7 @@ const ProductGrid = React.memo(function ProductGrid({ items, onProductSelect, on
                     name={item.name}
                     src={item.image}
                     alt={item.name}
+                    className="aspect-[4/3]"
                     imageClassName="group-hover:scale-105 transition-transform duration-300"
                 />
                  {isOutOfStock && (
