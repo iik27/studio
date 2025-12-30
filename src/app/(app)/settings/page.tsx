@@ -1,6 +1,7 @@
 
 "use client";
 
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
@@ -15,10 +16,23 @@ import IntegrationSettings from "@/components/settings/integration-settings";
 import PaymentGatewaySettings from "@/components/settings/payment-gateway-settings";
 import StaffSettings from "@/components/settings/staff-settings";
 import { PaymentMethodStatus } from "@/lib/types";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 export default function SettingsPage() {
   const { appSettings, setAppSettings } = useData();
   const { toast } = useToast();
+  const [isTaxAlertOpen, setIsTaxAlertOpen] = useState(false);
+  const [pendingTaxStatus, setPendingTaxStatus] = useState<boolean | null>(null);
+
 
   const handleSave = () => {
     toast({
@@ -37,7 +51,25 @@ export default function SettingsPage() {
     }))
   }
 
+  const handleTaxSwitchChange = (checked: boolean) => {
+    setPendingTaxStatus(checked);
+    setIsTaxAlertOpen(true);
+  };
+
+  const handleConfirmTaxChange = () => {
+    if (pendingTaxStatus === null) return;
+    setAppSettings(prev => ({ ...prev, isTaxEnabled: pendingTaxStatus }));
+    toast({
+      title: "Pengaturan Pajak Diperbarui",
+      description: `Pajak telah ${pendingTaxStatus ? 'diaktifkan' : 'dinonaktifkan'}.`,
+    });
+    setIsTaxAlertOpen(false);
+    setPendingTaxStatus(null);
+  };
+
+
   return (
+    <>
     <div className="space-y-6">
       <h1 className="text-3xl font-bold tracking-tight">Pengaturan</h1>
       <Tabs defaultValue="payments" className="w-full">
@@ -120,7 +152,7 @@ export default function SettingsPage() {
                             <Switch 
                                 id="tax-enabled" 
                                 checked={appSettings.isTaxEnabled}
-                                onCheckedChange={(checked) => setAppSettings(prev => ({ ...prev, isTaxEnabled: checked }))}
+                                onCheckedChange={handleTaxSwitchChange}
                             />
                         </div>
                     </CardContent>
@@ -188,5 +220,22 @@ export default function SettingsPage() {
         </TabsContent>
       </Tabs>
     </div>
+    <AlertDialog open={isTaxAlertOpen} onOpenChange={setIsTaxAlertOpen}>
+        <AlertDialogContent>
+            <AlertDialogHeader>
+                <AlertDialogTitle>Konfirmasi Perubahan Pajak</AlertDialogTitle>
+                <AlertDialogDescription>
+                    Mengubah pengaturan pajak di tengah shift yang sedang berjalan dapat menyebabkan perbedaan data pada laporan penjualan akhir Anda. Apakah Anda yakin ingin melanjutkan?
+                </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+                <AlertDialogCancel onClick={() => setPendingTaxStatus(null)}>Batal</AlertDialogCancel>
+                <AlertDialogAction onClick={handleConfirmTaxChange}>
+                    Lanjutkan
+                </AlertDialogAction>
+            </AlertDialogFooter>
+        </AlertDialogContent>
+    </AlertDialog>
+    </>
   );
 }
