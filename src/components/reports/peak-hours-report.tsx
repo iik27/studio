@@ -155,7 +155,7 @@ export default function PeakHoursReport({ sales }: { sales: Sale[] }) {
                     </CardHeader>
                     <CardContent>
                          <DataTable
-                            columns={productPerformanceColumns.filter(c => c.accessorKey !== 'transactionCount')}
+                            columns={productPerformanceColumns}
                             data={selectedHourDetails}
                             filterColumnId="name"
                             filterPlaceholder="Cari produk..."
@@ -166,3 +166,4 @@ export default function PeakHoursReport({ sales }: { sales: Sale[] }) {
         </div>
     );
 }
+

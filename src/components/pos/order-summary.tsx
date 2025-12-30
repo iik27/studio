@@ -61,7 +61,7 @@ export default function OrderSummary({
   return (
     <Card className="flex flex-col h-full shadow-lg">
       <CardHeader className="flex-row items-center justify-between">
-        <CardTitle>Pesanan Saat Ini</CardTitle>
+        <CardTitle>Keranjang</CardTitle>
         <Button variant="ghost" size="icon" onClick={onClear} disabled={items.length === 0}>
           <XCircle className="h-5 w-5 text-destructive" />
           <span className="sr-only">Kosongkan Pesanan</span>

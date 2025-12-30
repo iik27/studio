@@ -70,10 +70,10 @@ export default function POSPage() {
   }, []);
 
   const validateAndApplyVoucher = useCallback((voucher: Voucher | null, currentItems: OrderItem[]): OrderItem[] => {
+    const itemsWithoutFreebies = currentItems.filter(i => !i.isFreebie);
+    
     if (!voucher) {
-      return currentItems
-        .filter(item => !item.isFreebie)
-        .map(item => ({ ...item, finalPrice: item.item.price }));
+      return itemsWithoutFreebies.map(item => ({ ...item, finalPrice: item.item.price }));
     }
 
     const getApplicableSubtotal = (items: OrderItem[]) => {
@@ -90,7 +90,6 @@ export default function POSPage() {
     }).reduce((acc, item) => acc + item.item.price * item.quantity, 0);
     };
 
-    const itemsWithoutFreebies = currentItems.filter(i => !i.isFreebie);
     const applicableSubtotal = getApplicableSubtotal(itemsWithoutFreebies);
     const totalOrderSubtotal = itemsWithoutFreebies.reduce((acc, item) => acc + item.item.price * item.quantity, 0);
     
@@ -479,7 +478,7 @@ export default function POSPage() {
             />
           </div>
         </div>
-        <div className="h-full flex flex-col min-h-0 lg:h-auto min-h-[35vh]">
+        <div className="h-full flex flex-col min-h-0 lg:h-auto lg:min-h-[35vh]">
           <OrderSummary 
               items={validatedOrderItems} 
               vouchers={vouchers}
@@ -551,6 +550,7 @@ export default function POSPage() {
     </>
   );
 }
+
 
 
 

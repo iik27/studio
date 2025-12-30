@@ -41,7 +41,7 @@ type PaymentMethod = 'Cash' | 'Credit Card' | 'E-Wallet' | 'QRIS';
 
 const allPaymentMethods: { id: PaymentMethod; label: string; icon: React.ElementType; key: keyof AppSettings['paymentMethods'] }[] = [
     { id: 'Cash', label: 'Tunai', icon: Coins, key: 'cash' },
-    { id: 'Credit Card', label: 'Kartu', icon: CreditCard, key: 'creditCard' },
+    { id: 'Credit Card', label: 'Kartu Kredit', icon: CreditCard, key: 'creditCard' },
     { id: 'E-Wallet', label: 'E-Wallet', icon: Smartphone, key: 'ewallet' },
     { id: 'QRIS', label: 'QRIS', icon: Scan, key: 'qris' },
 ];
@@ -309,3 +309,4 @@ export default function CheckoutDialog({
     </Dialog>
   );
 }
+
