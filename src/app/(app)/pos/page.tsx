@@ -6,16 +6,15 @@ import type { OrderItem, Product, Sale, Voucher, ProductBundle } from '@/lib/typ
 import ProductGrid from '@/components/pos/product-grid';
 import OrderSummary from '@/components/pos/order-summary';
 import { Input } from '@/components/ui/input';
-import { Power, RefreshCw, Search, Loader2 } from 'lucide-react';
+import { Search } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import CheckoutDialog from '@/components/pos/checkout-dialog';
 import PaymentSuccessDialog from '@/components/pos/payment-success-dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { formatCurrency } from '@/lib/utils';
 import ConfigureBundleDialog from '@/components/pos/configure-bundle-dialog';
 import { useData } from '@/context/data-context';
 import AddNoteDialog from '@/components/pos/add-note-dialog';
-import { Button } from '@/components/ui/button';
+import VoucherDialog from '@/components/pos/voucher-dialog';
 
 export default function POSPage() {
   const { 
@@ -25,7 +24,6 @@ export default function POSPage() {
     addSale,
     appSettings,
     toggleFavorite,
-    syncData,
     getNextQueueNumber,
   } = useData();
 
@@ -36,15 +34,13 @@ export default function POSPage() {
   const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
   const [lastCompletedSale, setLastCompletedSale] = useState<Sale | null>(null);
   const [isSuccessOpen, setIsSuccessOpen] = useState(false);
-
-  const [voucherCode, setVoucherCode] = useState('');
+  
+  const [isVoucherDialogOpen, setIsVoucherDialogOpen] = useState(false);
   const [appliedVoucher, setAppliedVoucher] = useState<Voucher | null>(null);
   
   const [configuringBundle, setConfiguringBundle] = useState<ProductBundle | null>(null);
 
   const [editingNotesFor, setEditingNotesFor] = useState<OrderItem | null>(null);
-  
-  const [isSyncing, setIsSyncing] = useState(false);
 
   const allDisplayItems = useMemo(() => {
     const productItems = products.map(p => ({ ...p, type: 'product' as const }));
@@ -64,9 +60,8 @@ export default function POSPage() {
   }, [products]);
   const [activeCategory, setActiveCategory] = useState(categories[0]);
   
-  const handleSilentRemoveVoucher = useCallback(() => {
+  const handleRemoveVoucher = useCallback(() => {
     setAppliedVoucher(null);
-    setVoucherCode('');
   }, []);
 
   const validateAndApplyVoucher = useCallback((voucher: Voucher | null, currentItems: OrderItem[]): OrderItem[] => {
@@ -104,7 +99,7 @@ export default function POSPage() {
 
 
     if (!isStillValid) {
-      handleSilentRemoveVoucher();
+      handleRemoveVoucher();
       // Don't toast here to avoid re-render issues
       return itemsWithoutFreebies.map(item => ({ ...item, finalPrice: item.item.price }));
     }
@@ -158,11 +153,22 @@ export default function POSPage() {
     }
 
     return [...itemsWithDiscounts, ...freebies];
-  }, [products, handleSilentRemoveVoucher]);
+  }, [products, handleRemoveVoucher]);
 
   const validatedOrderItems = useMemo(() => {
     return validateAndApplyVoucher(appliedVoucher, orderItems);
   }, [appliedVoucher, orderItems, validateAndApplyVoucher]);
+  
+  // This effect syncs the validated items (with voucher logic) back to the main order state
+  useEffect(() => {
+    const originalItemIds = new Set(orderItems.map(i => i.id));
+    const validatedItemIds = new Set(validatedOrderItems.map(i => i.id));
+
+    if (originalItemIds.size !== validatedItemIds.size || !orderItems.every(item => validatedItemIds.has(item.id))) {
+      setOrderItems(validatedOrderItems);
+    }
+  }, [validatedOrderItems, orderItems]);
+
 
   const subtotal = useMemo(() => {
     return validatedOrderItems.reduce((acc, item) => item.isFreebie ? acc : acc + (item.item.price * item.quantity), 0);
@@ -184,109 +190,19 @@ export default function POSPage() {
     return preTaxTotal + tax;
   }, [validatedOrderItems, tax]);
   
-
-  const suggestedVouchers = useMemo(() => {
-    if (orderItems.length === 0) return [];
-    
-    const currentSubtotal = orderItems.reduce((acc, item) => acc + item.item.price * item.quantity, 0);
-    const orderItemIds = new Set(orderItems.map(item => item.item.id));
-    const orderItemCategories = new Set(orderItems.filter(item => item.item.type === 'product').map(item => (item.item as Product).category));
-
-    return vouchers.filter(v => {
-      if (!v.isActive || (v.usageLimit && v.usageCount >= v.usageLimit)) return false;
-
-      const now = new Date();
-      const currentDay = now.getDay();
-      const currentHour = now.getHours();
-      
-      if (v.validDays && v.validDays.length > 0 && !v.validDays.includes(currentDay)) return false;
-      if (v.validFromHour !== undefined && currentHour < v.validFromHour) return false;
-      if (v.validToHour !== undefined && currentHour >= v.validToHour) return false;
-      if (v.minPurchase && currentSubtotal < v.minPurchase) return false;
-
-      if (v.type === 'bogo' && v.bogoBuyProductId) {
-        if (!orderItemIds.has(v.bogoBuyProductId)) return false;
-      }
-      
-      if (v.applicableTo === 'products' && v.applicableProductIds?.length) {
-        if (!v.applicableProductIds.some(id => orderItemIds.has(id))) return false;
-      }
-
-      if (v.applicableTo === 'categories' && v.applicableCategories?.length) {
-          if (!Array.from(orderItemCategories).some(cat => v.applicableCategories?.includes(cat))) return false;
-      }
-
-      return true;
-    });
-  }, [vouchers, orderItems]);
-
-  const handleApplyVoucher = useCallback(() => {
-    if (!voucherCode) return;
-    const voucher = vouchers.find(v => v.code.toLowerCase() === voucherCode.toLowerCase());
-    if (!voucher) {
-        toast({ variant: 'destructive', title: 'Voucher tidak ditemukan' });
-        return;
-    }
-
-    if (!voucher.isActive) {
-        toast({ variant: 'destructive', title: 'Voucher tidak valid atau kedaluwarsa' });
-        return;
-    }
-    
-    if (voucher.usageLimit && voucher.usageCount >= voucher.usageLimit) {
-        toast({ variant: 'destructive', title: 'Voucher sudah habis digunakan' });
-        return;
-    }
-
-    const preDiscountSubtotal = orderItems.reduce((acc, item) => acc + item.item.price * item.quantity, 0);
-
-    if (voucher.minPurchase && preDiscountSubtotal < voucher.minPurchase) {
-        toast({ variant: 'destructive', title: `Minimal pembelian ${formatCurrency(voucher.minPurchase)}` });
-        return;
-    }
-    
-    const now = new Date();
-    const currentDay = now.getDay();
-    const currentHour = now.getHours();
-    if (voucher.validDays && voucher.validDays.length > 0 && !voucher.validDays.includes(currentDay)) {
-        toast({ variant: 'destructive', title: 'Voucher tidak berlaku hari ini' });
-        return;
-    }
-    if (voucher.validFromHour !== undefined && currentHour < voucher.validFromHour) {
-        toast({ variant: 'destructive', title: 'Voucher belum berlaku jam ini' });
-        return;
-    }
-    if (voucher.validToHour !== undefined && currentHour >= voucher.validToHour) {
-        toast({ variant: 'destructive', title: 'Voucher sudah tidak berlaku jam ini' });
-        return;
-    }
-    
-    if (voucher.type === 'bogo' && voucher.bogoBuyProductId && voucher.bogoBuyQuantity) {
-      const bogoBuyItem = orderItems.find(item => item.item.type === 'product' && item.item.id === voucher.bogoBuyProductId);
-      if (!bogoBuyItem) {
-         toast({ variant: 'destructive', title: 'Produk promo tidak ada di pesanan.' });
-         return;
-      }
-      if (bogoBuyItem.quantity < voucher.bogoBuyQuantity) {
-         toast({ variant: 'destructive', title: `Beli minimal ${voucher.bogoBuyQuantity} untuk promo ini.` });
-         return;
-      }
-    }
-    
+  const handleApplyVoucher = useCallback((voucher: Voucher) => {
     setAppliedVoucher(voucher);
-    const newItems = validateAndApplyVoucher(voucher, orderItems);
-    setOrderItems(newItems);
+    setIsVoucherDialogOpen(false);
     toast({ title: 'Voucher berhasil diterapkan!' });
-  }, [voucherCode, vouchers, orderItems, toast, validateAndApplyVoucher]);
-
-
-  const handleRemoveVoucher = useCallback(() => {
+  }, [toast]);
+  
+  const handleSilentRemoveAndReset = useCallback(() => {
     setOrderItems(currentItems => {
         const itemsWithoutFreebies = currentItems.filter(item => !item.isFreebie);
         return itemsWithoutFreebies.map(item => ({ ...item, finalPrice: item.item.price }));
     });
-    handleSilentRemoveVoucher();
-  }, [handleSilentRemoveVoucher]);
+    handleRemoveVoucher();
+  }, [handleRemoveVoucher]);
 
   const handleProductSelect = (item: Product | ProductBundle) => {
     if (item.type !== 'bundle' && item.stock <= 0) {
@@ -341,7 +257,6 @@ export default function POSPage() {
     setConfiguringBundle(null);
   };
 
-
   const updateQuantity = (orderItemId: string, newQuantity: number) => {
     setOrderItems((prevItems) => {
       const targetItem = prevItems.find(item => item.id === orderItemId);
@@ -377,7 +292,7 @@ export default function POSPage() {
 
   const handleClearOrder = () => {
     setOrderItems([]);
-    handleSilentRemoveVoucher();
+    handleRemoveVoucher();
   };
   
   const handleSuccess = (sale: Sale) => {
@@ -424,19 +339,6 @@ export default function POSPage() {
     setEditingNotesFor(null);
   };
 
-  const handleSyncData = () => {
-    setIsSyncing(true);
-    // Simulate API call
-    setTimeout(() => {
-        syncData();
-        toast({
-            title: "Sinkronisasi Berhasil",
-            description: "Data produk dan voucher telah diperbarui.",
-        });
-        setIsSyncing(false);
-    }, 1000);
-  };
-
   const filteredProducts = allDisplayItems.filter(item => {
     const nameMatch = item.name.toLowerCase().includes(searchTerm.toLowerCase());
     if (!nameMatch) return false;
@@ -446,7 +348,6 @@ export default function POSPage() {
   });
   
   const totalDiscount = discount;
-
 
   return (
     <>
@@ -481,7 +382,6 @@ export default function POSPage() {
         <div className="h-full flex flex-col min-h-0 lg:h-auto lg:min-h-[35vh]">
           <OrderSummary 
               items={validatedOrderItems} 
-              vouchers={vouchers}
               updateQuantity={updateQuantity} 
               onClear={handleClearOrder}
               onRemoveItem={handleRemoveItem}
@@ -492,12 +392,9 @@ export default function POSPage() {
               discount={totalDiscount}
               total={total}
               isTaxEnabled={appSettings.isTaxEnabled}
-              voucherCode={voucherCode}
-              setVoucherCode={setVoucherCode}
-              onApplyVoucher={handleApplyVoucher}
               appliedVoucher={appliedVoucher}
-              onRemoveVoucher={handleRemoveVoucher}
-              suggestedVouchers={suggestedVouchers.filter(v => v.code !== appliedVoucher?.code)}
+              onRemoveVoucher={handleSilentRemoveAndReset}
+              onVoucherClick={() => setIsVoucherDialogOpen(true)}
           />
         </div>
       </div>
@@ -523,6 +420,16 @@ export default function POSPage() {
           onSave={handleUpdateNotes}
         />
       )}
+      
+      <VoucherDialog
+        isOpen={isVoucherDialogOpen}
+        onOpenChange={setIsVoucherDialogOpen}
+        orderItems={orderItems}
+        vouchers={vouchers}
+        appliedVoucher={appliedVoucher}
+        onApplyVoucher={handleApplyVoucher}
+        onRemoveVoucher={handleSilentRemoveAndReset}
+      />
 
       <CheckoutDialog
         isOpen={isCheckoutOpen}
@@ -550,7 +457,3 @@ export default function POSPage() {
     </>
   );
 }
-
-
-
-

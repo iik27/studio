@@ -221,7 +221,10 @@ export default function AddVoucherPage() {
                   
                   {voucherType === 'bogo' ? (
                      <Card className="bg-muted/30">
-                        <CardContent className="pt-6 grid grid-cols-1 sm:grid-cols-2 gap-6">
+                        <CardHeader>
+                            <CardTitle className="text-lg">Aturan Beli X Gratis Y</CardTitle>
+                        </CardHeader>
+                        <CardContent className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                             <FormField control={form.control} name="bogoBuyProductId" render={({ field }) => (
                                 <FormItem>
                                     <FormLabel>Produk yang Dibeli</FormLabel>
@@ -263,42 +266,42 @@ export default function AddVoucherPage() {
                         </CardContent>
                      </Card>
                   ) : (
-                    <>
-                    <FormField
-                      control={form.control}
-                      name="value"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Nilai Diskon</FormLabel>
-                          <FormControl>
-                            <Input type="number" placeholder="cth. 10000 atau 10" {...field} />
-                          </FormControl>
-                          <FormDescription>
-                            Jumlah potongan (Rp) atau persentase (%).
-                          </FormDescription>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                     {voucherType === 'percentage' && (
+                    <div className="space-y-6">
                         <FormField
                             control={form.control}
-                            name="maxDiscount"
+                            name="value"
                             render={({ field }) => (
                                 <FormItem>
-                                    <FormLabel>Maksimum Diskon (Opsional)</FormLabel>
-                                    <FormControl>
-                                        <Input type="number" placeholder="cth. 20000" {...field} />
-                                    </FormControl>
-                                    <FormDescription>
-                                        Batas atas untuk diskon persentase. Biarkan kosong jika tanpa batas.
-                                    </FormDescription>
-                                    <FormMessage />
+                                <FormLabel>Nilai Diskon</FormLabel>
+                                <FormControl>
+                                    <Input type="number" placeholder="cth. 10000 atau 10" {...field} />
+                                </FormControl>
+                                <FormDescription>
+                                    Jumlah potongan (Rp) atau persentase (%).
+                                </FormDescription>
+                                <FormMessage />
                                 </FormItem>
                             )}
                         />
-                     )}
-                     </>
+                        {voucherType === 'percentage' && (
+                            <FormField
+                                control={form.control}
+                                name="maxDiscount"
+                                render={({ field }) => (
+                                    <FormItem>
+                                        <FormLabel>Maksimum Diskon (Opsional)</FormLabel>
+                                        <FormControl>
+                                            <Input type="number" placeholder="cth. 20000" {...field} />
+                                        </FormControl>
+                                        <FormDescription>
+                                            Batas atas untuk diskon persentase. Biarkan kosong jika tanpa batas.
+                                        </FormDescription>
+                                        <FormMessage />
+                                    </FormItem>
+                                )}
+                            />
+                        )}
+                    </div>
                   )}
                 </CardContent>
               </Card>

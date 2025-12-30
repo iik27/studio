@@ -6,16 +6,13 @@ import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
 import type { OrderItem, Voucher } from '@/lib/types';
-import { Minus, Plus, Trash2, XCircle, Tag, Sparkles, MessageSquarePlus, Gift } from 'lucide-react';
+import { Minus, Plus, Trash2, XCircle, Tag, MessageSquarePlus, Gift, Ticket } from 'lucide-react';
 import { formatCurrency } from '@/lib/utils';
-import { Input } from '../ui/input';
-import { Badge } from '../ui/badge';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '../ui/tooltip';
 import React from 'react';
 
 interface OrderSummaryProps {
   items: OrderItem[];
-  vouchers: Voucher[];
   updateQuantity: (orderItemId: string, newQuantity: number) => void;
   onClear: () => void;
   onRemoveItem: (orderItemId: string) => void;
@@ -26,17 +23,13 @@ interface OrderSummaryProps {
   discount: number;
   total: number;
   isTaxEnabled: boolean;
-  voucherCode: string;
-  setVoucherCode: (code: string) => void;
-  onApplyVoucher: () => void;
   appliedVoucher: Voucher | null;
   onRemoveVoucher: () => void;
-  suggestedVouchers: Voucher[];
+  onVoucherClick: () => void;
 }
 
 export default function OrderSummary({ 
     items,
-    vouchers,
     updateQuantity, 
     onClear, 
     onRemoveItem, 
@@ -47,12 +40,9 @@ export default function OrderSummary({
     discount,
     total,
     isTaxEnabled,
-    voucherCode,
-    setVoucherCode,
-    onApplyVoucher,
     appliedVoucher,
     onRemoveVoucher,
-    suggestedVouchers
+    onVoucherClick
 }: OrderSummaryProps) {
 
   const regularItems = items.filter(item => !item.isFreebie);
@@ -61,7 +51,7 @@ export default function OrderSummary({
   return (
     <Card className="flex flex-col h-full shadow-lg">
       <CardHeader className="flex-row items-center justify-between">
-        <CardTitle>Keranjang</CardTitle>
+        <CardTitle>Pesanan Saat Ini</CardTitle>
         <Button variant="ghost" size="icon" onClick={onClear} disabled={items.length === 0}>
           <XCircle className="h-5 w-5 text-destructive" />
           <span className="sr-only">Kosongkan Pesanan</span>
@@ -203,42 +193,10 @@ export default function OrderSummary({
                           </Button>
                       </div>
                   ) : (
-                      <>
-                          <div className="flex gap-2">
-                              <Input 
-                                  placeholder="Masukkan Kode Voucher" 
-                                  className="h-9" 
-                                  value={voucherCode}
-                                  onChange={(e) => setVoucherCode(e.target.value.toUpperCase())}
-                              />
-                              <Button size="sm" variant="outline" className="h-9" onClick={onApplyVoucher}>
-                                  Terapkan
-                              </Button>
-                          </div>
-                           {suggestedVouchers.length > 0 && (
-                              <div className="space-y-2 pt-1">
-                                  <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                                      <Sparkles className="h-3 w-3" />
-                                      <span>Saran untuk Anda</span>
-                                  </div>
-                                  <div className="flex flex-wrap gap-1">
-                                      {suggestedVouchers.map(v => (
-                                          <Badge 
-                                              key={v.id} 
-                                              variant="secondary" 
-                                              className="cursor-pointer"
-                                              onClick={() => {
-                                                  setVoucherCode(v.code);
-                                                  setTimeout(() => onApplyVoucher(), 0);
-                                              }}
-                                          >
-                                              {v.code}
-                                          </Badge>
-                                      ))}
-                                  </div>
-                              </div>
-                          )}
-                      </>
+                    <Button variant="outline" className="w-full justify-start" onClick={onVoucherClick}>
+                        <Ticket className="mr-2 h-4 w-4" />
+                        Gunakan Voucher
+                    </Button>
                   )}
               </div>
               <div className="w-full space-y-2 text-sm">
