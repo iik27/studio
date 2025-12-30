@@ -166,6 +166,7 @@ export interface PaymentMethodStatus {
 export interface AppSettings {
     isTaxEnabled: boolean;
     autoPrintReceipt: boolean;
+    refundPin?: string;
     receipt: ReceiptSettings;
     integrations: {
         [key in IntegrationPlatform]: PlatformIntegrationSettings;

@@ -125,9 +125,6 @@ export default function SettingsPage() {
                         </div>
                     </CardContent>
                 </Card>
-                 <div className="lg:col-span-2 flex justify-end">
-                    <Button onClick={handleSave}>Simpan Semua Perubahan</Button>
-                </div>
             </div>
         </TabsContent>
         <TabsContent value="gateways" className="mt-6">

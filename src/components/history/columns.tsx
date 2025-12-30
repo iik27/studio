@@ -38,7 +38,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 const CellActions = ({ row }: { row: any }) => {
   const sale = row.original as Sale;
   const { toast } = useToast();
-  const { refundSale } = useData();
+  const { refundSale, appSettings } = useData();
 
   const [isRefundOpen, setIsRefundOpen] = useState(false);
   const [verificationCode, setVerificationCode] = useState("");
@@ -52,8 +52,8 @@ const CellActions = ({ row }: { row: any }) => {
   };
 
   const handleRefund = () => {
-    // In a real app, the verification code would be more secure.
-    if (verificationCode !== '1234') {
+    // Validate against the PIN from settings
+    if (verificationCode !== appSettings.refundPin) {
         toast({
             variant: 'destructive',
             title: "Kode Verifikasi Salah",
@@ -145,7 +145,7 @@ const CellActions = ({ row }: { row: any }) => {
                         <Input 
                             id="verification-code" 
                             type="password" 
-                            placeholder="Masukkan kode 4 digit"
+                            placeholder="Masukkan PIN"
                             value={verificationCode}
                             onChange={(e) => setVerificationCode(e.target.value)}
                         />

@@ -78,6 +78,7 @@ const setToLocalStorage = <T,>(key: string, value: T) => {
 const defaultAppSettings: AppSettings = {
     isTaxEnabled: true,
     autoPrintReceipt: false,
+    refundPin: '1234',
     receipt: {
         storeName: 'Nama Toko Anda',
         storeAddress: 'Jalan Contoh No. 123, Kota Contoh',
