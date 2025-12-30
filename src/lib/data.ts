@@ -20,6 +20,7 @@ export const products: Product[] = [
   { id: 'prod-10', name: 'Air Mineral', category: 'Minuman', price: 10000, stock: 200, image: placeholderImages.find(p => p.id === 'prod-10')?.imageUrl || '', type: 'product' },
   { id: 'prod-11', name: 'Jus Jeruk', category: 'Minuman', price: 30000, stock: 70, image: placeholderImages.find(p => p.id === 'prod-11')?.imageUrl || '', type: 'product' },
   { id: 'prod-12', name: 'Biji Kopi 250g', category: 'Merchandise', price: 120000, stock: 40, image: placeholderImages.find(p => p.id === 'prod-12')?.imageUrl || '', type: 'product' },
+  { id: 'prod-13', name: 'Vodka', category: 'Alcohol', price: 250000, stock: 20, image: placeholderImages.find(p => p.id === 'prod-13')?.imageUrl || '', isFavorite: false, type: 'product' },
 ];
 
 export const bundles: ProductBundle[] = [
