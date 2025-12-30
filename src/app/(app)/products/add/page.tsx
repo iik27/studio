@@ -1,3 +1,4 @@
+
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -53,7 +54,9 @@ export default function AddProductPage() {
   function onSubmit(values: z.infer<typeof formSchema>) {
     const newProduct = {
       id: `prod-${Date.now()}`,
-      image: values.image || 'https://picsum.photos/seed/new/400/300',
+      // The fallback is removed here as the grid component now handles it.
+      // The user wants an empty image to be possible.
+      image: values.image || '',
       ...values,
     }
     addProduct(newProduct);
