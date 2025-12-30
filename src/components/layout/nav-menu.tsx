@@ -21,7 +21,7 @@ const navItems: NavItem[] = [
   { href: '/dashboard', label: 'Dasbor', icon: LayoutDashboard, role: ['admin'] },
   { href: '/products', label: 'Produk', icon: Package, role: ['admin'] },
   { href: '/vouchers', label: 'Voucher', icon: Ticket, role: ['admin'] },
-  { href: '/history', label: 'Riwayat Penjualan', icon: History, role: ['admin'] },
+  { href: '/history', label: 'Riwayat Penjualan', icon: History, role: ['admin', 'cashier'] },
   { href: '/reports', label: 'Laporan', icon: LineChart, role: ['admin'] },
   { href: '/settings', label: 'Pengaturan', icon: Settings, role: ['admin'] },
 ];
