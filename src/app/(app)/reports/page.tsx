@@ -9,11 +9,12 @@ import { columns as productPerformanceColumns, ProductPerformance } from '@/comp
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { subDays, startOfDay, endOfDay, isWithinInterval } from 'date-fns';
-import { FileDown, LineChart, Clock, Calendar } from 'lucide-react';
+import { FileDown, LineChart, Clock, Calendar, Package as PackageIcon } from 'lucide-react';
 import { exportToExcel } from '@/lib/utils';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import SalesSummaryReport from '@/components/reports/sales-summary-report';
 import PeakHoursReport from '@/components/reports/peak-hours-report';
+import BundlePerformanceReport from '@/components/reports/bundle-performance-report';
 
 
 type DateRangeOption = 'today' | '7d' | '30d';
@@ -76,13 +77,11 @@ export default function ReportsPage() {
 
       sale.items.forEach(orderItem => {
         if (orderItem.isFreebie) return;
-
+        
         const itemDetails = performanceMap[orderItem.item.id];
         if (!itemDetails) return;
-        
-        // Count the main item (product or bundle) as it was sold
+
         const grossRevenue = orderItem.finalPrice * orderItem.quantity;
-        // Pro-rate the tax based on the item's contribution to the pre-tax total
         const proportionOfSale = sale.subtotal > 0 ? (orderItem.finalPrice * orderItem.quantity) / (sale.total - sale.tax) : 0;
         const tax = sale.tax * proportionOfSale;
         const netRevenue = grossRevenue - tax;
@@ -152,6 +151,10 @@ export default function ReportsPage() {
                     <LineChart className="mr-2 h-4 w-4" />
                     Performa Item
                 </TabsTrigger>
+                <TabsTrigger value="bundle-performance">
+                    <PackageIcon className="mr-2 h-4 w-4" />
+                    Performa Paket
+                </TabsTrigger>
                 <TabsTrigger value="sales-summary">
                     <Calendar className="mr-2 h-4 w-4" />
                     Ringkasan Penjualan
@@ -178,6 +181,9 @@ export default function ReportsPage() {
                         />
                     </CardContent>
                 </Card>
+            </TabsContent>
+            <TabsContent value="bundle-performance">
+                <BundlePerformanceReport sales={filteredSales} />
             </TabsContent>
             <TabsContent value="sales-summary">
                  <SalesSummaryReport sales={filteredSales} />
