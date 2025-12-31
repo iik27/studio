@@ -6,11 +6,10 @@ import { Sale, ProductBundle, Product } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { useData } from '@/context/data-context';
 import ProductImage from '../common/product-image';
 import { Badge } from '../ui/badge';
 
-interface BundlePerformanceData {
+export interface BundlePerformanceData {
   bundleDetails: ProductBundle;
   totalSold: number;
   items: {
@@ -21,8 +20,7 @@ interface BundlePerformanceData {
   }
 }
 
-export default function BundlePerformanceReport({ sales }: { sales: Sale[] }) {
-    const { bundles, products } = useData();
+export default function BundlePerformanceReport({ sales, bundles }: { sales: Sale[], bundles: ProductBundle[] }) {
 
     const bundlePerformanceData = useMemo(() => {
         const performanceMap: { [bundleId: string]: BundlePerformanceData } = {};
@@ -140,3 +138,5 @@ export default function BundlePerformanceReport({ sales }: { sales: Sale[] }) {
         </Card>
     )
 }
+
+    

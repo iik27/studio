@@ -5,28 +5,26 @@ import { useMemo } from 'react';
 import { Sale, Product } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { useData } from '@/context/data-context';
 import ProductImage from '../common/product-image';
 import { Badge } from '../ui/badge';
 import { formatCurrency } from '@/lib/utils';
 import { Gift } from 'lucide-react';
 
-interface DiscountSummary {
+export interface DiscountSummary {
   [voucherCode: string]: {
     count: number;
     totalDiscount: number;
   }
 }
 
-interface FreebieSummary {
+export interface FreebieSummary {
     [productId: string]: {
         productDetails: Product;
         quantity: number;
     }
 }
 
-export default function PromotionsReport({ sales }: { sales: Sale[] }) {
-    const { products } = useData();
+export default function PromotionsReport({ sales, products }: { sales: Sale[], products: Product[] }) {
 
     const { discountSummary, totalDiscountValue, freebieSummary } = useMemo(() => {
         const discounts: DiscountSummary = {};
@@ -164,3 +162,5 @@ export default function PromotionsReport({ sales }: { sales: Sale[] }) {
         </div>
     )
 }
+
+    

@@ -3,23 +3,28 @@
 
 import { useMemo, useState } from 'react';
 import { useData } from '@/context/data-context';
-import { Product, ProductBundle } from '@/lib/types';
+import { Product, ProductBundle, Sale } from '@/lib/types';
 import { DataTable } from '@/components/products/data-table';
 import { columns as productPerformanceColumns, ProductPerformance } from '@/components/reports/product-performance-columns';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { subDays, startOfDay, endOfDay, isWithinInterval } from 'date-fns';
+import { subDays, startOfDay, endOfDay, isWithinInterval, getWeek, getYear, getMonth } from 'date-fns';
 import { FileDown, LineChart, Clock, Calendar, Package as PackageIcon, Ticket, Briefcase } from 'lucide-react';
 import { exportToExcel } from '@/lib/utils';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import SalesSummaryReport from '@/components/reports/sales-summary-report';
 import PeakHoursReport from '@/components/reports/peak-hours-report';
-import BundlePerformanceReport from '@/components/reports/bundle-performance-report';
-import PromotionsReport from '@/components/reports/promotions-report';
+import BundlePerformanceReport, { BundlePerformanceData } from '@/components/reports/bundle-performance-report';
+import PromotionsReport, { DiscountSummary, FreebieSummary } from '@/components/reports/promotions-report';
 import ShiftReport from '@/components/reports/shift-report';
+import { ShiftReportData } from '@/components/reports/shift-report-columns';
+import { id as localeID } from 'date-fns/locale';
+import { format as formatDate } from 'date-fns';
+import { SalesSummaryData } from '@/components/reports/sales-summary-columns';
 
 
 type DateRangeOption = 'today' | '7d' | '30d';
+type ActiveTab = 'item-performance' | 'bundle-performance' | 'promotions' | 'sales-summary' | 'peak-hours' | 'shift-report';
 
 const dateRangeOptions: { value: DateRangeOption, label: string }[] = [
     { value: 'today', label: 'Hari Ini' },
@@ -28,8 +33,9 @@ const dateRangeOptions: { value: DateRangeOption, label: string }[] = [
 ];
 
 export default function ReportsPage() {
-  const { sales, products, bundles } = useData();
+  const { sales, products, bundles, vouchers } = useData();
   const [dateRange, setDateRange] = useState<DateRangeOption>('30d');
+  const [activeTab, setActiveTab] = useState<ActiveTab>('item-performance');
   
   const filteredSales = useMemo(() => {
     const now = new Date();
@@ -104,20 +110,133 @@ export default function ReportsPage() {
     
     return Object.values(performanceMap).filter(p => p.quantitySold > 0);
   }, [filteredSales, products, bundles]);
-
+  
   const handleExport = () => {
-    const dataToExport = productPerformanceData.map(p => ({
-        'ID Produk': p.id,
-        'Nama Produk': p.name,
-        'Kategori': p.category,
-        'Jumlah Terjual': p.quantitySold,
-        'Jumlah Transaksi': p.transactionCount,
-        'Pendapatan Kotor': p.grossRevenue,
-        'Pajak': p.taxAmount,
-        'Pendapatan Bersih': p.netRevenue,
-    }));
-    exportToExcel(dataToExport, `Laporan_Performa_Item_${dateRange}`, 'Performa Item');
+    switch (activeTab) {
+      case 'item-performance':
+        const itemData = productPerformanceData.map(p => ({
+            'ID Produk': p.id,
+            'Nama Produk': p.name,
+            'Kategori': p.category,
+            'Jumlah Terjual': p.quantitySold,
+            'Jumlah Transaksi': p.transactionCount,
+            'Pendapatan Kotor': p.grossRevenue,
+            'Pajak': p.taxAmount,
+            'Pendapatan Bersih': p.netRevenue,
+        }));
+        exportToExcel({ 'Performa Item': itemData }, `Laporan_Performa_Item_${dateRange}`);
+        break;
+      
+      case 'bundle-performance':
+        const bundleData: any[] = [];
+        const performanceMap: { [bundleId: string]: BundlePerformanceData } = {};
+        bundles.forEach(bundle => { performanceMap[bundle.id] = { bundleDetails: bundle, totalSold: 0, items: {} }; });
+        
+        filteredSales.forEach(sale => {
+            sale.items.forEach(orderItem => {
+                if (orderItem.item.type === 'bundle') {
+                    const bundleId = orderItem.item.id;
+                    if (!performanceMap[bundleId]) return;
+                    performanceMap[bundleId].totalSold += orderItem.quantity;
+                    if (orderItem.selectedBundleProducts) {
+                        Object.values(orderItem.selectedBundleProducts).forEach(category => {
+                            Object.values(category).forEach(({ product, quantity }) => {
+                                const productId = product.id;
+                                if (!performanceMap[bundleId].items[productId]) {
+                                    performanceMap[bundleId].items[productId] = { productDetails: product, quantitySold: 0 };
+                                }
+                                performanceMap[bundleId].items[productId].quantitySold += quantity * orderItem.quantity;
+                            });
+                        });
+                    }
+                }
+            });
+        });
+
+        Object.values(performanceMap).filter(d => d.totalSold > 0).forEach(({ bundleDetails, totalSold, items }) => {
+            bundleData.push({ 'Nama Paket': bundleDetails.name, 'Total Terjual': totalSold, 'Item Detail': '', 'Jumlah Item': '' });
+            Object.values(items).sort((a,b) => b.quantitySold - a.quantitySold).forEach(({ productDetails, quantitySold }) => {
+                bundleData.push({ 'Nama Paket': '', 'Total Terjual': '', 'Item Detail': productDetails.name, 'Jumlah Item': quantitySold });
+            });
+            bundleData.push({}); // empty row for spacing
+        });
+        exportToExcel({ 'Performa Paket': bundleData }, `Laporan_Performa_Paket_${dateRange}`);
+        break;
+
+      case 'promotions':
+        const discounts: DiscountSummary = {};
+        const freebies: FreebieSummary = {};
+        filteredSales.forEach(sale => {
+            if (sale.discount > 0 && sale.appliedVoucherCode) {
+                const code = sale.appliedVoucherCode;
+                if (!discounts[code]) { discounts[code] = { count: 0, totalDiscount: 0 }; }
+                discounts[code].count++;
+                discounts[code].totalDiscount += sale.discount;
+            }
+            sale.items.forEach(orderItem => {
+                if (orderItem.isFreebie) {
+                    const productId = orderItem.item.id;
+                    const productDetail = products.find(p => p.id === productId);
+                    if(productDetail) {
+                        if (!freebies[productId]) { freebies[productId] = { productDetails: productDetail, quantity: 0 }; }
+                        freebies[productId].quantity += orderItem.quantity;
+                    }
+                }
+            });
+        });
+        const discountExport = Object.entries(discounts).map(([code, data]) => ({ 'Kode Voucher': code, 'Frekuensi': data.count, 'Total Diskon': data.totalDiscount }));
+        const freebieExport = Object.values(freebies).map(item => ({ 'Produk Gratis': item.productDetails.name, 'Jumlah': item.quantity }));
+        exportToExcel({ 'Ringkasan Diskon': discountExport, 'Rincian Item Gratis': freebieExport }, `Laporan_Promosi_${dateRange}`);
+        break;
+
+      case 'sales-summary':
+        const groupSales = (sales: Sale[], groupBy: 'daily' | 'weekly' | 'monthly'): SalesSummaryData[] => {
+            const summaryMap: { [key: string]: { totalRevenue: number, totalTax: number, netRevenue: number, transactionCount: number } } = {};
+            sales.forEach(sale => {
+                const date = new Date(sale.timestamp);
+                let key: string;
+                if (groupBy === 'daily') { key = formatDate(startOfDay(date), 'yyyy-MM-dd');
+                } else if (groupBy === 'weekly') { const year = getYear(date); const week = getWeek(date, { locale: localeID }); key = `${year}-W${String(week).padStart(2, '0')}`;
+                } else { const year = getYear(date); const month = getMonth(date) + 1; key = `${year}-${String(month).padStart(2, '0')}`; }
+                if (!summaryMap[key]) { summaryMap[key] = { totalRevenue: 0, totalTax: 0, netRevenue: 0, transactionCount: 0 }; }
+                summaryMap[key].totalRevenue += sale.total;
+                summaryMap[key].totalTax += sale.tax;
+                summaryMap[key].netRevenue += (sale.total - sale.tax);
+                summaryMap[key].transactionCount += 1;
+            });
+            return Object.entries(summaryMap).map(([period, data]) => ({ period, ...data, averageTransaction: data.netRevenue / data.transactionCount }));
+        };
+        const daily = groupSales(filteredSales, 'daily').map(d => ({'Periode': d.period, 'Pendapatan Bersih': d.netRevenue, 'Pajak': d.totalTax, 'Pendapatan Kotor': d.totalRevenue, 'Jml. Transaksi': d.transactionCount, 'Rata-Rata Transaksi': d.averageTransaction}));
+        const weekly = groupSales(filteredSales, 'weekly').map(d => ({'Periode': d.period, 'Pendapatan Bersih': d.netRevenue, 'Pajak': d.totalTax, 'Pendapatan Kotor': d.totalRevenue, 'Jml. Transaksi': d.transactionCount, 'Rata-Rata Transaksi': d.averageTransaction}));
+        const monthly = groupSales(filteredSales, 'monthly').map(d => ({'Periode': d.period, 'Pendapatan Bersih': d.netRevenue, 'Pajak': d.totalTax, 'Pendapatan Kotor': d.totalRevenue, 'Jml. Transaksi': d.transactionCount, 'Rata-Rata Transaksi': d.averageTransaction}));
+        exportToExcel({ 'Harian': daily, 'Mingguan': weekly, 'Bulanan': monthly }, `Laporan_Ringkasan_Penjualan_${dateRange}`);
+        break;
+
+      case 'shift-report':
+        const shiftMap: { [key: string]: { cashierName: string; startTime: Date; endTime: Date; netRevenue: number; totalDiscount: number; transactionCount: number; sales: Sale[]; } } = {};
+        filteredSales.forEach(sale => {
+            const { shiftId, cashierName, timestamp, total, tax, discount } = sale;
+            const key = shiftId;
+            const saleTime = new Date(timestamp);
+            if (!shiftMap[key]) { shiftMap[key] = { cashierName: cashierName, startTime: saleTime, endTime: saleTime, netRevenue: 0, totalDiscount: 0, transactionCount: 0, sales: [] }; }
+            const netRevenue = total - tax;
+            shiftMap[key].netRevenue += netRevenue;
+            shiftMap[key].totalDiscount += discount;
+            shiftMap[key].transactionCount += 1;
+            shiftMap[key].sales.push(sale);
+            if (saleTime < shiftMap[key].startTime) { shiftMap[key].startTime = saleTime; }
+            if (saleTime > shiftMap[key].endTime) { shiftMap[key].endTime = saleTime; }
+        });
+        const shiftDataExport = Object.values(shiftMap).map(d => ({'Kasir': d.cashierName, 'Waktu Mulai': d.startTime, 'Waktu Selesai': d.endTime, 'Pendapatan Bersih': d.netRevenue, 'Total Diskon': d.totalDiscount, 'Jml. Transaksi': d.transactionCount}));
+        exportToExcel({ 'Laporan Shift': shiftDataExport }, `Laporan_Shift_${dateRange}`);
+        break;
+      
+      default:
+        break;
+    }
   };
+
+  const isExportDisabled = activeTab === 'peak-hours';
 
 
   return (
@@ -140,14 +259,14 @@ export default function ReportsPage() {
                         {option.label}
                     </Button>
                 ))}
-                <Button variant="outline" onClick={handleExport} size="sm" disabled={productPerformanceData.length === 0}>
+                <Button variant="outline" onClick={handleExport} size="sm" disabled={isExportDisabled}>
                     <FileDown className="mr-2 h-4 w-4" />
                     Ekspor
                 </Button>
             </div>
         </div>
         
-        <Tabs defaultValue="item-performance">
+        <Tabs defaultValue={activeTab} onValueChange={(value) => setActiveTab(value as ActiveTab)}>
             <TabsList className="h-auto flex-wrap justify-start">
                 <TabsTrigger value="item-performance">
                     <LineChart className="mr-2 h-4 w-4" />
@@ -193,10 +312,10 @@ export default function ReportsPage() {
                 </Card>
             </TabsContent>
             <TabsContent value="bundle-performance">
-                <BundlePerformanceReport sales={filteredSales} />
+                <BundlePerformanceReport sales={filteredSales} bundles={bundles} />
             </TabsContent>
             <TabsContent value="promotions">
-                <PromotionsReport sales={filteredSales} />
+                <PromotionsReport sales={filteredSales} products={products} />
             </TabsContent>
             <TabsContent value="sales-summary">
                  <SalesSummaryReport sales={filteredSales} />
@@ -212,3 +331,4 @@ export default function ReportsPage() {
   );
 }
 
+    
