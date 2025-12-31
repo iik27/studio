@@ -74,34 +74,32 @@ export default function ReportsPage() {
     filteredSales.forEach(sale => {
       const uniqueProductsInSale = new Set<string>();
 
-      const processItem = (itemId: string, quantity: number, price: number, saleSubtotal: number) => {
-        if (!performanceMap[itemId]) return;
-
-        const item = allItems.find(i => i.id === itemId);
-        if (!item) return;
-
-        const itemGrossRevenue = price * quantity;
-        const itemProportion = saleSubtotal > 0 ? (item.price * quantity) / saleSubtotal : 0;
-        const itemTax = sale.tax * itemProportion;
-        const itemNetRevenue = itemGrossRevenue - itemTax;
-
-        performanceMap[itemId].quantitySold += quantity;
-        performanceMap[itemId].grossRevenue += itemGrossRevenue;
-        performanceMap[itemId].taxAmount += itemTax;
-        performanceMap[itemId].netRevenue += itemNetRevenue;
-        uniqueProductsInSale.add(itemId);
-      };
-
       sale.items.forEach(orderItem => {
         if (orderItem.isFreebie) return;
-        
-        processItem(orderItem.item.id, orderItem.quantity, orderItem.finalPrice, sale.subtotal);
 
+        const itemDetails = performanceMap[orderItem.item.id];
+        if (!itemDetails) return;
+        
+        // Count the main item (product or bundle)
+        const grossRevenue = orderItem.finalPrice * orderItem.quantity;
+        const proportion = sale.subtotal > 0 ? (orderItem.item.price * orderItem.quantity) / sale.subtotal : 0;
+        const tax = sale.tax * proportion;
+        const netRevenue = grossRevenue - tax;
+
+        itemDetails.quantitySold += orderItem.quantity;
+        itemDetails.grossRevenue += grossRevenue;
+        itemDetails.taxAmount += tax;
+        itemDetails.netRevenue += netRevenue;
+        uniqueProductsInSale.add(orderItem.item.id);
+
+        // If it's a bundle, also count the individual products inside
         if (orderItem.item.type === 'bundle' && orderItem.selectedBundleProducts) {
           Object.values(orderItem.selectedBundleProducts).forEach(category => {
             Object.values(category).forEach(({ product: bundledProduct, quantity }) => {
-              if (performanceMap[bundledProduct.id]) {
-                performanceMap[bundledProduct.id].quantitySold += quantity * orderItem.quantity;
+              const bundledProductDetails = performanceMap[bundledProduct.id];
+              if (bundledProductDetails) {
+                // Add to quantity sold, but not to revenue (as revenue is part of the bundle price)
+                bundledProductDetails.quantitySold += quantity * orderItem.quantity;
                 uniqueProductsInSale.add(bundledProduct.id);
               }
             });
@@ -181,7 +179,7 @@ export default function ReportsPage() {
                     <CardHeader>
                         <CardTitle>Rincian Performa Item</CardTitle>
                         <CardDescription>
-                            Analisis performa setiap produk dan paket dalam rentang waktu yang dipilih.
+                            Analisis performa setiap produk dan paket, termasuk detail isi paket yang terjual.
                         </CardDescription>
                     </CardHeader>
                     <CardContent>

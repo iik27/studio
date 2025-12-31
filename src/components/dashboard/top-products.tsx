@@ -29,6 +29,9 @@ export default function TopProducts({ sales, allItems }: TopProductsProps) {
             } 
             // For products inside a bundle
             else if (orderItem.item.type === 'bundle' && orderItem.selectedBundleProducts) {
+                // Count the bundle itself
+                productCount[itemId] = (productCount[itemId] || 0) + orderItem.quantity;
+                // Count the individual items within the bundle
                 Object.values(orderItem.selectedBundleProducts).forEach(category => {
                     Object.values(category).forEach(({ product, quantity }) => {
                         productCount[product.id] = (productCount[product.id] || 0) + (quantity * orderItem.quantity);
@@ -54,9 +57,9 @@ export default function TopProducts({ sales, allItems }: TopProductsProps) {
   return (
     <Card className="h-full">
       <CardHeader>
-        <CardTitle>Produk Terlaris</CardTitle>
+        <CardTitle>Item Terlaris (termasuk isi paket)</CardTitle>
         <CardDescription>
-          Produk yang paling banyak terjual dalam rentang waktu yang dipilih.
+          Item yang paling banyak terjual, termasuk produk di dalam paket.
         </CardDescription>
       </CardHeader>
       <CardContent>
