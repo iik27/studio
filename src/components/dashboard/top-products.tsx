@@ -23,15 +23,11 @@ export default function TopProducts({ sales, allItems }: TopProductsProps) {
         sale.items.forEach(orderItem => {
             const itemId = orderItem.item.id;
             
-            // For individual products
-            if (orderItem.item.type === 'product' || !orderItem.item.type) {
-                productCount[itemId] = (productCount[itemId] || 0) + orderItem.quantity;
-            } 
-            // For products inside a bundle
-            else if (orderItem.item.type === 'bundle' && orderItem.selectedBundleProducts) {
-                // Count the bundle itself
-                productCount[itemId] = (productCount[itemId] || 0) + orderItem.quantity;
-                // Count the individual items within the bundle
+            // Count the main item (product or bundle)
+            productCount[itemId] = (productCount[itemId] || 0) + orderItem.quantity;
+            
+            // If it's a bundle, also count the individual products inside
+            if (orderItem.item.type === 'bundle' && orderItem.selectedBundleProducts) {
                 Object.values(orderItem.selectedBundleProducts).forEach(category => {
                     Object.values(category).forEach(({ product, quantity }) => {
                         productCount[product.id] = (productCount[product.id] || 0) + (quantity * orderItem.quantity);

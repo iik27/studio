@@ -62,7 +62,7 @@ export default function ReportsPage() {
         id: item.id,
         name: item.name,
         image: item.image,
-        category: item.type === 'bundle' ? 'Paket' : item.category,
+        category: item.type === 'bundle' ? 'Paket' : (item as Product).category,
         quantitySold: 0,
         grossRevenue: 0,
         taxAmount: 0,
@@ -92,7 +92,7 @@ export default function ReportsPage() {
         itemDetails.netRevenue += netRevenue;
         uniqueProductsInSale.add(orderItem.item.id);
 
-        // If it's a bundle, also count the individual products inside
+        // If it's a bundle, also count the individual products inside for quantity sold
         if (orderItem.item.type === 'bundle' && orderItem.selectedBundleProducts) {
           Object.values(orderItem.selectedBundleProducts).forEach(category => {
             Object.values(category).forEach(({ product: bundledProduct, quantity }) => {
@@ -179,7 +179,7 @@ export default function ReportsPage() {
                     <CardHeader>
                         <CardTitle>Rincian Performa Item</CardTitle>
                         <CardDescription>
-                            Analisis performa setiap produk dan paket, termasuk detail isi paket yang terjual.
+                            Analisis performa setiap produk dan paket. Kuantitas terjual untuk produk individu juga mencakup penjualannya dari dalam paket.
                         </CardDescription>
                     </CardHeader>
                     <CardContent>
