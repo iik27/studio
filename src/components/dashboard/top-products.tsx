@@ -15,36 +15,26 @@ interface TopProductsProps {
 
 export default function TopProducts({ sales, allItems }: TopProductsProps) {
   const topProducts = useMemo(() => {
-    const productCount: { [key: string]: number } = {};
+    const itemCount: { [key: string]: number } = {};
 
+    // Only count items as they are sold (as units)
     sales.forEach(sale => {
         if (sale.status === 'Refunded') return;
         
         sale.items.forEach(orderItem => {
             const itemId = orderItem.item.id;
-            
-            // Count the main item (product or bundle)
-            productCount[itemId] = (productCount[itemId] || 0) + orderItem.quantity;
-            
-            // If it's a bundle, also count the individual products inside
-            if (orderItem.item.type === 'bundle' && orderItem.selectedBundleProducts) {
-                Object.values(orderItem.selectedBundleProducts).forEach(category => {
-                    Object.values(category).forEach(({ product, quantity }) => {
-                        productCount[product.id] = (productCount[product.id] || 0) + (quantity * orderItem.quantity);
-                    });
-                });
-            }
+            itemCount[itemId] = (itemCount[itemId] || 0) + orderItem.quantity;
         });
     });
 
-    const sortedProducts = Object.entries(productCount)
+    const sortedProducts = Object.entries(itemCount)
       .map(([id, quantity]) => {
         const product = allItems.find(p => p.id === id);
         return { ...product, quantity };
       })
       .filter(p => p.id) // Filter out any unfound products
       .sort((a, b) => b.quantity - a.quantity)
-      .slice(0, 10); // Show more products
+      .slice(0, 10);
 
     return sortedProducts;
 
@@ -53,9 +43,9 @@ export default function TopProducts({ sales, allItems }: TopProductsProps) {
   return (
     <Card className="h-full">
       <CardHeader>
-        <CardTitle>Item Terlaris (termasuk isi paket)</CardTitle>
+        <CardTitle>Item Terlaris</CardTitle>
         <CardDescription>
-          Item yang paling banyak terjual, termasuk produk di dalam paket.
+          Item yang paling banyak terjual sebagai unit (produk & paket).
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -72,7 +62,7 @@ export default function TopProducts({ sales, allItems }: TopProductsProps) {
                     src={product.image || ''}
                     alt={product.name || 'Produk'}
                     name={product.name || 'Produk'}
-                    className="h-12 w-12 rounded-md flex-shrink-0"
+                    className="h-12 w-12 rounded-md flex-shrink-0 aspect-square"
                   />
                   <div className="flex-1">
                     <p className="font-medium truncate">{product.name}</p>

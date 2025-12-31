@@ -80,10 +80,11 @@ export default function ReportsPage() {
         const itemDetails = performanceMap[orderItem.item.id];
         if (!itemDetails) return;
         
-        // Count the main item (product or bundle)
+        // Count the main item (product or bundle) as it was sold
         const grossRevenue = orderItem.finalPrice * orderItem.quantity;
-        const proportion = sale.subtotal > 0 ? (orderItem.item.price * orderItem.quantity) / sale.subtotal : 0;
-        const tax = sale.tax * proportion;
+        // Pro-rate the tax based on the item's contribution to the pre-tax total
+        const proportionOfSale = sale.subtotal > 0 ? (orderItem.finalPrice * orderItem.quantity) / (sale.total - sale.tax) : 0;
+        const tax = sale.tax * proportionOfSale;
         const netRevenue = grossRevenue - tax;
 
         itemDetails.quantitySold += orderItem.quantity;
@@ -91,20 +92,6 @@ export default function ReportsPage() {
         itemDetails.taxAmount += tax;
         itemDetails.netRevenue += netRevenue;
         uniqueProductsInSale.add(orderItem.item.id);
-
-        // If it's a bundle, also count the individual products inside for quantity sold
-        if (orderItem.item.type === 'bundle' && orderItem.selectedBundleProducts) {
-          Object.values(orderItem.selectedBundleProducts).forEach(category => {
-            Object.values(category).forEach(({ product: bundledProduct, quantity }) => {
-              const bundledProductDetails = performanceMap[bundledProduct.id];
-              if (bundledProductDetails) {
-                // Add to quantity sold, but not to revenue (as revenue is part of the bundle price)
-                bundledProductDetails.quantitySold += quantity * orderItem.quantity;
-                uniqueProductsInSale.add(bundledProduct.id);
-              }
-            });
-          });
-        }
       });
       
       uniqueProductsInSale.forEach(productId => {
@@ -114,7 +101,7 @@ export default function ReportsPage() {
       });
     });
     
-    return Object.values(performanceMap).filter(p => p.quantitySold > 0 || p.grossRevenue > 0);
+    return Object.values(performanceMap).filter(p => p.quantitySold > 0);
   }, [filteredSales, products, bundles]);
 
   const handleExport = () => {
@@ -179,7 +166,7 @@ export default function ReportsPage() {
                     <CardHeader>
                         <CardTitle>Rincian Performa Item</CardTitle>
                         <CardDescription>
-                            Analisis performa setiap produk dan paket. Kuantitas terjual untuk produk individu juga mencakup penjualannya dari dalam paket.
+                            Analisis performa setiap produk dan paket yang dijual sebagai satu unit.
                         </CardDescription>
                     </CardHeader>
                     <CardContent>
