@@ -9,13 +9,14 @@ import { columns as productPerformanceColumns, ProductPerformance } from '@/comp
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { subDays, startOfDay, endOfDay, isWithinInterval } from 'date-fns';
-import { FileDown, LineChart, Clock, Calendar, Package as PackageIcon, Ticket } from 'lucide-react';
+import { FileDown, LineChart, Clock, Calendar, Package as PackageIcon, Ticket, Briefcase } from 'lucide-react';
 import { exportToExcel } from '@/lib/utils';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import SalesSummaryReport from '@/components/reports/sales-summary-report';
 import PeakHoursReport from '@/components/reports/peak-hours-report';
 import BundlePerformanceReport from '@/components/reports/bundle-performance-report';
 import PromotionsReport from '@/components/reports/promotions-report';
+import ShiftReport from '@/components/reports/shift-report';
 
 
 type DateRangeOption = 'today' | '7d' | '30d';
@@ -77,7 +78,6 @@ export default function ReportsPage() {
       const uniqueProductsInSale = new Set<string>();
 
       sale.items.forEach(orderItem => {
-        // We only count direct sales of items, not items within a bundle for this specific report.
         if (orderItem.isFreebie) return;
         
         const itemDetails = performanceMap[orderItem.item.id];
@@ -86,7 +86,7 @@ export default function ReportsPage() {
         const grossRevenue = orderItem.finalPrice * orderItem.quantity;
         const proportionOfSale = sale.subtotal > 0 ? (orderItem.finalPrice * orderItem.quantity) / (sale.total - sale.tax) : 0;
         const tax = sale.tax * proportionOfSale;
-        const netRevenue = grossRevenue - tax;
+        const netRevenue = grossRevenue; // For item performance, net revenue is the final price without tax deduction at this stage.
 
         itemDetails.quantitySold += orderItem.quantity;
         itemDetails.grossRevenue += grossRevenue;
@@ -148,7 +148,7 @@ export default function ReportsPage() {
         </div>
         
         <Tabs defaultValue="item-performance">
-            <TabsList>
+            <TabsList className="h-auto flex-wrap justify-start">
                 <TabsTrigger value="item-performance">
                     <LineChart className="mr-2 h-4 w-4" />
                     Performa Item
@@ -168,6 +168,10 @@ export default function ReportsPage() {
                 <TabsTrigger value="peak-hours">
                     <Clock className="mr-2 h-4 w-4" />
                     Jam Sibuk
+                </TabsTrigger>
+                 <TabsTrigger value="shift-report">
+                    <Briefcase className="mr-2 h-4 w-4" />
+                    Laporan Shift
                 </TabsTrigger>
             </TabsList>
             <TabsContent value="item-performance">
@@ -200,7 +204,11 @@ export default function ReportsPage() {
             <TabsContent value="peak-hours">
                 <PeakHoursReport sales={filteredSales} />
             </TabsContent>
+            <TabsContent value="shift-report">
+                <ShiftReport sales={filteredSales} />
+            </TabsContent>
         </Tabs>
     </div>
   );
 }
+
