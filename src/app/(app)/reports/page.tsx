@@ -9,12 +9,13 @@ import { columns as productPerformanceColumns, ProductPerformance } from '@/comp
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { subDays, startOfDay, endOfDay, isWithinInterval } from 'date-fns';
-import { FileDown, LineChart, Clock, Calendar, Package as PackageIcon } from 'lucide-react';
+import { FileDown, LineChart, Clock, Calendar, Package as PackageIcon, Ticket } from 'lucide-react';
 import { exportToExcel } from '@/lib/utils';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import SalesSummaryReport from '@/components/reports/sales-summary-report';
 import PeakHoursReport from '@/components/reports/peak-hours-report';
 import BundlePerformanceReport from '@/components/reports/bundle-performance-report';
+import PromotionsReport from '@/components/reports/promotions-report';
 
 
 type DateRangeOption = 'today' | '7d' | '30d';
@@ -76,6 +77,7 @@ export default function ReportsPage() {
       const uniqueProductsInSale = new Set<string>();
 
       sale.items.forEach(orderItem => {
+        // We only count direct sales of items, not items within a bundle for this specific report.
         if (orderItem.isFreebie) return;
         
         const itemDetails = performanceMap[orderItem.item.id];
@@ -155,6 +157,10 @@ export default function ReportsPage() {
                     <PackageIcon className="mr-2 h-4 w-4" />
                     Performa Paket
                 </TabsTrigger>
+                <TabsTrigger value="promotions">
+                    <Ticket className="mr-2 h-4 w-4" />
+                    Laporan Promosi
+                </TabsTrigger>
                 <TabsTrigger value="sales-summary">
                     <Calendar className="mr-2 h-4 w-4" />
                     Ringkasan Penjualan
@@ -184,6 +190,9 @@ export default function ReportsPage() {
             </TabsContent>
             <TabsContent value="bundle-performance">
                 <BundlePerformanceReport sales={filteredSales} />
+            </TabsContent>
+            <TabsContent value="promotions">
+                <PromotionsReport sales={filteredSales} />
             </TabsContent>
             <TabsContent value="sales-summary">
                  <SalesSummaryReport sales={filteredSales} />
