@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { Sale } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { DataTable } from '@/components/products/data-table';
@@ -15,6 +15,7 @@ const groupSalesByShift = (sales: Sale[]): ShiftReportData[] => {
         netRevenue: number;
         totalDiscount: number;
         transactionCount: number;
+        sales: Sale[];
     } } = {};
 
     sales.forEach(sale => {
@@ -29,6 +30,7 @@ const groupSalesByShift = (sales: Sale[]): ShiftReportData[] => {
                 netRevenue: 0,
                 totalDiscount: 0,
                 transactionCount: 0,
+                sales: []
             };
         }
 
@@ -36,6 +38,7 @@ const groupSalesByShift = (sales: Sale[]): ShiftReportData[] => {
         shiftMap[key].netRevenue += netRevenue;
         shiftMap[key].totalDiscount += discount;
         shiftMap[key].transactionCount += 1;
+        shiftMap[key].sales.push(sale);
 
         if (timestamp < shiftMap[key].startTime) {
             shiftMap[key].startTime = timestamp;
@@ -48,7 +51,7 @@ const groupSalesByShift = (sales: Sale[]): ShiftReportData[] => {
     return Object.entries(shiftMap).map(([shiftId, data]) => ({
         shiftId,
         ...data
-    }));
+    })).sort((a, b) => b.startTime.getTime() - a.startTime.getTime());
 };
 
 export default function ShiftReport({ sales }: { sales: Sale[] }) {
@@ -61,7 +64,7 @@ export default function ShiftReport({ sales }: { sales: Sale[] }) {
             <CardHeader>
                 <CardTitle>Laporan Shift</CardTitle>
                 <CardDescription>
-                    Ringkasan penjualan berdasarkan sesi shift kasir.
+                    Ringkasan penjualan berdasarkan sesi shift kasir. Klik panah untuk melihat detail transaksi.
                 </CardDescription>
             </CardHeader>
             <CardContent>

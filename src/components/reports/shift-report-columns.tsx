@@ -1,13 +1,18 @@
 
 'use client';
 
-import { ColumnDef } from '@tanstack/react-table';
-import { ArrowUpDown } from 'lucide-react';
+import { ColumnDef, flexRender } from '@tanstack/react-table';
+import { ArrowUpDown, ChevronDown, ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { formatCurrency } from '@/lib/utils';
 import { format } from 'date-fns';
 import { id as localeID } from 'date-fns/locale';
 import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
+import { Sale } from '@/lib/types';
+import { columns as historyColumns } from '@/components/history/columns';
+import { SalesDataTable } from '@/components/history/sales-data-table';
+import React from 'react';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../ui/table';
 
 export interface ShiftReportData {
   shiftId: string;
@@ -17,9 +22,27 @@ export interface ShiftReportData {
   netRevenue: number;
   totalDiscount: number;
   transactionCount: number;
+  sales: Sale[];
 }
 
 export const columns: ColumnDef<ShiftReportData>[] = [
+  {
+    id: 'expander',
+    header: () => null,
+    cell: ({ row }) => {
+      return row.getCanExpand() ? (
+        <button
+          {...{
+            onClick: row.getToggleExpandedHandler(),
+            style: { cursor: 'pointer' },
+          }}
+          className='flex items-center justify-center'
+        >
+          {row.getIsExpanded() ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
+        </button>
+      ) : null
+    },
+  },
   {
     accessorKey: 'cashierName',
     header: ({ column }) => (
