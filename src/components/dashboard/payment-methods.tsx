@@ -36,9 +36,10 @@ export default function PaymentMethods({ sales }: PaymentMethodsProps) {
         sales.forEach(sale => {
             if (sale.status !== 'Refunded') {
                 if (data[sale.paymentMethod]) {
+                    const netRevenue = sale.total - sale.tax;
                     data[sale.paymentMethod].count += 1;
-                    data[sale.paymentMethod].revenue += sale.total;
-                    totalRevenue += sale.total;
+                    data[sale.paymentMethod].revenue += netRevenue;
+                    totalRevenue += netRevenue;
                 }
             }
         });
@@ -58,8 +59,8 @@ export default function PaymentMethods({ sales }: PaymentMethodsProps) {
     return (
         <Card>
             <CardHeader>
-                <CardTitle>Metode Pembayaran</CardTitle>
-                <CardDescription>Distribusi pendapatan berdasarkan metode pembayaran.</CardDescription>
+                <CardTitle>Metode Pembayaran (Net)</CardTitle>
+                <CardDescription>Distribusi pendapatan bersih berdasarkan metode pembayaran.</CardDescription>
             </CardHeader>
             <CardContent>
                 {paymentData.length === 0 ? (

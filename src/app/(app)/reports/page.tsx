@@ -64,7 +64,9 @@ export default function ReportsPage() {
         image: item.image,
         category: item.type === 'bundle' ? 'Paket' : item.category,
         quantitySold: 0,
-        revenue: 0,
+        grossRevenue: 0,
+        taxAmount: 0,
+        netRevenue: 0,
         transactionCount: 0,
       };
     });
@@ -72,24 +74,32 @@ export default function ReportsPage() {
     filteredSales.forEach(sale => {
       const uniqueProductsInSale = new Set<string>();
 
-      const processItem = (itemId: string, quantity: number, price: number) => {
+      const processItem = (itemId: string, quantity: number, price: number, saleSubtotal: number) => {
         if (!performanceMap[itemId]) return;
 
+        const item = allItems.find(i => i.id === itemId);
+        if (!item) return;
+
+        const itemGrossRevenue = price * quantity;
+        const itemProportion = saleSubtotal > 0 ? (item.price * quantity) / saleSubtotal : 0;
+        const itemTax = sale.tax * itemProportion;
+        const itemNetRevenue = itemGrossRevenue - itemTax;
+
         performanceMap[itemId].quantitySold += quantity;
-        performanceMap[itemId].revenue += price * quantity;
+        performanceMap[itemId].grossRevenue += itemGrossRevenue;
+        performanceMap[itemId].taxAmount += itemTax;
+        performanceMap[itemId].netRevenue += itemNetRevenue;
         uniqueProductsInSale.add(itemId);
       };
 
       sale.items.forEach(orderItem => {
         if (orderItem.isFreebie) return;
         
-        processItem(orderItem.item.id, orderItem.quantity, orderItem.finalPrice);
+        processItem(orderItem.item.id, orderItem.quantity, orderItem.finalPrice, sale.subtotal);
 
         if (orderItem.item.type === 'bundle' && orderItem.selectedBundleProducts) {
           Object.values(orderItem.selectedBundleProducts).forEach(category => {
             Object.values(category).forEach(({ product: bundledProduct, quantity }) => {
-              // We only update quantity for sub-items, not revenue or transaction count,
-              // as those are attributed to the main bundle item.
               if (performanceMap[bundledProduct.id]) {
                 performanceMap[bundledProduct.id].quantitySold += quantity * orderItem.quantity;
                 uniqueProductsInSale.add(bundledProduct.id);
@@ -106,7 +116,7 @@ export default function ReportsPage() {
       });
     });
     
-    return Object.values(performanceMap).filter(p => p.quantitySold > 0 || p.revenue > 0);
+    return Object.values(performanceMap).filter(p => p.quantitySold > 0 || p.grossRevenue > 0);
   }, [filteredSales, products, bundles]);
 
   const handleExport = () => {
@@ -116,7 +126,9 @@ export default function ReportsPage() {
         'Kategori': p.category,
         'Jumlah Terjual': p.quantitySold,
         'Jumlah Transaksi': p.transactionCount,
-        'Total Pendapatan': p.revenue,
+        'Pendapatan Kotor': p.grossRevenue,
+        'Pajak': p.taxAmount,
+        'Pendapatan Bersih': p.netRevenue,
     }));
     exportToExcel(dataToExport, `Laporan_Performa_Item_${dateRange}`, 'Performa Item');
   };

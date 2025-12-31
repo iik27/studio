@@ -2,7 +2,7 @@
 'use client';
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { DollarSign, CreditCard, Users, Package } from "lucide-react";
+import { DollarSign, Percent, LandPlot, TrendingUp } from "lucide-react";
 import { useMemo } from 'react';
 import type { Sale } from '@/lib/types';
 import { formatCurrency } from '@/lib/utils';
@@ -15,23 +15,11 @@ interface StatsCardsProps {
 
 const calculateStats = (sales: Sale[]) => {
     const totalRevenue = sales.reduce((acc, sale) => acc + sale.total, 0);
+    const totalTax = sales.reduce((acc, sale) => acc + sale.tax, 0);
+    const netRevenue = totalRevenue - totalTax;
     const totalSalesCount = sales.length;
-    const totalProductsSold = sales.reduce((acc, sale) => {
-      return acc + sale.items.reduce((itemAcc, orderItem) => {
-        if (orderItem.item.type === 'product') {
-          return itemAcc + orderItem.quantity;
-        }
-        if (orderItem.item.type === 'bundle' && orderItem.selectedBundleProducts) {
-          const bundleProductCount = Object.values(orderItem.selectedBundleProducts)
-            .flatMap(category => Object.values(category))
-            .reduce((count, { quantity }) => count + quantity, 0);
-          return itemAcc + (bundleProductCount * orderItem.quantity);
-        }
-        return itemAcc;
-      }, 0);
-    }, 0);
-    const averageSale = totalSalesCount > 0 ? totalRevenue / totalSalesCount : 0;
-    return { totalRevenue, totalSalesCount, totalProductsSold, averageSale };
+    const averageSale = totalSalesCount > 0 ? netRevenue / totalSalesCount : 0;
+    return { totalRevenue, netRevenue, totalTax, totalSalesCount, averageSale };
 }
 
 const calculatePercentageChange = (current: number, previous: number) => {
@@ -62,27 +50,27 @@ export default function StatsCards({ currentSales, previousSales }: StatsCardsPr
   
   const stats = [
     {
-      title: "Total Pendapatan",
-      value: formatCurrency(currentStats.totalRevenue),
+      title: "Pendapatan Bersih (Net)",
+      value: formatCurrency(currentStats.netRevenue),
       icon: DollarSign,
-      change: calculatePercentageChange(currentStats.totalRevenue, previousStats.totalRevenue),
+      change: calculatePercentageChange(currentStats.netRevenue, previousStats.netRevenue),
+    },
+    {
+      title: "Total Pajak",
+      value: formatCurrency(currentStats.totalTax),
+      icon: Percent,
+      change: calculatePercentageChange(currentStats.totalTax, previousStats.totalTax),
     },
     {
       title: "Total Penjualan",
       value: `+${currentStats.totalSalesCount.toLocaleString('id-ID')}`,
-      icon: CreditCard,
+      icon: LandPlot,
       change: calculatePercentageChange(currentStats.totalSalesCount, previousStats.totalSalesCount),
     },
     {
-      title: "Produk Terjual",
-      value: `+${currentStats.totalProductsSold.toLocaleString('id-ID')}`,
-      icon: Package,
-      change: calculatePercentageChange(currentStats.totalProductsSold, previousStats.totalProductsSold),
-    },
-    {
-      title: "Rata-rata Penjualan",
+      title: "Rata-rata Penjualan (Net)",
       value: formatCurrency(currentStats.averageSale),
-      icon: Users,
+      icon: TrendingUp,
       change: calculatePercentageChange(currentStats.averageSale, previousStats.averageSale),
     },
   ];

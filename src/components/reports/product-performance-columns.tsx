@@ -14,7 +14,9 @@ export interface ProductPerformance {
   image: string;
   category: string;
   quantitySold: number;
-  revenue: number;
+  grossRevenue: number;
+  taxAmount: number;
+  netRevenue: number;
   transactionCount: number;
 }
 
@@ -69,37 +71,54 @@ export const columns: ColumnDef<ProductPerformance>[] = [
     },
   },
   {
-    accessorKey: 'transactionCount',
+    accessorKey: 'netRevenue',
     header: ({ column }) => {
       return (
         <div className="text-right">
           <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}>
-            Jml. Transaksi
+            Pendapatan Bersih
             <ArrowUpDown className="ml-2 h-4 w-4" />
           </Button>
         </div>
       );
     },
     cell: ({ row }) => {
-      const count = row.original.transactionCount;
-      return <div className="text-right">{count.toLocaleString('id-ID')}</div>;
+      const revenue = row.original.netRevenue;
+      return <div className="text-right font-bold">{formatCurrency(revenue)}</div>;
+    },
+  },
+    {
+    accessorKey: 'taxAmount',
+    header: ({ column }) => {
+      return (
+        <div className="text-right">
+          <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}>
+            Pajak
+            <ArrowUpDown className="ml-2 h-4 w-4" />
+          </Button>
+        </div>
+      );
+    },
+    cell: ({ row }) => {
+      const tax = row.original.taxAmount;
+      return <div className="text-right">{formatCurrency(tax)}</div>;
     },
   },
   {
-    accessorKey: 'revenue',
+    accessorKey: 'grossRevenue',
     header: ({ column }) => {
       return (
         <div className="text-right">
           <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}>
-            Total Pendapatan
+            Pendapatan Kotor
             <ArrowUpDown className="ml-2 h-4 w-4" />
           </Button>
         </div>
       );
     },
     cell: ({ row }) => {
-      const revenue = row.original.revenue;
-      return <div className="text-right font-bold">{formatCurrency(revenue)}</div>;
+      const revenue = row.original.grossRevenue;
+      return <div className="text-right font-semibold">{formatCurrency(revenue)}</div>;
     },
   },
 ];

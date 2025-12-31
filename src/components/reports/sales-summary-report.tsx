@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useMemo, useState } from 'react';
@@ -12,7 +13,7 @@ import { id as localeID } from 'date-fns/locale';
 type GroupingOption = 'daily' | 'weekly' | 'monthly';
 
 const groupSales = (sales: Sale[], groupBy: GroupingOption): SalesSummaryData[] => {
-    const summaryMap: { [key: string]: { revenue: number, transactionCount: number } } = {};
+    const summaryMap: { [key: string]: { totalRevenue: number, totalTax: number, netRevenue: number, transactionCount: number } } = {};
 
     sales.forEach(sale => {
         const date = new Date(sale.timestamp);
@@ -31,17 +32,21 @@ const groupSales = (sales: Sale[], groupBy: GroupingOption): SalesSummaryData[] 
         }
         
         if (!summaryMap[key]) {
-            summaryMap[key] = { revenue: 0, transactionCount: 0 };
+            summaryMap[key] = { totalRevenue: 0, totalTax: 0, netRevenue: 0, transactionCount: 0 };
         }
-        summaryMap[key].revenue += sale.total;
+        summaryMap[key].totalRevenue += sale.total;
+        summaryMap[key].totalTax += sale.tax;
+        summaryMap[key].netRevenue += (sale.total - sale.tax);
         summaryMap[key].transactionCount += 1;
     });
 
     return Object.entries(summaryMap).map(([period, data]) => ({
         period,
-        totalRevenue: data.revenue,
+        totalRevenue: data.totalRevenue,
+        totalTax: data.totalTax,
+        netRevenue: data.netRevenue,
         transactionCount: data.transactionCount,
-        averageTransaction: data.revenue / data.transactionCount,
+        averageTransaction: data.netRevenue / data.transactionCount,
     }));
 };
 

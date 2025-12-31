@@ -1,3 +1,4 @@
+
 'use client';
 
 import { ColumnDef } from '@tanstack/react-table';
@@ -9,6 +10,8 @@ import { format, parseISO } from 'date-fns';
 export interface SalesSummaryData {
   period: string;
   totalRevenue: number;
+  totalTax: number;
+  netRevenue: number;
   transactionCount: number;
   averageTransaction: number;
 }
@@ -42,16 +45,40 @@ export const columns: ColumnDef<SalesSummaryData>[] = [
     }
   },
   {
-    accessorKey: 'totalRevenue',
+    accessorKey: 'netRevenue',
     header: ({ column }) => (
       <div className="text-right">
         <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}>
-          Total Pendapatan
+          Pendapatan Bersih
           <ArrowUpDown className="ml-2 h-4 w-4" />
         </Button>
       </div>
     ),
-    cell: ({ row }) => <div className="text-right font-bold">{formatCurrency(row.original.totalRevenue)}</div>,
+    cell: ({ row }) => <div className="text-right font-bold">{formatCurrency(row.original.netRevenue)}</div>,
+  },
+  {
+    accessorKey: 'totalTax',
+    header: ({ column }) => (
+      <div className="text-right">
+        <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}>
+          Pajak
+          <ArrowUpDown className="ml-2 h-4 w-4" />
+        </Button>
+      </div>
+    ),
+    cell: ({ row }) => <div className="text-right">{formatCurrency(row.original.totalTax)}</div>,
+  },
+  {
+    accessorKey: 'totalRevenue',
+    header: ({ column }) => (
+      <div className="text-right">
+        <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}>
+          Pendapatan Kotor
+          <ArrowUpDown className="ml-2 h-4 w-4" />
+        </Button>
+      </div>
+    ),
+    cell: ({ row }) => <div className="text-right font-semibold">{formatCurrency(row.original.totalRevenue)}</div>,
   },
   {
     accessorKey: 'transactionCount',
@@ -70,7 +97,7 @@ export const columns: ColumnDef<SalesSummaryData>[] = [
     header: ({ column }) => (
       <div className="text-right">
         <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}>
-          Rata-Rata Transaksi
+          Rata-Rata Transaksi (Net)
           <ArrowUpDown className="ml-2 h-4 w-4" />
         </Button>
       </div>

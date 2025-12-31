@@ -27,7 +27,7 @@ interface CategoryPerformanceProps {
 }
 
 export default function CategoryPerformance({ sales, allItems }: CategoryPerformanceProps) {
-  const { chartData, totalRevenue } = useMemo(() => {
+  const { chartData, totalNetRevenue } = useMemo(() => {
     const categoryRevenue: { [key: string]: number } = {}
 
     sales.forEach(sale => {
@@ -38,12 +38,17 @@ export default function CategoryPerformance({ sales, allItems }: CategoryPerform
         if (!item) return;
 
         const category = item.type === 'bundle' ? 'Paket' : (item as Product).category;
-        const revenue = orderItem.finalPrice * orderItem.quantity;
-
+        
+        // Calculate net revenue for the item
+        const grossRevenue = orderItem.finalPrice * orderItem.quantity;
+        const totalSaleNetRevenue = sale.total - sale.tax;
+        const proportionOfSale = (orderItem.item.price * orderItem.quantity) / sale.subtotal;
+        const itemNetRevenue = totalSaleNetRevenue * proportionOfSale;
+        
         if (!categoryRevenue[category]) {
           categoryRevenue[category] = 0
         }
-        categoryRevenue[category] += revenue
+        categoryRevenue[category] += itemNetRevenue
       })
     })
 
@@ -53,9 +58,9 @@ export default function CategoryPerformance({ sales, allItems }: CategoryPerform
       fill: chartConfig[category as keyof typeof chartConfig]?.color || "hsl(var(--muted))",
     }))
     
-    const totalRevenue = chartData.reduce((acc, curr) => acc + curr.value, 0)
+    const totalNetRevenue = chartData.reduce((acc, curr) => acc + curr.value, 0)
 
-    return { chartData, totalRevenue }
+    return { chartData, totalNetRevenue }
   }, [sales, allItems])
 
   const id = "pie-interactive"
@@ -70,8 +75,8 @@ export default function CategoryPerformance({ sales, allItems }: CategoryPerform
     return (
         <Card>
             <CardHeader>
-                <CardTitle>Performa Kategori</CardTitle>
-                <CardDescription>Distribusi pendapatan berdasarkan kategori produk.</CardDescription>
+                <CardTitle>Performa Kategori (Net)</CardTitle>
+                <CardDescription>Distribusi pendapatan bersih berdasarkan kategori.</CardDescription>
             </CardHeader>
             <CardContent className="flex items-center justify-center h-48">
                 <p className="text-sm text-muted-foreground">Tidak ada data penjualan.</p>
@@ -83,8 +88,8 @@ export default function CategoryPerformance({ sales, allItems }: CategoryPerform
   return (
     <Card data-chart={id} className="flex flex-col">
       <CardHeader className="items-start pb-0">
-        <CardTitle>Performa Kategori</CardTitle>
-        <CardDescription>Distribusi pendapatan berdasarkan kategori produk.</CardDescription>
+        <CardTitle>Performa Kategori (Net)</CardTitle>
+        <CardDescription>Distribusi pendapatan bersih berdasarkan kategori.</CardDescription>
       </CardHeader>
       <CardContent className="flex-1 pb-0">
         <ChartContainer
@@ -130,14 +135,14 @@ export default function CategoryPerformance({ sales, allItems }: CategoryPerform
                           y={(viewBox.cy || 0) - 10}
                           className="fill-foreground text-2xl font-bold"
                         >
-                          {formatCurrency(totalRevenue)}
+                          {formatCurrency(totalNetRevenue)}
                         </tspan>
                         <tspan
                           x={viewBox.cx}
                           y={(viewBox.cy || 0) + 10}
                           className="fill-muted-foreground text-sm"
                         >
-                          Total
+                          Total Bersih
                         </tspan>
                       </text>
                     )

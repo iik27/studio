@@ -16,22 +16,16 @@ import { DataTable } from "../products/data-table";
 import { columns as productPerformanceColumns, ProductPerformance } from './product-performance-columns';
 
 const chartConfig = {
-    revenue: {
-      label: "Pendapatan",
+    netRevenue: {
+      label: "Pendapatan Bersih",
       color: "hsl(var(--chart-1))",
     },
-}
-
-interface ProductDetails extends ProductPerformance {
-    name: string;
-    quantitySold: number;
-    revenue: number;
 }
 
 export default function PeakHoursReport({ sales }: { sales: Sale[] }) {
     const [selectedHour, setSelectedHour] = useState<string | null>(null);
 
-    const { chartData, totalRevenue } = useMemo(() => {
+    const { chartData, totalNetRevenue } = useMemo(() => {
         const hourlyRevenue: { [key: number]: number } = {};
         for(let i=0; i<24; i++) {
             hourlyRevenue[i] = 0;
@@ -39,20 +33,21 @@ export default function PeakHoursReport({ sales }: { sales: Sale[] }) {
 
         sales.forEach(sale => {
             const hour = getHours(new Date(sale.timestamp));
-            hourlyRevenue[hour] += sale.total;
+            const netRevenue = sale.total - sale.tax;
+            hourlyRevenue[hour] += netRevenue;
         });
 
         const finalChartData = Object.keys(hourlyRevenue).map(hourStr => {
             const hour = parseInt(hourStr, 10);
             return {
                 hour: `${String(hour).padStart(2, '0')}:00`,
-                revenue: hourlyRevenue[hour] || 0,
+                netRevenue: hourlyRevenue[hour] || 0,
             }
         });
         
-        const totalRevenue = finalChartData.reduce((acc, curr) => acc + curr.revenue, 0);
+        const totalNetRevenue = finalChartData.reduce((acc, curr) => acc + curr.netRevenue, 0);
 
-        return { chartData: finalChartData, totalRevenue };
+        return { chartData: finalChartData, totalNetRevenue };
 
     }, [sales]);
 
@@ -62,13 +57,13 @@ export default function PeakHoursReport({ sales }: { sales: Sale[] }) {
         }
     };
 
-    const selectedHourDetails = useMemo(() => {
+    const selectedHourDetails: ProductPerformance[] | null = useMemo(() => {
         if (!selectedHour) return null;
 
         const hourInt = parseInt(selectedHour.split(':')[0], 10);
         const salesInHour = sales.filter(sale => getHours(new Date(sale.timestamp)) === hourInt);
 
-        const productDetails: { [key: string]: ProductDetails } = {};
+        const productDetails: { [key: string]: ProductPerformance } = {};
 
         salesInHour.forEach(sale => {
             sale.items.forEach(orderItem => {
@@ -84,25 +79,34 @@ export default function PeakHoursReport({ sales }: { sales: Sale[] }) {
                         image: item.image,
                         category: item.type === 'bundle' ? 'Paket' : (item as Product).category,
                         quantitySold: 0, 
-                        revenue: 0,
+                        grossRevenue: 0,
+                        taxAmount: 0,
+                        netRevenue: 0,
                         transactionCount: 0 // Not accurately tracked here, but needed for type
                     };
                 }
+                const grossRevenue = finalPrice * quantity;
+                const proportion = sale.subtotal > 0 ? (item.price * quantity) / sale.subtotal : 0;
+                const taxAmount = sale.tax * proportion;
+                const netRevenue = grossRevenue - taxAmount;
+
                 productDetails[id].quantitySold += quantity;
-                productDetails[id].revenue += finalPrice * quantity;
+                productDetails[id].grossRevenue += grossRevenue;
+                productDetails[id].taxAmount += taxAmount;
+                productDetails[id].netRevenue += netRevenue;
             });
         });
 
-        return Object.values(productDetails).sort((a,b) => b.revenue - a.revenue);
+        return Object.values(productDetails).sort((a,b) => b.netRevenue - a.netRevenue);
     }, [selectedHour, sales]);
 
     return (
         <div className="space-y-6 mt-4">
             <Card>
             <CardHeader>
-                <CardTitle>Analisis Jam Sibuk</CardTitle>
+                <CardTitle>Analisis Jam Sibuk (Pendapatan Bersih)</CardTitle>
                 <CardDescription>
-                    Pendapatan per jam dalam rentang waktu yang dipilih. Klik bar untuk melihat detail. Total pendapatan: <span className="font-bold text-primary">{formatCurrency(totalRevenue)}</span>
+                    Pendapatan bersih per jam. Klik bar untuk melihat detail. Total pendapatan bersih: <span className="font-bold text-primary">{formatCurrency(totalNetRevenue)}</span>
                 </CardDescription>
             </CardHeader>
             <CardContent className="pl-2">
@@ -130,12 +134,12 @@ export default function PeakHoursReport({ sales }: { sales: Sale[] }) {
                             formatter={(value, name, item) => (
                                 <>
                                     <p className="font-semibold">Jam: {item.payload.hour}</p>
-                                    <p>Pendapatan: <span className="font-medium">{formatCurrency(value as number)}</span></p>
+                                    <p>Pendapatan Bersih: <span className="font-medium">{formatCurrency(value as number)}</span></p>
                                 </>
                             )}
                         />}
                     />
-                    <Bar dataKey="revenue" radius={4}>
+                    <Bar dataKey="netRevenue" radius={4}>
                          {chartData.map((entry, index) => (
                             <Cell key={`cell-${index}`} cursor="pointer" fill={selectedHour === entry.hour ? 'hsl(var(--primary))' : 'hsl(var(--chart-1))'} />
                         ))}
@@ -150,7 +154,7 @@ export default function PeakHoursReport({ sales }: { sales: Sale[] }) {
                     <CardHeader>
                         <CardTitle>Rincian Penjualan untuk Jam {selectedHour}</CardTitle>
                         <CardDescription>
-                            Produk yang terjual selama jam yang dipilih.
+                            Produk yang terjual selama jam yang dipilih, diurutkan berdasarkan pendapatan bersih.
                         </CardDescription>
                     </CardHeader>
                     <CardContent>
@@ -166,4 +170,3 @@ export default function PeakHoursReport({ sales }: { sales: Sale[] }) {
         </div>
     );
 }
-

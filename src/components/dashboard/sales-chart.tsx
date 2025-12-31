@@ -14,8 +14,8 @@ import { Sale } from "@/lib/types";
 import { eachDayOfInterval, format, parseISO, subDays, startOfDay } from 'date-fns';
 
 const chartConfig = {
-    revenue: {
-      label: "Pendapatan",
+    netRevenue: {
+      label: "Pendapatan Bersih",
       color: "hsl(var(--primary))",
     },
 }
@@ -26,7 +26,7 @@ interface SalesChartProps {
 }
 
 export default function SalesChart({ sales, range }: SalesChartProps) {
-    const { chartData, totalRevenue } = useMemo(() => {
+    const { chartData, totalNetRevenue } = useMemo(() => {
         const now = new Date();
         let fromDate: Date;
 
@@ -57,18 +57,19 @@ export default function SalesChart({ sales, range }: SalesChartProps) {
         sales.forEach(sale => {
             const saleDay = format(new Date(sale.timestamp), 'yyyy-MM-dd');
             if (saleDay in dailyRevenue) {
-                dailyRevenue[saleDay] += sale.total;
+                const netRevenue = sale.total - sale.tax;
+                dailyRevenue[saleDay] += netRevenue;
             }
         });
 
         const finalChartData = Object.keys(dailyRevenue).map(date => ({
             date: date,
-            revenue: dailyRevenue[date] || 0,
+            netRevenue: dailyRevenue[date] || 0,
         }));
         
-        const totalRevenue = finalChartData.reduce((acc, curr) => acc + curr.revenue, 0);
+        const totalNetRevenue = finalChartData.reduce((acc, curr) => acc + curr.netRevenue, 0);
 
-        return { chartData: finalChartData, totalRevenue };
+        return { chartData: finalChartData, totalNetRevenue };
 
     }, [sales, range]);
     
@@ -81,10 +82,10 @@ export default function SalesChart({ sales, range }: SalesChartProps) {
     
     const getChartDescription = () => {
         switch (range) {
-            case 'today': return `Total pendapatan hari ini: `;
-            case '7d': return `Total pendapatan untuk 7 hari terakhir: `;
-            case '30d': return `Total pendapatan untuk 30 hari terakhir: `;
-            default: return `Total pendapatan: `;
+            case 'today': return `Total pendapatan bersih hari ini: `;
+            case '7d': return `Total pendapatan bersih untuk 7 hari terakhir: `;
+            case '30d': return `Total pendapatan bersih untuk 30 hari terakhir: `;
+            default: return `Total pendapatan bersih: `;
         }
     }
 
@@ -92,10 +93,10 @@ export default function SalesChart({ sales, range }: SalesChartProps) {
     return (
         <Card className="lg:col-span-4">
           <CardHeader>
-            <CardTitle>Gambaran Penjualan</CardTitle>
+            <CardTitle>Gambaran Pendapatan Bersih (Net)</CardTitle>
             <CardDescription>
                 {getChartDescription()} 
-                <span className="font-bold text-primary">{formatCurrency(totalRevenue)}</span>
+                <span className="font-bold text-primary">{formatCurrency(totalNetRevenue)}</span>
             </CardDescription>
           </CardHeader>
           <CardContent className="pl-2">
@@ -122,13 +123,13 @@ export default function SalesChart({ sales, range }: SalesChartProps) {
                             return (
                                 <>
                                     <p className="font-semibold">{format(parseISO(date), 'PP')}</p>
-                                    <p>Pendapatan: <span className="font-medium">{formatCurrency(value as number)}</span></p>
+                                    <p>Pendapatan Bersih: <span className="font-medium">{formatCurrency(value as number)}</span></p>
                                 </>
                             )
                         }}
                     />}
                 />
-                <Bar dataKey="revenue" fill="var(--color-primary)" radius={4} />
+                <Bar dataKey="netRevenue" fill="var(--color-primary)" radius={4} />
               </BarChart>
             </ChartContainer>
           </CardContent>
