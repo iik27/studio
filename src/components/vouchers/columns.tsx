@@ -221,7 +221,7 @@ export const columns: ColumnDef<Voucher>[] = [
         const isActive = row.getValue("isActive");
         return (
             <Badge variant={isActive ? "default" : "destructive"}>
-                {isActive ? "Aktif" : "Tidak Aktif"}
+                {isActive ? "Aktif" : "Nonaktif"}
             </Badge>
         )
     }

@@ -245,7 +245,7 @@ export const columns: ColumnDef<Sale>[] = [
         if (sale.status === 'Refunded') {
             return (
                 <div className="flex items-center gap-2">
-                    <Badge variant="destructive">Refunded</Badge>
+                    <Badge variant="destructive">Dibatalkan</Badge>
                      {sale.refundReason && (
                          <TooltipProvider>
                             <Tooltip>
