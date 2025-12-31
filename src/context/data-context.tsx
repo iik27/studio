@@ -56,8 +56,12 @@ const getFromLocalStorage = <T,>(key: string, defaultValue: T): T => {
         try {
             const parsed = JSON.parse(storedValue);
             // Handle date revival for sales and online orders
-            if ((key === 'sales' || key === 'onlineOrders') && Array.isArray(parsed)) {
-                return parsed.map(item => ({...item, timestamp: new Date(item.timestamp)})) as T;
+             if ((key === 'sales' || key === 'onlineOrders') && Array.isArray(parsed)) {
+                return parsed.map((item: any) => ({
+                    ...item,
+                    timestamp: new Date(item.timestamp),
+                    estimatedFinishTime: item.estimatedFinishTime ? new Date(item.estimatedFinishTime) : undefined,
+                })) as T;
             }
             return parsed;
         } catch (error) {

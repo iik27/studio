@@ -6,6 +6,8 @@ import { Sale } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { DataTable } from '@/components/products/data-table';
 import { columns as shiftReportColumns, ShiftReportData } from './shift-report-columns';
+import { SalesDataTable } from '../history/sales-data-table';
+import { columns as historyColumns } from '../history/columns';
 
 const groupSalesByShift = (sales: Sale[]): ShiftReportData[] => {
     const shiftMap: { [key: string]: {
@@ -21,12 +23,13 @@ const groupSalesByShift = (sales: Sale[]): ShiftReportData[] => {
     sales.forEach(sale => {
         const { shiftId, shiftLabel, cashierName, timestamp, total, tax, discount } = sale;
         const key = shiftId;
+        const saleTime = new Date(timestamp);
 
         if (!shiftMap[key]) {
             shiftMap[key] = {
                 cashierName: cashierName,
-                startTime: timestamp,
-                endTime: timestamp,
+                startTime: saleTime,
+                endTime: saleTime,
                 netRevenue: 0,
                 totalDiscount: 0,
                 transactionCount: 0,
@@ -40,11 +43,11 @@ const groupSalesByShift = (sales: Sale[]): ShiftReportData[] => {
         shiftMap[key].transactionCount += 1;
         shiftMap[key].sales.push(sale);
 
-        if (timestamp < shiftMap[key].startTime) {
-            shiftMap[key].startTime = timestamp;
+        if (saleTime < shiftMap[key].startTime) {
+            shiftMap[key].startTime = saleTime;
         }
-        if (timestamp > shiftMap[key].endTime) {
-            shiftMap[key].endTime = timestamp;
+        if (saleTime > shiftMap[key].endTime) {
+            shiftMap[key].endTime = saleTime;
         }
     });
 
@@ -53,6 +56,19 @@ const groupSalesByShift = (sales: Sale[]): ShiftReportData[] => {
         ...data
     })).sort((a, b) => b.startTime.getTime() - a.startTime.getTime());
 };
+
+const renderSubComponent = ({ row }: { row: any }) => {
+    const shiftData = row.original as ShiftReportData;
+    return (
+        <div className="p-4 bg-muted/50 rounded-md">
+           <h4 className="font-semibold mb-2">Detail Transaksi Shift</h4>
+          <SalesDataTable
+            columns={historyColumns.filter(c => c.id !== 'actions')}
+            data={shiftData.sales}
+          />
+        </div>
+    )
+}
 
 export default function ShiftReport({ sales }: { sales: Sale[] }) {
     const shiftData = useMemo(() => {
@@ -73,6 +89,7 @@ export default function ShiftReport({ sales }: { sales: Sale[] }) {
                     data={shiftData}
                     filterColumnId="cashierName"
                     filterPlaceholder="Cari berdasarkan nama kasir..."
+                    renderSubComponent={renderSubComponent}
                 />
             </CardContent>
         </Card>

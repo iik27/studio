@@ -33,6 +33,7 @@ interface DataTableProps<TData, TValue> {
   data: TData[]
   filterColumnId?: string;
   filterPlaceholder?: string;
+  renderSubComponent?: (row: any) => React.ReactNode;
 }
 
 export function DataTable<TData, TValue>({
@@ -40,6 +41,7 @@ export function DataTable<TData, TValue>({
   data,
   filterColumnId,
   filterPlaceholder = "Filter item...",
+  renderSubComponent,
 }: DataTableProps<TData, TValue>) {
     const [sorting, setSorting] = useState<SortingState>([])
     const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([])
@@ -56,15 +58,13 @@ export function DataTable<TData, TValue>({
     getFilteredRowModel: getFilteredRowModel(),
     onExpandedChange: setExpanded,
     getExpandedRowModel: getExpandedRowModel(),
-    getRowCanExpand: () => true,
+    getRowCanExpand: () => !!renderSubComponent,
     state: {
       sorting,
       columnFilters,
       expanded,
     },
   })
-
-  const isShiftReport = 'sales' in data[0] if (data && data.length > 0);
 
   return (
     <div className="rounded-lg border bg-card text-card-foreground shadow-sm">
@@ -111,16 +111,10 @@ export function DataTable<TData, TValue>({
                       </TableCell>
                     ))}
                   </TableRow>
-                  {isShiftReport && row.getIsExpanded() && (
+                  {renderSubComponent && row.getIsExpanded() && (
                     <TableRow>
                       <TableCell colSpan={columns.length}>
-                        <div className="p-4 bg-muted/50 rounded-md">
-                           <h4 className="font-semibold mb-2">Detail Transaksi Shift</h4>
-                          <SalesDataTable
-                            columns={(table.options.columns.find(c => c.id === 'expander') ? columns.slice(1) : columns) as any}
-                            data={(row.original as ShiftReportData).sales}
-                          />
-                        </div>
+                        {renderSubComponent(row)}
                       </TableCell>
                     </TableRow>
                   )}
