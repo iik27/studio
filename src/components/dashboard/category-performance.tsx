@@ -19,6 +19,7 @@ const chartConfig = {
   Minuman: { label: "Minuman", color: "hsl(var(--chart-5))" },
   Merchandise: { label: "Merchandise", color: "hsl(var(--chart-1))" },
   Paket: { label: "Paket", color: "hsl(var(--chart-2))" },
+  Alcohol: { label: "Alkohol", color: "hsl(var(--chart-3))" },
 }
 
 interface CategoryPerformanceProps {
@@ -31,32 +32,54 @@ export default function CategoryPerformance({ sales, allItems }: CategoryPerform
     const categoryRevenue: { [key: string]: number } = {}
 
     sales.forEach(sale => {
-      sale.items.forEach(orderItem => {
-        if (orderItem.isFreebie) return;
+        if (sale.status === 'Refunded') return;
 
-        const item = allItems.find(i => i.id === orderItem.item.id)
-        if (!item) return;
+        const saleNetRevenue = sale.total - sale.tax;
 
-        const category = item.type === 'bundle' ? 'Paket' : (item as Product).category;
-        
-        // Calculate net revenue for the item
-        const grossRevenue = orderItem.finalPrice * orderItem.quantity;
-        const totalSaleNetRevenue = sale.total - sale.tax;
-        const proportionOfSale = (orderItem.item.price * orderItem.quantity) / sale.subtotal;
-        const itemNetRevenue = totalSaleNetRevenue * proportionOfSale;
-        
-        if (!categoryRevenue[category]) {
-          categoryRevenue[category] = 0
-        }
-        categoryRevenue[category] += itemNetRevenue
-      })
-    })
+        sale.items.forEach(orderItem => {
+            if (orderItem.isFreebie) return;
+
+            const item = allItems.find(i => i.id === orderItem.item.id);
+            if (!item) return;
+
+            const itemGrossPrice = orderItem.item.price * orderItem.quantity;
+            const itemNetRevenue = (sale.subtotal > 0) 
+                ? (itemGrossPrice / sale.subtotal) * saleNetRevenue
+                : 0;
+
+            if (item.type === 'product') {
+                const category = item.category;
+                if (!categoryRevenue[category]) {
+                    categoryRevenue[category] = 0;
+                }
+                categoryRevenue[category] += itemNetRevenue;
+            } else if (item.type === 'bundle' && orderItem.selectedBundleProducts) {
+                // Distribute bundle revenue proportionally to the categories of items within it
+                const bundleItems = Object.values(orderItem.selectedBundleProducts)
+                    .flatMap(cat => Object.values(cat));
+                
+                const bundleSubtotal = bundleItems.reduce((acc, { product }) => acc + product.price, 0);
+
+                if (bundleSubtotal > 0) {
+                    bundleItems.forEach(({ product }) => {
+                        const proportion = product.price / bundleSubtotal;
+                        const distributedRevenue = itemNetRevenue * proportion;
+                        const category = product.category;
+                        if (!categoryRevenue[category]) {
+                            categoryRevenue[category] = 0;
+                        }
+                        categoryRevenue[category] += distributedRevenue;
+                    });
+                }
+            }
+        });
+    });
 
     const chartData = Object.entries(categoryRevenue).map(([category, revenue]) => ({
       name: category,
       value: revenue,
       fill: chartConfig[category as keyof typeof chartConfig]?.color || "hsl(var(--muted))",
-    }))
+    })).filter(d => d.value > 0); // Filter out categories with no revenue
     
     const totalNetRevenue = chartData.reduce((acc, curr) => acc + curr.value, 0)
 
