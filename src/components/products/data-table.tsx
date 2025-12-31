@@ -33,7 +33,7 @@ interface DataTableProps<TData, TValue> {
   data: TData[]
   filterColumnId?: string;
   filterPlaceholder?: string;
-  renderSubComponent?: (row: any) => React.ReactNode;
+  renderSubComponent?: (props: { row: any }) => React.ReactNode;
 }
 
 export function DataTable<TData, TValue>({
@@ -114,7 +114,7 @@ export function DataTable<TData, TValue>({
                   {renderSubComponent && row.getIsExpanded() && (
                     <TableRow>
                       <TableCell colSpan={columns.length}>
-                        {renderSubComponent(row)}
+                        {renderSubComponent({ row })}
                       </TableCell>
                     </TableRow>
                   )}
