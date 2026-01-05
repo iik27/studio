@@ -9,7 +9,7 @@ import { columns as productPerformanceColumns, ProductPerformance } from '@/comp
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { subDays, startOfDay, endOfDay, isWithinInterval, getWeek, getYear, getMonth } from 'date-fns';
-import { FileDown, LineChart, Clock, Calendar, Package as PackageIcon, Ticket, Briefcase } from 'lucide-react';
+import { FileDown, LineChart, Clock, Calendar, Package as PackageIcon, Ticket, Briefcase, ListOrdered } from 'lucide-react';
 import { exportToExcel } from '@/lib/utils';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import SalesSummaryReport from '@/components/reports/sales-summary-report';
@@ -21,10 +21,11 @@ import { ShiftReportData } from '@/components/reports/shift-report-columns';
 import { id as localeID } from 'date-fns/locale';
 import { format as formatDate } from 'date-fns';
 import { SalesSummaryData } from '@/components/reports/sales-summary-columns';
+import ItemQuantityReport from '@/components/reports/item-quantity-report';
 
 
 type DateRangeOption = 'today' | '7d' | '30d';
-type ActiveTab = 'item-performance' | 'bundle-performance' | 'promotions' | 'sales-summary' | 'peak-hours' | 'shift-report';
+type ActiveTab = 'item-performance' | 'bundle-performance' | 'item-quantity' | 'promotions' | 'sales-summary' | 'peak-hours' | 'shift-report';
 
 const dateRangeOptions: { value: DateRangeOption, label: string }[] = [
     { value: 'today', label: 'Hari Ini' },
@@ -90,9 +91,9 @@ export default function ReportsPage() {
         if (!itemDetails) return;
 
         const grossRevenue = orderItem.finalPrice * orderItem.quantity;
-        const proportionOfSale = sale.subtotal > 0 ? (orderItem.finalPrice * orderItem.quantity) / (sale.total - sale.tax) : 0;
+        const proportionOfSale = sale.subtotal > 0 ? (orderItem.item.price * orderItem.quantity) / (sale.subtotal) : 0;
         const tax = sale.tax * proportionOfSale;
-        const netRevenue = grossRevenue; // For item performance, net revenue is the final price without tax deduction at this stage.
+        const netRevenue = grossRevenue - tax;
 
         itemDetails.quantitySold += orderItem.quantity;
         itemDetails.grossRevenue += grossRevenue;
@@ -162,6 +163,37 @@ export default function ReportsPage() {
         });
         exportToExcel({ 'Performa Paket': bundleData }, `Laporan_Performa_Paket_${dateRange}`);
         break;
+
+      case 'item-quantity':
+        const quantityMap: { [id: string]: { product: Product, quantity: number } } = {};
+        products.forEach(p => { quantityMap[p.id] = { product: p, quantity: 0 }; });
+
+        filteredSales.forEach(sale => {
+            sale.items.forEach(orderItem => {
+                if (orderItem.item.type === 'product') {
+                    quantityMap[orderItem.item.id].quantity += orderItem.quantity;
+                } else if (orderItem.item.type === 'bundle' && orderItem.selectedBundleProducts) {
+                    Object.values(orderItem.selectedBundleProducts).forEach(category => {
+                        Object.values(category).forEach(({ product, quantity }) => {
+                            if (quantityMap[product.id]) {
+                                quantityMap[product.id].quantity += quantity * orderItem.quantity;
+                            }
+                        });
+                    });
+                }
+            });
+        });
+
+        const quantityData = Object.values(quantityMap)
+            .filter(item => item.quantity > 0)
+            .map(item => ({
+                'Nama Produk': item.product.name,
+                'Kategori': item.product.category,
+                'Total Kuantitas Terjual': item.quantity,
+            }));
+        exportToExcel({ 'Kuantitas Item Terjual': quantityData }, `Laporan_Kuantitas_Item_${dateRange}`);
+        break;
+
 
       case 'promotions':
         const discounts: DiscountSummary = {};
@@ -272,6 +304,10 @@ export default function ReportsPage() {
                     <LineChart className="mr-2 h-4 w-4" />
                     Performa Item
                 </TabsTrigger>
+                 <TabsTrigger value="item-quantity">
+                    <ListOrdered className="mr-2 h-4 w-4" />
+                    Kuantitas Item
+                </TabsTrigger>
                 <TabsTrigger value="bundle-performance">
                     <PackageIcon className="mr-2 h-4 w-4" />
                     Performa Paket
@@ -311,6 +347,9 @@ export default function ReportsPage() {
                     </CardContent>
                 </Card>
             </TabsContent>
+            <TabsContent value="item-quantity">
+                <ItemQuantityReport sales={filteredSales} products={products} />
+            </TabsContent>
             <TabsContent value="bundle-performance">
                 <BundlePerformanceReport sales={filteredSales} bundles={bundles} />
             </TabsContent>
@@ -330,5 +369,3 @@ export default function ReportsPage() {
     </div>
   );
 }
-
-    
