@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useData } from "@/context/data-context";
@@ -152,7 +151,7 @@ const OrderCard = ({ order, onStatusChange }: { order: OnlineOrder, onStatusChan
                         </Badge>
                     </div>
                      {finishTimeInfo && (
-                        <div className={`flex items-center gap-1.5 text-xs font-medium pt-1.5 ${finishTimeInfo.color}`}>
+                        <div className={cn('flex items-center gap-1.5 text-xs font-medium pt-1.5', finishTimeInfo.color)}>
                             <Clock className="h-3.5 w-3.5" />
                             <span>{finishTimeInfo.text}</span>
                         </div>
@@ -261,35 +260,34 @@ export default function OnlineOrdersPage() {
     const { onlineOrders, addOnlineOrder, updateOnlineOrderStatus } = useData();
     const { toast } = useToast();
     const audioRef = useRef<HTMLAudioElement>(null);
-    const [previousOrderCount, setPreviousOrderCount] = useState(onlineOrders.length);
+    const [previousOrderCount, setPreviousOrderCount] = useState(onlineOrders.filter(o => o.status === 'Baru').length);
 
     // Simulate new order for notification testing
-    useEffect(() => {
-        const interval = setInterval(() => {
-            const sources: OnlineOrder['source'][] = ['GoFood', 'GrabFood', 'Web'];
-            const newOrder: Omit<OnlineOrder, 'id'> = {
-                orderNumber: `GF-${Math.floor(Math.random() * 90000) + 10000}`,
-                customerName: 'Pelanggan Baru',
-                source: sources[Math.floor(Math.random() * sources.length)],
-                status: 'Baru',
-                items: [{ id: 'item-new', item: { id: 'prod-1', name: 'Espresso', category: 'Kopi', price: 25000, stock: 100, image: '', type: 'product' }, quantity: 1, finalPrice: 25000 }],
-                total: 25000,
-                timestamp: new Date(),
-                estimatedFinishTime: new Date(Date.now() + 15 * 60 * 1000)
-            };
-            // This would be triggered by a webhook in a real app
-            // addOnlineOrder(newOrder); 
-        }, 30000); // Add a new order every 30 seconds for testing
-        return () => clearInterval(interval);
-    }, [addOnlineOrder]);
+    // useEffect(() => {
+    //     const interval = setInterval(() => {
+    //         const sources: OnlineOrder['source'][] = ['GoFood', 'GrabFood', 'Web'];
+    //         const newOrder: Omit<OnlineOrder, 'id'> = {
+    //             orderNumber: `GF-${Math.floor(Math.random() * 90000) + 10000}`,
+    //             customerName: 'Pelanggan Baru',
+    //             source: sources[Math.floor(Math.random() * sources.length)],
+    //             status: 'Baru',
+    //             items: [{ id: 'item-new', item: { id: 'prod-1', name: 'Espresso', category: 'Kopi', price: 25000, stock: 100, image: '', type: 'product' }, quantity: 1, finalPrice: 25000 }],
+    //             total: 25000,
+    //             timestamp: new Date(),
+    //             estimatedFinishTime: new Date(Date.now() + 15 * 60 * 1000)
+    //         };
+    //         // This would be triggered by a webhook in a real app
+    //         addOnlineOrder(newOrder); 
+    //     }, 30000); // Add a new order every 30 seconds for testing
+    //     return () => clearInterval(interval);
+    // }, [addOnlineOrder]);
     
     // Effect to detect and notify about new orders
     useEffect(() => {
-        const newOrders = onlineOrders.filter(o => o.status === 'Baru').length;
-        const previousNewOrders = previousOrderCount;
+        const newOrdersCount = onlineOrders.filter(o => o.status === 'Baru').length;
 
-        if (newOrders > previousNewOrders) {
-            const latestOrder = onlineOrders.find(o => o.status === 'Baru');
+        if (newOrdersCount > previousOrderCount) {
+            const latestOrder = onlineOrders.sort((a,b) => b.timestamp.getTime() - a.timestamp.getTime()).find(o => o.status === 'Baru');
             if (latestOrder) {
                 // Play sound
                 audioRef.current?.play().catch(error => console.error("Audio play failed:", error));
@@ -312,7 +310,7 @@ export default function OnlineOrdersPage() {
                 });
             }
         }
-        setPreviousOrderCount(newOrders);
+        setPreviousOrderCount(newOrdersCount);
     }, [onlineOrders, previousOrderCount, toast]);
     
     const getOrdersByStatus = (status: OnlineOrderStatus) => {
